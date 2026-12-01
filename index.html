@@ -1,0 +1,1541 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Informasi KIR - Kartu Inventaris Ruangan Realtime</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            800: '#065f46',
+                            900: '#064e3b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Animasi Pulse Live */
+        @keyframes pulse-ring {
+            0% { transform: scale(0.8); opacity: 0.8; }
+            70% { transform: scale(2); opacity: 0; }
+            100% { transform: scale(2); opacity: 0; }
+        }
+        .live-dot::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 9999px;
+            background-color: #10b981;
+            animation: pulse-ring 1.8s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+        }
+
+        /* =====================================================================
+           ATURAN KHUSUS CETAK / PRINT (@media print)
+           Memastikan hanya Dokumen Resmi KIR yang dicetak dalam hitam-putih
+        ===================================================================== */
+        @media print {
+            @page {
+                size: A4 landscape;
+                margin: 12mm 14mm;
+            }
+
+            body {
+                background: #ffffff !important;
+                color: #000000 !important;
+                font-family: 'Times New Roman', Times, serif !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            /* Sembunyikan seluruh antarmuka web utama & panel kontrol modal */
+            #main-web-ui,
+            #detail-modal,
+            #print-modal-backdrop,
+            #print-control-sidebar,
+            #print-modal-topbar,
+            .no-print {
+                display: none !important;
+            }
+
+            /* Tampilkan area dokumen cetak secara penuh */
+            #print-modal {
+                position: static !important;
+                display: block !important;
+                background: #ffffff !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                overflow: visible !important;
+                width: 100% !important;
+                height: auto !important;
+            }
+
+            #print-modal-container {
+                box-shadow: none !important;
+                border: none !important;
+                max-width: 100% !important;
+                width: 100% !important;
+                height: auto !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                border-radius: 0 !important;
+                overflow: visible !important;
+            }
+
+            #print-preview-wrapper {
+                padding: 0 !important;
+                background: #ffffff !important;
+                overflow: visible !important;
+                display: block !important;
+            }
+
+            #kir-printable-sheet {
+                box-shadow: none !important;
+                border: none !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                font-family: 'Times New Roman', Times, serif !important;
+            }
+
+            /* Gaya tabel formal hitam-putih saat print */
+            #kir-printable-sheet table {
+                width: 100% !important;
+                border-collapse: collapse !important;
+                font-size: 10pt !important;
+            }
+
+            #kir-printable-sheet th,
+            #kir-printable-sheet td {
+                border: 1px solid #000000 !important;
+                padding: 5px 6px !important;
+                color: #000000 !important;
+            }
+
+            #kir-printable-sheet thead th {
+                background-color: #f3f4f6 !important;
+                font-weight: bold !important;
+            }
+
+            /* Hindari pemotongan blok tanda tangan di tengah halaman */
+            .signature-block {
+                page-break-inside: avoid;
+                break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-brand-100 selection:text-brand-900">
+
+    <!-- =====================================================================
+         ANTARMUKA UTAMA LANDING PAGE (Disembunyikan otomatis saat Print)
+    ====================================================================== -->
+    <div id="main-web-ui" class="min-h-screen flex flex-col">
+        
+        <!-- Top Navigation Bar -->
+        <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between h-16 sm:h-20 gap-4">
+                    <!-- Brand & Title -->
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-brand-600 to-teal-700 text-white flex items-center justify-center shadow-md shadow-brand-600/20 shrink-0">
+                            <i data-lucide="clipboard-list" class="w-5 h-5 sm:w-6 sm:h-6"></i>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h1 class="font-display font-bold text-base sm:text-xl text-slate-900 tracking-tight leading-none">
+                                    SIM-KIR ASET
+                                </h1>
+                                <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-brand-50 text-brand-700 border border-brand-200/70">
+                                    AppSheet Live
+                                </span>
+                            </div>
+                            <p class="text-xs sm:text-sm text-slate-500 mt-1 line-clamp-1">
+                                Kartu Inventaris Ruangan & Monitoring Barang Aset Terpadu
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Realtime Sync Indicator & Quick Print CTA -->
+                    <div class="flex items-center gap-2.5 sm:gap-4">
+                        <!-- Status Sinkronisasi Realtime -->
+                        <div class="hidden md:flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-slate-100/90 border border-slate-200/80 text-xs">
+                            <span id="sync-indicator-dot" class="relative flex h-2.5 w-2.5 rounded-full bg-emerald-500 live-dot"></span>
+                            <div class="flex flex-col">
+                                <span id="sync-status-text" class="font-semibold text-slate-700 leading-tight">Live Sync AppSheet</span>
+                                <span id="last-updated-text" class="text-[10px] text-slate-500 leading-tight">Memuat data...</span>
+                            </div>
+                            <button onclick="manualSync()" id="btn-manual-sync" title="Sinkronkan Data Sekarang" class="ml-1 p-1.5 rounded-full text-slate-500 hover:text-brand-600 hover:bg-white transition-all">
+                                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+
+                        <!-- Mobile Refresh Button -->
+                        <button onclick="manualSync()" title="Sinkronkan Data" class="md:hidden p-2.5 rounded-xl border border-slate-200 bg-white text-slate-600 hover:text-brand-600 active:scale-95 transition">
+                            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                        </button>
+
+                        <!-- Tombol Utama Cetak KIR -->
+                        <button onclick="openPrintModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-medium text-xs sm:text-sm shadow-sm hover:shadow transition-all active:scale-[0.98]">
+                            <i data-lucide="printer" class="w-4 h-4 text-brand-400"></i>
+                            <span>Cetak KIR</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Hero & Summary Banner -->
+        <section class="relative bg-gradient-to-b from-white via-slate-50/70 to-slate-50 border-b border-slate-200/70 pt-6 pb-8 sm:pt-8 sm:pb-10">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
+                    <div>
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-700 text-xs font-medium mb-3">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                            Terhubung Otomatis ke Database Inventaris AppSheet
+                        </div>
+                        <h2 class="font-display font-bold text-2xl sm:text-3xl text-slate-900 tracking-tight">
+                            Kartu Inventaris Ruangan (KIR)
+                        </h2>
+                        <p class="text-sm sm:text-base text-slate-600 mt-1.5 max-w-2xl">
+                            Pantau sebaran, jumlah, dan kondisi aset barang di setiap ruangan secara realtime serta cetak dokumen KIR resmi dengan tanda tangan Kepala Ruangan.
+                        </p>
+                    </div>
+                    
+                    <!-- Mobile Sync Status Pill -->
+                    <div class="flex md:hidden items-center justify-between px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs">
+                        <div class="flex items-center gap-2">
+                            <span class="relative flex h-2 w-2 rounded-full bg-emerald-500 live-dot"></span>
+                            <span class="font-semibold text-slate-700">Live Sync AppSheet</span>
+                        </div>
+                        <span id="last-updated-mobile" class="text-slate-500">Baru saja</span>
+                    </div>
+                </div>
+
+                <!-- 6 Kartu Statistik Ringkas (Dinamis mengikuti filter) -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
+                    <!-- Total Unit Barang -->
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm hover:border-brand-300 transition-colors">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-medium text-slate-500">Total Unit</span>
+                            <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
+                                <i data-lucide="layers" class="w-4 h-4"></i>
+                            </div>
+                        </div>
+                        <div id="stat-total-unit" class="font-display font-bold text-xl sm:text-2xl text-slate-900">0</div>
+                        <p class="text-[11px] text-slate-400 mt-0.5">Unit fisik terdata</p>
+                    </div>
+
+                    <!-- Total Jenis Item -->
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm hover:border-brand-300 transition-colors">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-medium text-slate-500">Jenis Barang</span>
+                            <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                                <i data-lucide="package" class="w-4 h-4"></i>
+                            </div>
+                        </div>
+                        <div id="stat-total-jenis" class="font-display font-bold text-xl sm:text-2xl text-slate-900">0</div>
+                        <p class="text-[11px] text-slate-400 mt-0.5">Baris register KIR</p>
+                    </div>
+
+                    <!-- Kondisi Baik -->
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm hover:border-emerald-300 transition-colors">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-medium text-slate-500">Kondisi Baik</span>
+                            <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                            </div>
+                        </div>
+                        <div id="stat-baik" class="font-display font-bold text-xl sm:text-2xl text-emerald-600">0</div>
+                        <p class="text-[11px] text-slate-400 mt-0.5">Siap operasional</p>
+                    </div>
+
+                    <!-- Kondisi Rusak Ringan -->
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm hover:border-amber-300 transition-colors">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-medium text-slate-500">Rusak Ringan</span>
+                            <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
+                                <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+                            </div>
+                        </div>
+                        <div id="stat-rusak-ringan" class="font-display font-bold text-xl sm:text-2xl text-amber-600">0</div>
+                        <p class="text-[11px] text-slate-400 mt-0.5">Perlu pemeliharaan</p>
+                    </div>
+
+                    <!-- Kondisi Rusak Berat -->
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm hover:border-rose-300 transition-colors">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-medium text-slate-500">Rusak Berat</span>
+                            <div class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
+                                <i data-lucide="x-octagon" class="w-4 h-4"></i>
+                            </div>
+                        </div>
+                        <div id="stat-rusak-berat" class="font-display font-bold text-xl sm:text-2xl text-rose-600">0</div>
+                        <p class="text-[11px] text-slate-400 mt-0.5">Usulan penghapusan</p>
+                    </div>
+
+                    <!-- Total Nilai Aset -->
+                    <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white p-4 rounded-2xl shadow-sm col-span-2 sm:col-span-1">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-medium text-slate-300">Nilai Perolehan</span>
+                            <div class="w-8 h-8 rounded-lg bg-white/10 text-brand-400 flex items-center justify-center">
+                                <i data-lucide="wallet" class="w-4 h-4"></i>
+                            </div>
+                        </div>
+                        <div id="stat-total-nilai" class="font-display font-bold text-base sm:text-lg text-white truncate" title="Rp 0">
+                            Rp 0
+                        </div>
+                        <p class="text-[11px] text-slate-400 mt-0.5">Akumulasi aset terfilter</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Content: Filter Bar & Tabel Data KIR -->
+        <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            
+            <!-- Panel Filter Interaktif -->
+            <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 sm:p-5 mb-6">
+                <div class="flex flex-col lg:flex-row lg:items-end gap-4">
+                    
+                    <!-- Filter 1: Ruangan -->
+                    <div class="w-full lg:w-1/4">
+                        <label for="filter-ruangan" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+                            <span class="inline-flex items-center gap-1.5">
+                                <i data-lucide="door-open" class="w-3.5 h-3.5 text-brand-600"></i>
+                                Pilih Ruangan
+                            </span>
+                        </label>
+                        <div class="relative">
+                            <select id="filter-ruangan" onchange="applyFilters()" class="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-white focus:bg-white px-3.5 py-2.5 pr-9 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition">
+                                <option value="">Semua Ruangan</option>
+                                <!-- Opsi diisi otomatis dari data AppSheet -->
+                            </select>
+                            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                        </div>
+                    </div>
+
+                    <!-- Filter 2: Nama Barang / Pencarian Cepat -->
+                    <div class="w-full lg:w-2/5">
+                        <label for="filter-search" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+                            <span class="inline-flex items-center gap-1.5">
+                                <i data-lucide="search" class="w-3.5 h-3.5 text-brand-600"></i>
+                                Nama Barang / Kode / Merk
+                            </span>
+                        </label>
+                        <div class="relative">
+                            <input type="text" id="filter-search" oninput="applyFilters()" placeholder="Ketik nama barang, kode aset, atau merk/tipe..." class="w-full rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-white focus:bg-white pl-9 pr-9 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition">
+                            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                            <button id="clear-search-btn" onclick="clearSearchInput()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600 rounded-md">
+                                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Filter 3: Kondisi Barang -->
+                    <div class="w-full lg:w-1/5">
+                        <label for="filter-kondisi" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+                            <span class="inline-flex items-center gap-1.5">
+                                <i data-lucide="shield-check" class="w-3.5 h-3.5 text-brand-600"></i>
+                                Kondisi Aset
+                            </span>
+                        </label>
+                        <div class="relative">
+                            <select id="filter-kondisi" onchange="applyFilters()" class="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-white focus:bg-white px-3.5 py-2.5 pr-9 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition">
+                                <option value="">Semua Kondisi</option>
+                                <option value="Baik">Baik (B)</option>
+                                <option value="Rusak Ringan">Rusak Ringan (RR)</option>
+                                <option value="Rusak Berat">Rusak Berat (RB)</option>
+                            </select>
+                            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                        </div>
+                    </div>
+
+                    <!-- Tombol Reset & Cetak Filter Aktif -->
+                    <div class="flex items-center gap-2 lg:ml-auto shrink-0">
+                        <button onclick="resetFilters()" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-sm font-medium transition active:scale-95">
+                            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                            <span>Reset</span>
+                        </button>
+                        <button onclick="openPrintModal()" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm shadow-brand-600/20 transition active:scale-95">
+                            <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                            <span>Cetak KIR Ruangan</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Bar Info Filter Aktif -->
+                <div class="mt-3.5 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+                    <div class="flex items-center gap-2">
+                        <span>Menampilkan <strong id="showing-count" class="text-slate-800">0</strong> dari <strong id="total-count" class="text-slate-800">0</strong> register barang aset</span>
+                        <span id="active-room-badge" class="hidden inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-brand-50 text-brand-700 font-medium border border-brand-200/60">
+                            <i data-lucide="map-pin" class="w-3 h-3"></i>
+                            <span id="active-room-name">-</span>
+                        </span>
+                    </div>
+                    <div class="text-[11px] text-slate-400 flex items-center gap-1">
+                        <i data-lucide="info" class="w-3.5 h-3.5"></i>
+                        <span>Klik pada baris tabel untuk melihat spesifikasi detail barang</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabel Data KIR Responsif -->
+            <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50/90 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                                <th class="py-3.5 px-4 text-center w-12">No</th>
+                                <th class="py-3.5 px-4">Kode Barang</th>
+                                <th class="py-3.5 px-4">Nama Barang</th>
+                                <th class="py-3.5 px-4">Merk / Tipe</th>
+                                <th class="py-3.5 px-4 text-center">Tahun</th>
+                                <th class="py-3.5 px-4">Ruangan</th>
+                                <th class="py-3.5 px-4 text-center">Jumlah</th>
+                                <th class="py-3.5 px-4 text-center">Kondisi</th>
+                                <th class="py-3.5 px-4 text-right">Nilai Perolehan</th>
+                                <th class="py-3.5 px-4">Keterangan</th>
+                            </tr>
+                        </thead>
+                        <tbody id="kir-table-body" class="divide-y divide-slate-100 text-sm">
+                            <!-- Baris data dirender dinamis oleh JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Empty State (Jika filter tidak menemukan data) -->
+                <div id="empty-state" class="hidden py-16 px-4 text-center">
+                    <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                        <i data-lucide="search-x" class="w-7 h-7"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-slate-800 text-base">Data Aset Tidak Ditemukan</h3>
+                    <p class="text-sm text-slate-500 max-w-md mx-auto mt-1">
+                        Tidak ada barang inventaris yang sesuai dengan kombinasi filter ruangan, kata kunci, atau kondisi yang dipilih.
+                    </p>
+                    <button onclick="resetFilters()" class="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition">
+                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                        Reset Semua Filter
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="bg-white border-t border-slate-200/80 py-5 mt-auto">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+                <p>&copy; <span id="current-year">2026</span> Sistem Informasi Manajemen Aset & Kartu Inventaris Ruangan (SIM-KIR).</p>
+                <p class="flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                    Sinkronisasi Data Realtime Terintegrasi AppSheet
+                </p>
+            </div>
+        </footer>
+    </div>
+
+
+    <!-- =====================================================================
+         MODAL DETAIL BARANG ASET (Muncul saat baris tabel diklik)
+    ====================================================================== -->
+    <div id="detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs transition-opacity">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-lg w-full overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+            <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center">
+                        <i data-lucide="box" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-display font-bold text-slate-900 text-base">Detail Spesifikasi Aset</h3>
+                        <p id="detail-kode" class="text-xs font-mono text-slate-500">-</p>
+                    </div>
+                </div>
+                <button onclick="closeDetailModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div id="detail-modal-body" class="p-6 space-y-4 text-sm">
+                <!-- Konten detail diisi via JS -->
+            </div>
+            <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end">
+                <button onclick="closeDetailModal()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition">
+                    Tutup Detail
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- =====================================================================
+         MODAL CETAK KIR (KARTU INVENTARIS RUANGAN) & CUSTOM TANDA TANGAN
+    ====================================================================== -->
+    <div id="print-modal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-xs overflow-y-auto">
+        <div id="print-modal-container" class="min-h-screen lg:min-h-0 lg:my-6 lg:mx-auto lg:max-w-[1340px] bg-white lg:rounded-2xl shadow-2xl overflow-hidden flex flex-col">
+            
+            <!-- Topbar Modal Print (Tidak ikut tercetak) -->
+            <div id="print-modal-topbar" class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between gap-4 shrink-0">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-brand-500/20 text-brand-400 flex items-center justify-center">
+                        <i data-lucide="printer" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-display font-bold text-sm sm:text-base">Pratinjau & Cetak Dokumen KIR</h3>
+                        <p class="text-[11px] text-slate-400 hidden sm:block">Sesuaikan identitas ruangan dan tanda tangan Kepala Ruangan sebelum mencetak</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2.5">
+                    <button onclick="window.print()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs sm:text-sm font-semibold shadow-sm transition active:scale-95">
+                        <i data-lucide="printer" class="w-4 h-4"></i>
+                        <span>Print / Simpan PDF</span>
+                    </button>
+                    <button onclick="closePrintModal()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Body Modal: Kiri = Panel Custom Tanda Tangan & Kop, Kanan = Preview Kertas KIR -->
+            <div class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+                
+                <!-- Panel Kustomisasi (Tidak ikut tercetak) -->
+                <aside id="print-control-sidebar" class="w-full lg:w-96 bg-slate-50 border-b lg:border-b-0 lg:border-r border-slate-200 p-5 overflow-y-auto shrink-0 space-y-5">
+                    
+                    <!-- Grup 1: Kop & Identitas Ruangan -->
+                    <div>
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-800 flex items-center gap-1.5 mb-3">
+                            <i data-lucide="building-2" class="w-3.5 h-3.5 text-brand-600"></i>
+                            Identitas Instansi & Ruangan
+                        </h4>
+                        <div class="space-y-3">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 mb-1">Nama Instansi / Pemerintah / Perusahaan</label>
+                                <input type="text" id="cfg-instansi" oninput="updatePrintPreview()" value="PEMERINTAH KABUPATEN / UNIT KERJA TERPADU" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-800 focus:border-brand-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 mb-1">Nama OPD / Bagian / Unit Organisasi</label>
+                                <input type="text" id="cfg-unit-kerja" oninput="updatePrintPreview()" value="BAGIAN UMUM & PERLENGKAPAN ASET" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-800 focus:border-brand-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 mb-1">Alamat Kop Surat</label>
+                                <input type="text" id="cfg-alamat" oninput="updatePrintPreview()" value="Jl. Raya Utama No. 123, Telp. (022) 1234567" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 focus:border-brand-500 focus:outline-none">
+                            </div>
+                            <div class="grid grid-cols-3 gap-2">
+                                <div class="col-span-2">
+                                    <label class="block text-xs font-medium text-slate-600 mb-1">Nama Ruangan</label>
+                                    <input type="text" id="cfg-nama-ruangan" oninput="updatePrintPreview()" value="Semua Ruangan" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-900 focus:border-brand-500 focus:outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-600 mb-1">Kode Ruang</label>
+                                    <input type="text" id="cfg-kode-ruangan" oninput="updatePrintPreview()" value="R-001" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-mono text-slate-800 focus:border-brand-500 focus:outline-none">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="border-slate-200">
+
+                    <!-- Grup 2: Custom Tanda Tangan Kepala Ruangan (Pihak Kanan) -->
+                    <div class="bg-white p-3.5 rounded-xl border border-brand-200 shadow-xs">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-brand-700 flex items-center gap-1.5 mb-3">
+                            <i data-lucide="pen-tool" class="w-3.5 h-3.5"></i>
+                            Tanda Tangan Kepala Ruangan
+                        </h4>
+                        <div class="space-y-2.5">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 mb-1">Kota & Tanggal Cetak</label>
+                                <input type="text" id="cfg-tempat-tanggal" oninput="updatePrintPreview()" class="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs text-slate-800 focus:bg-white focus:border-brand-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 mb-1">Jabatan Penandatangan Kanan</label>
+                                <input type="text" id="cfg-jabatan-kanan" oninput="updatePrintPreview()" value="Kepala Ruangan / Penanggung Jawab" class="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs text-slate-800 focus:bg-white focus:border-brand-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Kepala Ruangan</label>
+                                <input type="text" id="cfg-nama-kanan" oninput="updatePrintPreview()" value="Drs. H. Ahmad Fauzi, M.Si" placeholder="Masukkan nama kepala ruangan..." class="w-full rounded-lg border border-brand-300 bg-brand-50/40 px-3 py-2 text-xs font-bold text-slate-900 focus:bg-white focus:border-brand-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 mb-1">NIP / NIK Kepala Ruangan</label>
+                                <input type="text" id="cfg-nip-kanan" oninput="updatePrintPreview()" value="NIP. 19780514 200501 1 008" placeholder="Masukkan NIP / NIK..." class="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-mono text-slate-800 focus:bg-white focus:border-brand-500 focus:outline-none">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Grup 3: Custom Tanda Tangan Pengurus Barang (Pihak Kiri) -->
+                    <div>
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5 mb-3">
+                            <i data-lucide="user-check" class="w-3.5 h-3.5 text-slate-500"></i>
+                            Tanda Tangan Pengurus Barang (Kiri)
+                        </h4>
+                        <div class="space-y-2.5">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 mb-1">Jabatan Penandatangan Kiri</label>
+                                <input type="text" id="cfg-jabatan-kiri" oninput="updatePrintPreview()" value="Pengurus Barang Pengguna" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-800 focus:border-brand-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 mb-1">Nama Pengurus Barang</label>
+                                <input type="text" id="cfg-nama-kiri" oninput="updatePrintPreview()" value="Rina Marlina, S.Kom" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 focus:border-brand-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 mb-1">NIP / NIK Pengurus Barang</label>
+                                <input type="text" id="cfg-nip-kiri" oninput="updatePrintPreview()" value="NIP. 19891120 201503 2 004" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-mono text-slate-800 focus:border-brand-500 focus:outline-none">
+                            </div>
+                        </div>
+                    </div>
+                </aside>
+
+                <!-- Area Preview Lembar Dokumen KIR (A4 Landscape Style) -->
+                <div id="print-preview-wrapper" class="flex-1 bg-slate-200/80 p-4 sm:p-8 overflow-auto flex justify-center items-start">
+                    
+                    <div id="kir-printable-sheet" class="bg-white text-black w-full max-w-[1020px] p-6 sm:p-10 shadow-xl border border-slate-300" style="font-family: 'Times New Roman', Times, serif;">
+                        
+                        <!-- KOP SURAT RESMI -->
+                        <div class="text-center border-b-[3px] border-double border-black pb-3 mb-4">
+                            <h2 id="doc-instansi" class="text-base sm:text-lg font-bold uppercase tracking-wide leading-tight">
+                                PEMERINTAH KABUPATEN / UNIT KERJA TERPADU
+                            </h2>
+                            <h3 id="doc-unit-kerja" class="text-sm sm:text-base font-bold uppercase tracking-wide leading-tight mt-0.5">
+                                BAGIAN UMUM & PERLENGKAPAN ASET
+                            </h3>
+                            <p id="doc-alamat" class="text-xs italic mt-1">
+                                Jl. Raya Utama No. 123, Telp. (022) 1234567
+                            </p>
+                        </div>
+
+                        <!-- JUDUL DOKUMEN KIR -->
+                        <div class="text-center mb-4">
+                            <h1 class="text-base sm:text-lg font-bold uppercase underline tracking-wider">
+                                KARTU INVENTARIS RUANGAN (KIR)
+                            </h1>
+                        </div>
+
+                        <!-- IDENTITAS RUANGAN -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm mb-3">
+                            <div>
+                                <table class="border-none !w-auto">
+                                    <tr class="!border-none">
+                                        <td class="!border-none !p-0.5 font-bold w-32">NAMA RUANGAN</td>
+                                        <td class="!border-none !p-0.5 w-3">:</td>
+                                        <td id="doc-nama-ruangan" class="!border-none !p-0.5 font-bold uppercase">Semua Ruangan</td>
+                                    </tr>
+                                    <tr class="!border-none">
+                                        <td class="!border-none !p-0.5 font-bold">KODE RUANGAN</td>
+                                        <td class="!border-none !p-0.5">:</td>
+                                        <td id="doc-kode-ruangan" class="!border-none !p-0.5 font-mono">R-001</td>
+                                    </tr>
+                                </table>
+                            </div>
+                            <div class="sm:text-right flex sm:justify-end items-end">
+                                <table class="border-none !w-auto">
+                                    <tr class="!border-none">
+                                        <td class="!border-none !p-0.5 font-bold text-left">FILTER KONDISI</td>
+                                        <td class="!border-none !p-0.5">:</td>
+                                        <td id="doc-filter-kondisi" class="!border-none !p-0.5 text-left">Semua Kondisi</td>
+                                    </tr>
+                                    <tr class="!border-none">
+                                        <td class="!border-none !p-0.5 font-bold text-left">SUMBER DATA</td>
+                                        <td class="!border-none !p-0.5">:</td>
+                                        <td class="!border-none !p-0.5 text-left">Database Aset AppSheet (Realtime)</td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- TABEL UTAMA KIR -->
+                        <table class="w-full border-collapse border border-black text-xs">
+                            <thead>
+                                <tr class="bg-gray-100">
+                                    <th rowspan="2" class="border border-black p-1.5 text-center w-9">No</th>
+                                    <th rowspan="2" class="border border-black p-1.5 text-center">Kode Barang / Register</th>
+                                    <th rowspan="2" class="border border-black p-1.5 text-left">Nama Barang / Jenis Aset</th>
+                                    <th rowspan="2" class="border border-black p-1.5 text-left">Merk / Tipe / Spesifikasi</th>
+                                    <th rowspan="2" class="border border-black p-1.5 text-center w-14">Tahun</th>
+                                    <th rowspan="2" class="border border-black p-1.5 text-center w-14">Jumlah</th>
+                                    <th rowspan="2" class="border border-black p-1.5 text-right">Harga / Nilai Perolehan (Rp)</th>
+                                    <th colspan="3" class="border border-black p-1 text-center">Keadaan Barang</th>
+                                    <th rowspan="2" class="border border-black p-1.5 text-left">Keterangan</th>
+                                </tr>
+                                <tr class="bg-gray-100">
+                                    <th class="border border-black p-1 text-center w-10" title="Baik">B</th>
+                                    <th class="border border-black p-1 text-center w-10" title="Rusak Ringan">RR</th>
+                                    <th class="border border-black p-1 text-center w-10" title="Rusak Berat">RB</th>
+                                </tr>
+                            </thead>
+                            <tbody id="doc-table-body">
+                                <!-- Baris tabel cetak diisi via JS -->
+                            </tbody>
+                            <tfoot>
+                                <tr class="font-bold bg-gray-50">
+                                    <td colspan="5" class="border border-black p-1.5 text-right uppercase">Total Keseluruhan</td>
+                                    <td id="doc-total-unit" class="border border-black p-1.5 text-center">0</td>
+                                    <td id="doc-total-nilai" class="border border-black p-1.5 text-right">0</td>
+                                    <td id="doc-total-b" class="border border-black p-1.5 text-center">0</td>
+                                    <td id="doc-total-rr" class="border border-black p-1.5 text-center">0</td>
+                                    <td id="doc-total-rb" class="border border-black p-1.5 text-center">0</td>
+                                    <td class="border border-black p-1.5"></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+
+                        <!-- CATATAN KETERANGAN SINGKATAN -->
+                        <div class="text-[11px] mt-2 mb-6 flex flex-wrap justify-between gap-2">
+                            <span>Keterangan Keadaan Barang: <strong>B</strong> = Baik, <strong>RR</strong> = Rusak Ringan, <strong>RB</strong> = Rusak Berat</span>
+                            <span>Dicetak otomatis melalui SIM-KIR Realtime</span>
+                        </div>
+
+                        <!-- BLOK TANDA TANGAN DUA KOLOM (PENGURUS BARANG & KEPALA RUANGAN) -->
+                        <div class="signature-block grid grid-cols-2 gap-8 text-xs sm:text-sm mt-6 pt-2">
+                            <!-- Kolom Kiri: Pengurus Barang -->
+                            <div class="text-center">
+                                <p class="mb-0.5">Mengetahui,</p>
+                                <p id="doc-jabatan-kiri" class="font-bold">Pengurus Barang Pengguna</p>
+                                <div class="h-20"></div>
+                                <p id="doc-nama-kiri" class="font-bold underline">Rina Marlina, S.Kom</p>
+                                <p id="doc-nip-kiri" class="text-xs mt-0.5">NIP. 19891120 201503 2 004</p>
+                            </div>
+
+                            <!-- Kolom Kanan: Kepala Ruangan (Custom) -->
+                            <div class="text-center">
+                                <p id="doc-tempat-tanggal" class="mb-0.5">Bandung, 01 Desember 2026</p>
+                                <p id="doc-jabatan-kanan" class="font-bold">Kepala Ruangan / Penanggung Jawab</p>
+                                <div class="h-20"></div>
+                                <p id="doc-nama-kanan" class="font-bold underline">Drs. H. Ahmad Fauzi, M.Si</p>
+                                <p id="doc-nip-kanan" class="text-xs mt-0.5">NIP. 19780514 200501 1 008</p>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- =====================================================================
+         KONFIGURASI DATABASE APPSHEET & LOGIKA REALTIME JAVASCRIPT
+    ====================================================================== -->
+    <script>
+        /**
+         * =========================================================================
+         * 1. KONFIGURASI KONEKSI DATABASE APPSHEET (EDIT LANGSUNG DI SINI)
+         * =========================================================================
+         * Cara menghubungkan ke AppSheet secara Realtime:
+         * Opsi A (Direkomendasikan & Aman): Gunakan Google Apps Script Web App URL 
+         *        yang membaca Google Sheet sumber data AppSheet dan mengembalikan JSON.
+         * Opsi B: Gunakan AppSheet REST API Endpoint langsung (jika CORS diizinkan).
+         * 
+         * Catatan: Jika `ENDPOINT_URL` dibiarkan kosong (""), aplikasi akan otomatis 
+         * menampilkan dataset inventaris aset standar agar tampilan langsung siap pakai.
+         */
+        const APPSHEET_CONFIG = {
+            // Masukkan URL Google Apps Script Web App atau Endpoint JSON AppSheet Anda di sini:
+            ENDPOINT_URL: "", 
+
+            // Jika menggunakan AppSheet REST API langsung, isi konfigurasi berikut:
+            USE_DIRECT_APPSHEET_API: false,
+            APP_ID: "MASUKKAN_APP_ID_APPSHEET_ANDA",
+            TABLE_NAME: "KIR_Aset",
+            ACCESS_KEY: "MASUKKAN_APPLICATION_ACCESS_KEY_ANDA",
+
+            // Interval auto-refresh realtime dalam milidetik (Default: 15000 ms = 15 detik)
+            REFRESH_INTERVAL_MS: 15000,
+
+            // Pemetaan nama kolom dari AppSheet ke struktur aplikasi
+            // Sesuaikan nilai sebelah kanan jika nama kolom di tabel AppSheet Anda berbeda
+            FIELD_MAP: {
+                kodeBarang: "Kode_Barang",
+                namaBarang: "Nama_Barang",
+                merkTipe: "Merk_Tipe",
+                tahunPerolehan: "Tahun_Perolehan",
+                ruangan: "Ruangan",
+                kodeRuangan: "Kode_Ruangan",
+                jumlah: "Jumlah",
+                satuan: "Satuan",
+                kondisi: "Kondisi",
+                hargaPerolehan: "Harga_Perolehan",
+                keterangan: "Keterangan"
+            }
+        };
+
+        /**
+         * =========================================================================
+         * 2. DATA FALLBACK REALISTIS (Digunakan saat ENDPOINT_URL belum diisi)
+         * =========================================================================
+         */
+        const INITIAL_ASSET_DATA = [
+            {
+                kodeBarang: "02.06.01.01.001",
+                namaBarang: "Komputer PC All-in-One",
+                merkTipe: "Lenovo IdeaCentre AIO 3 Core i7",
+                tahunPerolehan: "2024",
+                ruangan: "Ruang Pelayanan Utama",
+                kodeRuangan: "R-101",
+                jumlah: 4,
+                satuan: "Unit",
+                kondisi: "Baik",
+                hargaPerolehan: 48000000,
+                keterangan: "Loket pelayanan 1 s/d 4"
+            },
+            {
+                kodeBarang: "02.06.02.01.014",
+                namaBarang: "Printer LaserJet Multifungsi",
+                merkTipe: "HP LaserJet Pro MFP M428fdw",
+                tahunPerolehan: "2023",
+                ruangan: "Ruang Pelayanan Utama",
+                kodeRuangan: "R-101",
+                jumlah: 2,
+                satuan: "Unit",
+                kondisi: "Baik",
+                hargaPerolehan: 15600000,
+                keterangan: "Cetak dokumen & resi layanan"
+            },
+            {
+                kodeBarang: "02.06.01.04.009",
+                namaBarang: "Mesin Antrian Digital & Kiosk",
+                merkTipe: "Touchscreen 21.5 Inch Thermal",
+                tahunPerolehan: "2023",
+                ruangan: "Ruang Pelayanan Utama",
+                kodeRuangan: "R-101",
+                jumlah: 1,
+                satuan: "Set",
+                kondisi: "Rusak Ringan",
+                hargaPerolehan: 18500000,
+                keterangan: "Sensor pemotong kertas thermal perlu kalibrasi"
+            },
+            {
+                kodeBarang: "02.06.02.06.002",
+                namaBarang: "AC Split Wall Mounted 2 PK",
+                merkTipe: "Daikin Inverter FTKQ50UVM4",
+                tahunPerolehan: "2022",
+                ruangan: "Ruang Pelayanan Utama",
+                kodeRuangan: "R-101",
+                jumlah: 2,
+                satuan: "Unit",
+                kondisi: "Baik",
+                hargaPerolehan: 19200000,
+                keterangan: "Terpasang di dinding barat & timur"
+            },
+            {
+                kodeBarang: "02.06.01.02.003",
+                namaBarang: "Server Rackmount 2U",
+                merkTipe: "Dell PowerEdge R750xs Xeon",
+                tahunPerolehan: "2024",
+                ruangan: "Ruang IT & Server",
+                kodeRuangan: "R-102",
+                jumlah: 2,
+                satuan: "Unit",
+                kondisi: "Baik",
+                hargaPerolehan: 136000000,
+                keterangan: "Server Database AppSheet & Cloud Lokal"
+            },
+            {
+                kodeBarang: "02.06.01.05.011",
+                namaBarang: "Switch Core Managed 48 Port",
+                merkTipe: "Cisco Catalyst 9200L PoE+",
+                tahunPerolehan: "2023",
+                ruangan: "Ruang IT & Server",
+                kodeRuangan: "R-102",
+                jumlah: 2,
+                satuan: "Unit",
+                kondisi: "Baik",
+                hargaPerolehan: 54000000,
+                keterangan: "Distribusi jaringan lantai 1 & 2"
+            },
+            {
+                kodeBarang: "02.06.03.02.007",
+                namaBarang: "UPS Online Sinewave 6000VA",
+                merkTipe: "APC Smart-UPS SRT6KXLI",
+                tahunPerolehan: "2021",
+                ruangan: "Ruang IT & Server",
+                kodeRuangan: "R-102",
+                jumlah: 1,
+                satuan: "Unit",
+                kondisi: "Rusak Ringan",
+                hargaPerolehan: 38500000,
+                keterangan: "Baterai cadangan mulai menurun (70%)"
+            },
+            {
+                kodeBarang: "02.06.01.03.019",
+                namaBarang: "Laptop Operasional Teknisi",
+                merkTipe: "ASUS ExpertBook B5 OLED",
+                tahunPerolehan: "2020",
+                ruangan: "Ruang IT & Server",
+                kodeRuangan: "R-102",
+                jumlah: 1,
+                satuan: "Unit",
+                kondisi: "Rusak Berat",
+                hargaPerolehan: 16500000,
+                keterangan: "Mainboard mati total, usulan penghapusan"
+            },
+            {
+                kodeBarang: "02.06.02.01.001",
+                namaBarang: "Meja Rapat Oval Kapasitas 16 Orang",
+                merkTipe: "Custom Kayu Jati Lapis HPL",
+                tahunPerolehan: "2022",
+                ruangan: "Ruang Rapat Utama",
+                kodeRuangan: "R-201",
+                jumlah: 1,
+                satuan: "Unit",
+                kondisi: "Baik",
+                hargaPerolehan: 24000000,
+                keterangan: "Dilengkapi panel stopkontak tanam"
+            },
+            {
+                kodeBarang: "02.06.02.01.008",
+                namaBarang: "Kursi Rapat Hidrolik Sandaran Jaring",
+                merkTipe: "Chairman SC-208 A",
+                tahunPerolehan: "2022",
+                ruangan: "Ruang Rapat Utama",
+                kodeRuangan: "R-201",
+                jumlah: 16,
+                satuan: "Buah",
+                kondisi: "Baik",
+                hargaPerolehan: 28800000,
+                keterangan: "Kondisi busa dan hidrolik normal"
+            },
+            {
+                kodeBarang: "02.06.03.01.004",
+                namaBarang: "Interactive Flat Panel Display 75\"",
+                merkTipe: "Samsung Flip Pro WM75B 4K",
+                tahunPerolehan: "2024",
+                ruangan: "Ruang Rapat Utama",
+                kodeRuangan: "R-201",
+                jumlah: 1,
+                satuan: "Unit",
+                kondisi: "Baik",
+                hargaPerolehan: 52000000,
+                keterangan: "Layar presentasi & video conference"
+            },
+            {
+                kodeBarang: "02.06.03.04.012",
+                namaBarang: "Paket Audio Conference & Mic Wireless",
+                merkTipe: "Bosch CCS 1000 D",
+                tahunPerolehan: "2021",
+                ruangan: "Ruang Rapat Utama",
+                kodeRuangan: "R-201",
+                jumlah: 1,
+                satuan: "Set",
+                kondisi: "Rusak Ringan",
+                hargaPerolehan: 31000000,
+                keterangan: "1 unit mic delegasi baterai lemah"
+            },
+            {
+                kodeBarang: "02.06.02.01.005",
+                namaBarang: "Meja Kerja Pimpinan Eksekutif",
+                merkTipe: "Modera E-Class 180cm",
+                tahunPerolehan: "2023",
+                ruangan: "Ruang Kepala Bagian",
+                kodeRuangan: "R-202",
+                jumlah: 1,
+                satuan: "Set",
+                kondisi: "Baik",
+                hargaPerolehan: 12500000,
+                keterangan: "Termasuk credenza samping"
+            },
+            {
+                kodeBarang: "02.06.02.02.003",
+                namaBarang: "Lemari Arsip Besi Pintu Kaca",
+                merkTipe: "Brother B-304",
+                tahunPerolehan: "2022",
+                ruangan: "Ruang Kepala Bagian",
+                kodeRuangan: "R-202",
+                jumlah: 2,
+                satuan: "Unit",
+                kondisi: "Baik",
+                hargaPerolehan: 7400000,
+                keterangan: "Penyimpanan dokumen SK & kontrak"
+            },
+            {
+                kodeBarang: "02.06.02.03.009",
+                namaBarang: "Sofa Tamu Kulit Sintetis 3-2-1",
+                merkTipe: "Informa Moris Executive",
+                tahunPerolehan: "2021",
+                ruangan: "Ruang Kepala Bagian",
+                kodeRuangan: "R-202",
+                jumlah: 1,
+                satuan: "Set",
+                kondisi: "Baik",
+                hargaPerolehan: 14800000,
+                keterangan: "Area penerimaan tamu resmi"
+            }
+        ];
+
+        // State Aplikasi
+        let allAssets = [];
+        let filteredAssets = [];
+        let syncIntervalId = null;
+
+        /**
+         * =========================================================================
+         * 3. INISIALISASI & SINKRONISASI REALTIME APPSHEET
+         * =========================================================================
+         */
+        document.addEventListener("DOMContentLoaded", () => {
+            lucide.createIcons();
+            document.getElementById("current-year").textContent = new Date().getFullYear();
+            
+            // Set tanggal cetak default hari ini dalam Bahasa Indonesia
+            setDefaultPrintDate();
+
+            // Muat data pertama kali
+            fetchAppSheetData();
+
+            // Jalankan polling auto-refresh secara berkala sesuai konfigurasi
+            if (APPSHEET_CONFIG.REFRESH_INTERVAL_MS > 0) {
+                syncIntervalId = setInterval(() => {
+                    fetchAppSheetData(true);
+                }, APPSHEET_CONFIG.REFRESH_INTERVAL_MS);
+            }
+        });
+
+        async function fetchAppSheetData(isBackground = false) {
+            const syncIcon = document.querySelector("#btn-manual-sync i");
+            if (syncIcon && !isBackground) {
+                syncIcon.classList.add("animate-spin");
+            }
+
+            try {
+                let rawData = null;
+
+                // Mode 1: Ambil dari Google Apps Script / Custom JSON Endpoint
+                if (APPSHEET_CONFIG.ENDPOINT_URL && APPSHEET_CONFIG.ENDPOINT_URL.trim() !== "") {
+                    const response = await fetch(APPSHEET_CONFIG.ENDPOINT_URL, {
+                        method: "GET",
+                        cache: "no-store"
+                    });
+                    if (!response.ok) throw new Error(`HTTP Error: ${response.status}`);
+                    const json = await response.json();
+                    rawData = Array.isArray(json) ? json : (json.data || json.rows || []);
+                } 
+                // Mode 2: Ambil langsung via AppSheet REST API (jika diaktifkan)
+                else if (APPSHEET_CONFIG.USE_DIRECT_APPSHEET_API && APPSHEET_CONFIG.APP_ID) {
+                    const apiUrl = `https://api.appsheet.com/api/v2/apps/${APPSHEET_CONFIG.APP_ID}/tables/${encodeURIComponent(APPSHEET_CONFIG.TABLE_NAME)}/Action`;
+                    const response = await fetch(apiUrl, {
+                        method: "POST",
+                        headers: {
+                            "ApplicationAccessKey": APPSHEET_CONFIG.ACCESS_KEY,
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            "Action": "Find",
+                            "Properties": { "Locale": "id-ID" },
+                            "Rows": []
+                        })
+                    });
+                    if (!response.ok) throw new Error(`AppSheet API Error: ${response.status}`);
+                    rawData = await response.json();
+                }
+
+                // Jika berhasil mengambil data eksternal, normalisasi sesuai FIELD_MAP
+                if (rawData && Array.isArray(rawData)) {
+                    allAssets = normalizeAppSheetRecords(rawData);
+                } else {
+                    // Gunakan data default jika endpoint belum dikonfigurasi
+                    allAssets = [...INITIAL_ASSET_DATA];
+                }
+
+                populateRoomDropdown();
+                applyFilters();
+                updateSyncTimestamp(true);
+
+            } catch (error) {
+                console.warn("Gagal menyinkronkan ke endpoint eksternal, menggunakan cache/data lokal:", error);
+                if (allAssets.length === 0) {
+                    allAssets = [...INITIAL_ASSET_DATA];
+                    populateRoomDropdown();
+                    applyFilters();
+                }
+                updateSyncTimestamp(false);
+            } finally {
+                if (syncIcon) {
+                    setTimeout(() => syncIcon.classList.remove("animate-spin"), 400);
+                }
+            }
+        }
+
+        function manualSync() {
+            fetchAppSheetData(false);
+        }
+
+        function normalizeAppSheetRecords(records) {
+            const map = APPSHEET_CONFIG.FIELD_MAP;
+            return records.map((item, idx) => ({
+                kodeBarang: String(item[map.kodeBarang] || item.kodeBarang || `AST-${idx + 1}`),
+                namaBarang: String(item[map.namaBarang] || item.namaBarang || "Barang Tanpa Nama"),
+                merkTipe: String(item[map.merkTipe] || item.merkTipe || "-"),
+                tahunPerolehan: String(item[map.tahunPerolehan] || item.tahunPerolehan || "-"),
+                ruangan: String(item[map.ruangan] || item.ruangan || "Umum"),
+                kodeRuangan: String(item[map.kodeRuangan] || item.kodeRuangan || "-"),
+                jumlah: Number(item[map.jumlah] ?? item.jumlah ?? 1),
+                satuan: String(item[map.satuan] || item.satuan || "Unit"),
+                kondisi: normalizeCondition(item[map.kondisi] || item.kondisi),
+                hargaPerolehan: Number(String(item[map.hargaPerolehan] ?? item.hargaPerolehan ?? 0).replace(/[^0-9.-]+/g, "")) || 0,
+                keterangan: String(item[map.keterangan] || item.keterangan || "-")
+            }));
+        }
+
+        function normalizeCondition(val) {
+            const str = String(val || "").toLowerCase().trim();
+            if (str.includes("berat") || str === "rb") return "Rusak Berat";
+            if (str.includes("ringan") || str === "rr") return "Rusak Ringan";
+            return "Baik";
+        }
+
+        function updateSyncTimestamp(isSuccess) {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+            
+            const statusText = document.getElementById("sync-status-text");
+            const lastUpdated = document.getElementById("last-updated-text");
+            const lastUpdatedMobile = document.getElementById("last-updated-mobile");
+
+            if (isSuccess) {
+                if (statusText) statusText.textContent = "Live Sync AppSheet";
+                if (lastUpdated) lastUpdated.textContent = `Update: ${timeStr} WIB`;
+                if (lastUpdatedMobile) lastUpdatedMobile.textContent = `Update ${timeStr}`;
+            } else {
+                if (statusText) statusText.textContent = "Sync Lokal Aktif";
+                if (lastUpdated) lastUpdated.textContent = `Cek ulang ${timeStr}`;
+            }
+        }
+
+        /**
+         * =========================================================================
+         * 4. FILTER DINAMIS (RUANGAN, NAMA BARANG, KONDISI) & STATISTIK
+         * =========================================================================
+         */
+        function populateRoomDropdown() {
+            const select = document.getElementById("filter-ruangan");
+            const currentVal = select.value;
+
+            // Ambil daftar unik ruangan dari data
+            const rooms = [...new Set(allAssets.map(item => item.ruangan).filter(Boolean))].sort();
+
+            select.innerHTML = `<option value="">Semua Ruangan (${rooms.length} Ruang)</option>`;
+            rooms.forEach(room => {
+                const option = document.createElement("option");
+                option.value = room;
+                option.textContent = room;
+                select.appendChild(option);
+            });
+
+            // Pertahankan pilihan ruangan jika masih ada di data terbaru
+            if (rooms.includes(currentVal)) {
+                select.value = currentVal;
+            }
+        }
+
+        function applyFilters() {
+            const selectedRoom = document.getElementById("filter-ruangan").value;
+            const searchQuery = document.getElementById("filter-search").value.toLowerCase().trim();
+            const selectedCondition = document.getElementById("filter-kondisi").value;
+
+            // Toggle tombol clear search
+            const clearBtn = document.getElementById("clear-search-btn");
+            if (searchQuery.length > 0) {
+                clearBtn.classList.remove("hidden");
+            } else {
+                clearBtn.classList.add("hidden");
+            }
+
+            // Update badge ruangan aktif
+            const roomBadge = document.getElementById("active-room-badge");
+            const roomNameSpan = document.getElementById("active-room-name");
+            if (selectedRoom) {
+                roomBadge.classList.remove("hidden");
+                roomNameSpan.textContent = selectedRoom;
+            } else {
+                roomBadge.classList.add("hidden");
+            }
+
+            // Filter array data
+            filteredAssets = allAssets.filter(item => {
+                const matchRoom = !selectedRoom || item.ruangan === selectedRoom;
+                const matchCondition = !selectedCondition || item.kondisi === selectedCondition;
+                const matchSearch = !searchQuery || 
+                    item.namaBarang.toLowerCase().includes(searchQuery) ||
+                    item.kodeBarang.toLowerCase().includes(searchQuery) ||
+                    item.merkTipe.toLowerCase().includes(searchQuery) ||
+                    item.ruangan.toLowerCase().includes(searchQuery);
+
+                return matchRoom && matchCondition && matchSearch;
+            });
+
+            updateStatistics(filteredAssets);
+            renderTable(filteredAssets);
+        }
+
+        function clearSearchInput() {
+            document.getElementById("filter-search").value = "";
+            applyFilters();
+        }
+
+        function resetFilters() {
+            document.getElementById("filter-ruangan").value = "";
+            document.getElementById("filter-search").value = "";
+            document.getElementById("filter-kondisi").value = "";
+            applyFilters();
+        }
+
+        function updateStatistics(data) {
+            let totalUnit = 0;
+            let totalJenis = data.length;
+            let countBaik = 0;
+            let countRusakRingan = 0;
+            let countRusakBerat = 0;
+            let totalNilai = 0;
+
+            data.forEach(item => {
+                const qty = Number(item.jumlah) || 0;
+                totalUnit += qty;
+                totalNilai += Number(item.hargaPerolehan) || 0;
+
+                if (item.kondisi === "Baik") countBaik += qty;
+                else if (item.kondisi === "Rusak Ringan") countRusakRingan += qty;
+                else if (item.kondisi === "Rusak Berat") countRusakBerat += qty;
+            });
+
+            document.getElementById("stat-total-unit").textContent = formatNumber(totalUnit);
+            document.getElementById("stat-total-jenis").textContent = formatNumber(totalJenis);
+            document.getElementById("stat-baik").textContent = formatNumber(countBaik);
+            document.getElementById("stat-rusak-ringan").textContent = formatNumber(countRusakRingan);
+            document.getElementById("stat-rusak-berat").textContent = formatNumber(countRusakBerat);
+
+            const formattedRupiah = formatRupiah(totalNilai);
+            const nilaiEl = document.getElementById("stat-total-nilai");
+            nilaiEl.textContent = formattedRupiah;
+            nilaiEl.title = formattedRupiah;
+
+            document.getElementById("showing-count").textContent = data.length;
+            document.getElementById("total-count").textContent = allAssets.length;
+        }
+
+        function renderTable(data) {
+            const tbody = document.getElementById("kir-table-body");
+            const emptyState = document.getElementById("empty-state");
+
+            if (data.length === 0) {
+                tbody.innerHTML = "";
+                emptyState.classList.remove("hidden");
+                return;
+            }
+
+            emptyState.classList.add("hidden");
+
+            tbody.innerHTML = data.map((item, index) => {
+                const badgeClass = getConditionBadgeClass(item.kondisi);
+                return `
+                    <tr onclick="openDetailModal(${index})" class="hover:bg-brand-50/40 cursor-pointer transition-colors group">
+                        <td class="py-3.5 px-4 text-center text-slate-500 font-medium">${index + 1}</td>
+                        <td class="py-3.5 px-4 font-mono text-xs font-semibold text-slate-700 whitespace-nowrap">${escapeHtml(item.kodeBarang)}</td>
+                        <td class="py-3.5 px-4 font-semibold text-slate-900 group-hover:text-brand-700 transition-colors">
+                            ${escapeHtml(item.namaBarang)}
+                        </td>
+                        <td class="py-3.5 px-4 text-slate-600 text-xs sm:text-sm">${escapeHtml(item.merkTipe)}</td>
+                        <td class="py-3.5 px-4 text-center text-slate-600 font-medium">${escapeHtml(item.tahunPerolehan)}</td>
+                        <td class="py-3.5 px-4 whitespace-nowrap">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-medium">
+                                ${escapeHtml(item.ruangan)}
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-4 text-center font-semibold text-slate-800 whitespace-nowrap">
+                            ${item.jumlah} <span class="text-xs font-normal text-slate-500">${escapeHtml(item.satuan)}</span>
+                        </td>
+                        <td class="py-3.5 px-4 text-center whitespace-nowrap">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${badgeClass}">
+                                <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
+                                ${escapeHtml(item.kondisi)}
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-4 text-right font-medium text-slate-800 whitespace-nowrap">
+                            ${formatRupiah(item.hargaPerolehan)}
+                        </td>
+                        <td class="py-3.5 px-4 text-xs text-slate-500 max-w-[200px] truncate" title="${escapeHtml(item.keterangan)}">
+                            ${escapeHtml(item.keterangan)}
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        function getConditionBadgeClass(kondisi) {
+            if (kondisi === "Baik") {
+                return "bg-emerald-50 text-emerald-700 border-emerald-200";
+            } else if (kondisi === "Rusak Ringan") {
+                return "bg-amber-50 text-amber-700 border-amber-200";
+            } else {
+                return "bg-rose-50 text-rose-700 border-rose-200";
+            }
+        }
+
+        /**
+         * =========================================================================
+         * 5. MODAL DETAIL SPESIFIKASI BARANG
+         * =========================================================================
+         */
+        function openDetailModal(filteredIndex) {
+            const item = filteredAssets[filteredIndex];
+            if (!item) return;
+
+            document.getElementById("detail-kode").textContent = `Kode Register: ${item.kodeBarang}`;
+            const badgeClass = getConditionBadgeClass(item.kondisi);
+
+            document.getElementById("detail-modal-body").innerHTML = `
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                    <div class="text-xs text-slate-500">Nama Barang / Aset</div>
+                    <div class="font-display font-bold text-base text-slate-900 mt-0.5">${escapeHtml(item.namaBarang)}</div>
+                    <div class="text-xs text-slate-600 mt-0.5">${escapeHtml(item.merkTipe)}</div>
+                </div>
+                <div class="grid grid-cols-2 gap-3 text-xs">
+                    <div class="p-3 rounded-xl border border-slate-200/80">
+                        <span class="text-slate-400 block">Lokasi Ruangan</span>
+                        <strong class="text-slate-800 text-sm mt-0.5 block">${escapeHtml(item.ruangan)}</strong>
+                        <span class="text-slate-500 font-mono">Kode: ${escapeHtml(item.kodeRuangan)}</span>
+                    </div>
+                    <div class="p-3 rounded-xl border border-slate-200/80">
+                        <span class="text-slate-400 block">Status Kondisi</span>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border mt-1 ${badgeClass}">
+                            ${escapeHtml(item.kondisi)}
+                        </span>
+                    </div>
+                    <div class="p-3 rounded-xl border border-slate-200/80">
+                        <span class="text-slate-400 block">Volume & Tahun</span>
+                        <strong class="text-slate-800 text-sm mt-0.5 block">${item.jumlah} ${escapeHtml(item.satuan)}</strong>
+                        <span class="text-slate-500">Perolehan Th. ${escapeHtml(item.tahunPerolehan)}</span>
+                    </div>
+                    <div class="p-3 rounded-xl border border-slate-200/80">
+                        <span class="text-slate-400 block">Nilai Perolehan</span>
+                        <strong class="text-brand-700 text-sm mt-0.5 block">${formatRupiah(item.hargaPerolehan)}</strong>
+                    </div>
+                </div>
+                <div class="p-3.5 rounded-xl border border-slate-200/80">
+                    <span class="text-xs text-slate-400 block mb-1">Keterangan / Catatan Inventaris</span>
+                    <p class="text-slate-700 text-xs leading-relaxed">${escapeHtml(item.keterangan)}</p>
+                </div>
+            `;
+
+            const modal = document.getElementById("detail-modal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        }
+
+        function closeDetailModal() {
+            const modal = document.getElementById("detail-modal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+
+        /**
+         * =========================================================================
+         * 6. MODAL CETAK KIR & CUSTOM TANDA TANGAN KEPALA RUANGAN
+         * =========================================================================
+         */
+        function setDefaultPrintDate() {
+            const months = [
+                "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+                "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+            ];
+            const now = new Date();
+            const day = String(now.getDate()).padStart(2, "0");
+            const month = months[now.getMonth()];
+            const year = now.getFullYear();
+            document.getElementById("cfg-tempat-tanggal").value = `Bandung, ${day} ${month} ${year}`;
+        }
+
+        function openPrintModal() {
+            const selectedRoom = document.getElementById("filter-ruangan").value;
+            const selectedCondition = document.getElementById("filter-kondisi").value;
+
+            // Otomatis sinkronkan nama ruangan & kode ruangan dari filter yang aktif
+            const inputNamaRuangan = document.getElementById("cfg-nama-ruangan");
+            const inputKodeRuangan = document.getElementById("cfg-kode-ruangan");
+
+            if (selectedRoom) {
+                inputNamaRuangan.value = selectedRoom;
+                const foundItem = filteredAssets.find(a => a.ruangan === selectedRoom);
+                inputKodeRuangan.value = foundItem && foundItem.kodeRuangan ? foundItem.kodeRuangan : "R-KIR";
+            } else {
+                inputNamaRuangan.value = "Seluruh Ruangan / Gabungan";
+                inputKodeRuangan.value = "ALL-ROOM";
+            }
+
+            document.getElementById("doc-filter-kondisi").textContent = selectedCondition || "Semua Kondisi";
+
+            // Render isi tabel cetak dan perbarui teks tanda tangan
+            renderPrintableTable();
+            updatePrintPreview();
+
+            const modal = document.getElementById("print-modal");
+            modal.classList.remove("hidden");
+            document.body.classList.add("overflow-hidden");
+        }
+
+        function closePrintModal() {
+            const modal = document.getElementById("print-modal");
+            modal.classList.add("hidden");
+            document.body.classList.remove("overflow-hidden");
+        }
+
+        function updatePrintPreview() {
+            // Kop & Identitas Ruangan
+            document.getElementById("doc-instansi").textContent = document.getElementById("cfg-instansi").value || "-";
+            document.getElementById("doc-unit-kerja").textContent = document.getElementById("cfg-unit-kerja").value || "-";
+            document.getElementById("doc-alamat").textContent = document.getElementById("cfg-alamat").value || "-";
+            document.getElementById("doc-nama-ruangan").textContent = document.getElementById("cfg-nama-ruangan").value || "-";
+            document.getElementById("doc-kode-ruangan").textContent = document.getElementById("cfg-kode-ruangan").value || "-";
+
+            // Tanda Tangan Kiri (Pengurus Barang)
+            document.getElementById("doc-jabatan-kiri").textContent = document.getElementById("cfg-jabatan-kiri").value || "";
+            document.getElementById("doc-nama-kiri").textContent = document.getElementById("cfg-nama-kiri").value || ".........................";
+            document.getElementById("doc-nip-kiri").textContent = document.getElementById("cfg-nip-kiri").value || "";
+
+            // Tanda Tangan Kanan (Kepala Ruangan Custom)
+            document.getElementById("doc-tempat-tanggal").textContent = document.getElementById("cfg-tempat-tanggal").value || "";
+            document.getElementById("doc-jabatan-kanan").textContent = document.getElementById("cfg-jabatan-kanan").value || "";
+            document.getElementById("doc-nama-kanan").textContent = document.getElementById("cfg-nama-kanan").value || ".........................";
+            document.getElementById("doc-nip-kanan").textContent = document.getElementById("cfg-nip-kanan").value || "";
+        }
+
+        function renderPrintableTable() {
+            const tbody = document.getElementById("doc-table-body");
+            
+            let totalUnit = 0;
+            let totalNilai = 0;
+            let totalB = 0;
+            let totalRR = 0;
+            let totalRB = 0;
+
+            if (filteredAssets.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="11" class="border border-black p-4 text-center italic">
+                            Tidak ada data barang inventaris pada filter ruangan yang dipilih.
+                        </td>
+                    </tr>
+                `;
+            } else {
+                tbody.innerHTML = filteredAssets.map((item, idx) => {
+                    const qty = Number(item.jumlah) || 0;
+                    const price = Number(item.hargaPerolehan) || 0;
+                    
+                    totalUnit += qty;
+                    totalNilai += price;
+
+                    const isB = item.kondisi === "Baik" ? qty : "";
+                    const isRR = item.kondisi === "Rusak Ringan" ? qty : "";
+                    const isRB = item.kondisi === "Rusak Berat" ? qty : "";
+
+                    if (item.kondisi === "Baik") totalB += qty;
+                    else if (item.kondisi === "Rusak Ringan") totalRR += qty;
+                    else if (item.kondisi === "Rusak Berat") totalRB += qty;
+
+                    // Jika filter "Semua Ruangan" aktif, tampilkan nama ruangan di kolom keterangan agar jelas
+                    const selectedRoom = document.getElementById("filter-ruangan").value;
+                    const ketText = selectedRoom 
+                        ? item.keterangan 
+                        : `[${item.ruangan}] ${item.keterangan}`;
+
+                    return `
+                        <tr>
+                            <td class="border border-black p-1.5 text-center">${idx + 1}</td>
+                            <td class="border border-black p-1.5 text-center font-mono text-[11px]">${escapeHtml(item.kodeBarang)}</td>
+                            <td class="border border-black p-1.5 font-semibold">${escapeHtml(item.namaBarang)}</td>
+                            <td class="border border-black p-1.5">${escapeHtml(item.merkTipe)}</td>
+                            <td class="border border-black p-1.5 text-center">${escapeHtml(item.tahunPerolehan)}</td>
+                            <td class="border border-black p-1.5 text-center">${qty} ${escapeHtml(item.satuan)}</td>
+                            <td class="border border-black p-1.5 text-right">${formatNumber(price)}</td>
+                            <td class="border border-black p-1.5 text-center font-bold">${isB}</td>
+                            <td class="border border-black p-1.5 text-center font-bold">${isRR}</td>
+                            <td class="border border-black p-1.5 text-center font-bold">${isRB}</td>
+                            <td class="border border-black p-1.5 text-[11px]">${escapeHtml(ketText)}</td>
+                        </tr>
+                    `;
+                }).join("");
+            }
+
+            document.getElementById("doc-total-unit").textContent = formatNumber(totalUnit);
+            document.getElementById("doc-total-nilai").textContent = formatNumber(totalNilai);
+            document.getElementById("doc-total-b").textContent = formatNumber(totalB);
+            document.getElementById("doc-total-rr").textContent = formatNumber(totalRR);
+            document.getElementById("doc-total-rb").textContent = formatNumber(totalRB);
+        }
+
+        /**
+         * =========================================================================
+         * 7. FUNGSI UTILITAS FORMATTER
+         * =========================================================================
+         */
+        function formatRupiah(angka) {
+            return new Intl.NumberFormat("id-ID", {
+                style: "currency",
+                currency: "IDR",
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+            }).format(angka || 0);
+        }
+
+        function formatNumber(angka) {
+            return new Intl.NumberFormat("id-ID").format(angka || 0);
+        }
+
+        function escapeHtml(text) {
+            if (text === null || text === undefined) return "";
+            return String(text)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        // Tutup modal dengan tombol Escape
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") {
+                closeDetailModal();
+                closePrintModal();
+            }
+        });
+    </script>
+</body>
+</html>
