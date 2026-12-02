@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SIRET BMD RSUDCCLK</title>
+    <title>DIKIR BMD RSUDCCLK</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter & Plus Jakarta Sans -->
@@ -147,14 +147,14 @@
                     <div>
                         <div class="flex items-center gap-2">
                             <h1 class="font-display font-bold text-slate-900 text-base sm:text-lg leading-tight">
-                                KIR Aset RSUD Cicalengka
+                                DIKIR BMD RSUD Cicalengka
                             </h1>
                             <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-teal-50 text-teal-700 border border-teal-200">
                                 Kab. Bandung
                             </span>
                         </div>
                         <p class="text-xs text-slate-500 hidden sm:block">
-                            Kartu Inventaris Ruangan &amp; Monitoring Kalibrasi Alat Kesehatan / BMD
+                            Digitalisasi Kartu Inventaris Ruangan &amp; BMD RSUD Cicalengka
                         </p>
                     </div>
                 </div>
@@ -167,7 +167,7 @@
                             <span id="syncDotPing" class="live-dot absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
                             <span id="syncDotSolid" class="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-500"></span>
                         </span>
-                        <span id="syncStatusText" class="hidden md:inline">Menghubungkan AppSheet...</span>
+                        <span id="syncStatusText" class="hidden md:inline">Menghubungkan Database...</span>
                         <span id="lastUpdatedTime" class="text-[11px] text-slate-400 hidden lg:inline border-l border-slate-300 pl-2">--:--:--</span>
                     </div>
 
@@ -196,7 +196,7 @@
                             <span>Terintegrasi </span>
                         </div>
                         <h2 class="font-display text-2xl sm:text-3xl font-bold tracking-tight text-white">
-                            Sistem Kartu Inventaris Ruangan (KIR) BMD
+                            Digitalisasi Kartu Inventaris Ruangan (DIKIR) BMD
                         </h2>
                         <p class="mt-1.5 text-sm text-teal-100/90 max-w-2xl">
                             Pemantauan realtime daftar barang aset, distribusi per ruangan, kondisi fisik, serta status masa berlaku kalibrasi peralatan di lingkungan RSUD Cicalengka.
@@ -361,7 +361,7 @@
                 <div class="px-5 py-4 border-b border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
                         <h3 class="font-display font-bold text-base text-slate-900">Daftar Inventaris Barang (KIR)</h3>
-                        <p id="tableSubtitle" class="text-xs text-slate-500 mt-0.5">Menampilkan data realtime dari database AppSheet</p>
+                        <p id="tableSubtitle" class="text-xs text-slate-500 mt-0.5">Menampilkan data realtime dari database</p>
                     </div>
                     <div class="flex items-center gap-2">
                         <span id="activeRoomBadge" class="hidden px-3 py-1 rounded-full text-xs font-semibold bg-teal-50 text-teal-700 border border-teal-200">
@@ -400,7 +400,7 @@
                                         <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mb-3">
                                             <i data-lucide="database-zap" class="w-6 h-6"></i>
                                         </div>
-                                        <p class="font-semibold text-slate-700 text-sm">Menunggu Koneksi Database AppSheet</p>
+                                        <p class="font-semibold text-slate-700 text-sm">Menunggu Koneksi Database </p>
                                         <p class="text-xs text-slate-500 mt-1">
                                             Data inventaris KIR akan tampil secara otomatis dan realtime setelah konfigurasi endpoint database terhubung.
                                         </p>
@@ -423,8 +423,8 @@
         <!-- FOOTER -->
         <footer class="bg-white border-t border-slate-200/80 py-5 mt-auto">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-                <p>&copy; <span id="footerYear"></span> <strong>RSUD Cicalengka</strong> &mdash; Pemerintah Kabupaten Bandung. Sistem Informasi KIR Barang Aset.</p>
-                <p class="text-slate-400">Sinkronisasi Realtime AppSheet Database</p>
+                <p>&copy; <span id="footerYear"></span> <strong>RSUD Cicalengka</strong> &mdash; Pemerintah Kabupaten Bandung. Digitalisasi KIR Barang Aset.</p>
+                <p class="text-slate-400">Sinkronisasi Realtime Database</p>
             </div>
         </footer>
     </div>
