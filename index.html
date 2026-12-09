@@ -633,6 +633,17 @@
             // --- Pengaturan Sinkronisasi Realtime ---
             refreshIntervalMs: 30000, // Auto-refresh setiap 30 detik (30000 ms)
             rowsPerPage: 25           // Jumlah baris per halaman tabel
+            // =================================================================
+            // PENGATURAN MASA BERLAKU KALIBRASI (ATUR DI SINI)
+            // =================================================================
+            // Atur lama masa berlaku kalibrasi dalam satuan HARI:
+            // Contoh: 365 = 1 Tahun | 180 = 6 Bulan | 730 = 2 Tahun
+            calibrationValidityDays: 365,
+
+            // true  = Tanggal di database adalah "Tanggal Pelaksanaan Kalibrasi" 
+            //         (kadaluarsa otomatis dihitung = Tgl Kalibrasi + calibrationValidityDays)
+            // false = Tanggal di database sudah berupa "Tanggal Kadaluarsa / Jatuh Tempo"
+            calibrationDateIsLastCalibrated: true
         };
 
         // =========================================================================
@@ -829,7 +840,10 @@
         }
 
         /**
-         * Mengevaluasi apakah tanggal/status kalibrasi sudah kadaluarsa dibandingkan hari ini
+         * Mengevaluasi status kalibrasi berdasarkan pengaturan di APPSHEET_CONFIG:
+         * - Jika calibrationDateIsLastCalibrated = true, tanggal jatuh tempo dihitung dari:
+         *   Tanggal Kalibrasi + calibrationValidityDays
+         * - Jika calibrationDateIsLastCalibrated = false, tanggal dianggap langsung tanggal kadaluarsa
          */
         function evaluateCalibrationStatus(rawVal) {
             if (!rawVal || rawVal === '-' || rawVal.toLowerCase() === 'tidak perlu' || rawVal.toLowerCase() === 'non-alkes') {
@@ -841,16 +855,16 @@
                 return { status: 'expired', label: rawVal, isExpired: true };
             }
 
-            // Parsing tanggal (mendukung YYYY-MM-DD, DD/MM/YYYY, MM/DD/YYYY)
+            // Parsing tanggal (mendukung YYYY-MM-DD, DD/MM/YYYY, DD-MM-YYYY)
             let parsedDate = null;
             if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(rawVal)) {
-                parsedDate = new Date(rawVal + 'T23:59:59');
+                const [y, m, d] = rawVal.split('-').map(Number);
+                parsedDate = new Date(y, m - 1, d, 23, 59, 59);
             } else if (/^\d{1,2}[\/\-]\d{1,2}[\/\-]\d{4}$/.test(rawVal)) {
-                const parts = rawVal.split(/[\/\-]/);
-                // Asumsi format Indonesia DD/MM/YYYY jika bagian pertama > 12 atau standar
-                const day = parseInt(parts[0], 10);
-                const month = parseInt(parts[1], 10) - 1;
-                const year = parseInt(parts[2], 10);
+                const parts = rawVal.split(/[\/\-]/).map(Number);
+                const day = parts[0];
+                const month = parts[1] - 1;
+                const year = parts[2];
                 parsedDate = new Date(year, month, day, 23, 59, 59);
             } else {
                 const attempt = new Date(rawVal);
@@ -858,13 +872,34 @@
             }
 
             if (parsedDate && !isNaN(parsedDate.getTime())) {
+                // Hitung tanggal jatuh tempo berdasarkan pengaturan di APPSHEET_CONFIG
+                const expiryDate = new Date(parsedDate.getTime());
+                if (APPSHEET_CONFIG.calibrationDateIsLastCalibrated) {
+                    const validityDays = Number(APPSHEET_CONFIG.calibrationValidityDays) || 365;
+                    expiryDate.setDate(expiryDate.getDate() + validityDays);
+                }
+
                 const today = new Date();
                 today.setHours(0, 0, 0, 0);
-                const formattedDate = parsedDate.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
-                if (parsedDate < today) {
-                    return { status: 'expired', label: formattedDate, isExpired: true };
+
+                const formattedExpiry = expiryDate.toLocaleDateString('id-ID', {
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric'
+                });
+
+                if (expiryDate < today) {
+                    return {
+                        status: 'expired',
+                        label: `Exp: ${formattedExpiry}`,
+                        isExpired: true
+                    };
                 } else {
-                    return { status: 'valid', label: formattedDate, isExpired: false };
+                    return {
+                        status: 'valid',
+                        label: `s/d ${formattedExpiry}`,
+                        isExpired: false
+                    };
                 }
             }
 
