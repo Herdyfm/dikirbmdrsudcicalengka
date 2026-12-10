@@ -85,9 +85,10 @@
                 print-color-adjust: exact;
             }
 
-            /* Sembunyikan seluruh antarmuka web saat mencetak */
+            /* Sembunyikan seluruh antarmuka web & modal saat mencetak */
             #webInterface,
-            #printModal {
+            #printModal,
+            #detailModal {
                 display: none !important;
             }
 
@@ -222,9 +223,6 @@
 
             <!-- =================================================================
                  RINGKASAN STATISTIK (KPI CARDS)
-                 - Total Barang
-                 - Kondisi per Kondisi (Dinamis dari data)
-                 - Jumlah Kalibrasi Kadaluarsa
                  ================================================================= -->
             <section aria-label="Ringkasan Statistik Inventaris" class="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-5">
 
@@ -259,7 +257,6 @@
                             <i data-lucide="pie-chart" class="w-4 h-4"></i>
                         </div>
                     </div>
-                    <!-- Container dinamis untuk masing-masing kondisi (Baik, Kurang Baik, Rusak Berat, dll) -->
                     <div id="conditionBreakdownContainer" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 my-auto">
                         <div class="col-span-full text-xs text-slate-400 italic py-3 text-center bg-slate-50 rounded-xl border border-dashed border-slate-200">
                             Menunggu data kondisi dari database...
@@ -292,7 +289,7 @@
             </section>
 
             <!-- =================================================================
-                 PANEL FILTER INTERAKTIF (RUANGAN, NAMA BARANG, KONDISI, KALIBRASI)
+                 PANEL FILTER INTERAKTIF
                  ================================================================= -->
             <section class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
@@ -361,7 +358,7 @@
                 <div class="px-5 py-4 border-b border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
                         <h3 class="font-display font-bold text-base text-slate-900">Daftar Inventaris Barang (KIR)</h3>
-                        <p id="tableSubtitle" class="text-xs text-slate-500 mt-0.5">Menampilkan data realtime dari database</p>
+                        <p id="tableSubtitle" class="text-xs text-slate-500 mt-0.5">Klik pada baris barang untuk melihat rincian spesifikasi dan foto aset</p>
                     </div>
                     <div class="flex items-center gap-2">
                         <span id="activeRoomBadge" class="hidden px-3 py-1 rounded-full text-xs font-semibold bg-teal-50 text-teal-700 border border-teal-200">
@@ -393,7 +390,6 @@
                             </tr>
                         </thead>
                         <tbody id="inventoryTableBody" class="divide-y divide-slate-100 text-sm text-slate-700">
-                            <!-- State Awal Sebelum Koneksi / Saat Loading -->
                             <tr>
                                 <td colspan="11" class="py-14 px-6 text-center">
                                     <div class="max-w-md mx-auto flex flex-col items-center">
@@ -427,6 +423,91 @@
                 <p class="text-slate-400">Sinkronisasi Realtime Database</p>
             </div>
         </footer>
+    </div>
+
+    <!-- =========================================================================
+         MODAL RINCIAN PER BARANG & FOTO ASET
+         ========================================================================= -->
+    <div id="detailModal" onclick="if(event.target === this) closeDetailModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/65 backdrop-blur-sm p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden my-8">
+            <!-- Modal Header -->
+            <div class="px-6 py-4 bg-gradient-to-r from-teal-700 to-emerald-800 text-white flex items-center justify-between gap-4">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+                        <i data-lucide="package-search" class="w-5 h-5"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h3 id="detailModalTitle" class="font-display font-bold text-base truncate">Rincian Barang Aset</h3>
+                        <p id="detailModalKode" class="text-xs text-teal-100 font-mono truncate">Kode: -</p>
+                    </div>
+                </div>
+                <button onclick="closeDetailModal()" class="p-1.5 rounded-lg hover:bg-white/15 text-white transition-colors shrink-0" title="Tutup">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-6 space-y-5 max-h-[80vh] overflow-y-auto">
+                <!-- Area Foto Barang -->
+                <div class="rounded-2xl border border-slate-200 bg-slate-100/80 overflow-hidden relative flex items-center justify-center min-h-[230px] max-h-[340px]">
+                    <img id="detailItemPhoto" src="" alt="Foto Barang" class="hidden w-full max-h-[340px] object-contain bg-slate-900/5" />
+
+                    <!-- Placeholder jika tidak ada foto / foto gagal dimuat -->
+                    <div id="detailPhotoPlaceholder" class="flex flex-col items-center justify-center text-center p-8 text-slate-400">
+                        <div class="w-14 h-14 rounded-2xl bg-white border border-slate-200 flex items-center justify-center mb-3 shadow-xs">
+                            <i data-lucide="image-off" class="w-7 h-7 text-slate-400"></i>
+                        </div>
+                        <p id="detailPhotoPlaceholderTitle" class="text-sm font-semibold text-slate-600">Foto barang belum tersedia</p>
+                        <p id="detailPhotoPlaceholderDesc" class="text-xs text-slate-400 mt-1 max-w-xs">Belum ada tautan atau file foto yang terunggah pada database untuk aset ini.</p>
+                    </div>
+
+                    <!-- Tombol Buka Gambar Asli di Tab Baru -->
+                    <a id="detailOpenFullPhoto" href="#" target="_blank" rel="noopener noreferrer" class="hidden absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900/80 hover:bg-slate-900 text-white text-xs font-medium backdrop-blur-xs transition-all">
+                        <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                        <span>Buka Ukuran Penuh</span>
+                    </a>
+                </div>
+
+                <!-- Grid Rincian Spesifikasi Barang -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                        <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Ruangan / Lokasi</span>
+                        <span id="detailRuangan" class="font-semibold text-slate-800 mt-0.5 block">-</span>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                        <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Merk / Type</span>
+                        <span id="detailMerk" class="font-semibold text-slate-800 mt-0.5 block">-</span>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                        <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Nomor Seri</span>
+                        <span id="detailNoSeri" class="font-mono font-semibold text-slate-800 mt-0.5 block">-</span>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                        <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Tahun Perolehan &amp; Jumlah</span>
+                        <span id="detailTahunJumlah" class="font-semibold text-slate-800 mt-0.5 block">-</span>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                        <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Kondisi Fisik</span>
+                        <div id="detailKondisi" class="mt-1">-</div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                        <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Status Kalibrasi</span>
+                        <div id="detailKalibrasi" class="mt-1">-</div>
+                    </div>
+                    <div class="sm:col-span-2 p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                        <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Keterangan</span>
+                        <p id="detailKeterangan" class="text-slate-700 mt-0.5 text-xs leading-relaxed">-</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-end">
+                <button onclick="closeDetailModal()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold transition-colors">
+                    Tutup Rincian
+                </button>
+            </div>
+        </div>
     </div>
 
     <!-- =========================================================================
@@ -560,9 +641,7 @@
                     <th style="width: 110px;">Keterangan</th>
                 </tr>
             </thead>
-            <tbody id="docPrintTableBody">
-                <!-- Diisi otomatis sebelum window.print() -->
-            </tbody>
+            <tbody id="docPrintTableBody"></tbody>
         </table>
 
         <!-- Rekapitulasi Singkat Kondisi pada Cetakan -->
@@ -591,73 +670,45 @@
     </div>
 
     <!-- =========================================================================
-         JAVASCRIPT LOGIC & KONFIGURASI DATABASE APPSHEET (HIDDEN FROM UI)
+         JAVASCRIPT LOGIC & KONFIGURASI DATABASE APPSHEET
          ========================================================================= -->
     <script>
-        /**
-         * =========================================================================
-         * KONFIGURASI DATABASE APPSHEET (DIATUR LANGSUNG DI KODE, TANPA UI)
-         * =========================================================================
-         * Silakan isi salah satu metode koneksi di bawah ini sesuai setup AppSheet Anda:
-         *
-         * OPSI 1: AppSheet REST API Langsung (AppSheet Enterprise / Core API)
-         * - appId     : ID Aplikasi AppSheet Anda (Menu Manage -> Integrations -> IN: from cloud services)
-         * - accessKey : Application Access Key dari AppSheet
-         * - tableName : Nama Tabel KIR di AppSheet (misal: "KIR_Aset" atau "Inventaris")
-         *
-         * OPSI 2: Google Apps Script Web App / Endpoint JSON (Sangat disarankan untuk
-         *         keamanan Access Key agar tidak terekspos & bebas kendala CORS browser)
-         * - customEndpointUrl : URL Web App Google Apps Script atau proxy API yang
-         *                       mengembalikan array JSON baris data KIR.
-         *
-         * OPSI 3: Google Sheets Published CSV URL (Sumber data backend AppSheet)
-         * - googleSheetCsvUrl : Link File -> Share -> Publish to web -> CSV
-         * =========================================================================
-         */
         const APPSHEET_CONFIG = {
-            // Pilih mode: 'APPSHEET_API' | 'CUSTOM_JSON_URL' | 'GOOGLE_SHEET_CSV'
             mode: 'APPSHEET_API',
-
-            // --- Pengaturan Opsi 1: AppSheet REST API ---
-            appId: '8e662867-0788-432d-be38-5a16928be3bf',          // Contoh: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890'
-            accessKey: 'V2-qbvwh-34RxC-tNtZy-EGmRv-udS5w-LymJx-KCIDp-Awfoh',      // Contoh: 'V2-xxxxx-xxxxx-xxxxx-xxxxx'
-            tableName: 'SIRET',   // Nama tabel pada database AppSheet Anda
-            regionUrl: 'https://api.appsheet.com/api/v2', // Ubah ke 'https://www.appsheet.com/api/v2' jika perlu
-
-            // --- Pengaturan Opsi 2: Custom JSON / Google Apps Script Endpoint ---
-            customEndpointUrl: 'https://www.appsheet.com/template/appdef?appId=SIRET-494213852&appName=SIRET-494213852#Data.Columns.SIRET', // Contoh: 'https://script.google.com/macros/s/AKfycb.../exec'
-
-            // --- Pengaturan Opsi 3: Google Sheets CSV URL ---
-            googleSheetCsvUrl: 'https://docs.google.com/spreadsheets/d/1W6exeXekp-dL0i_wrDH4HYeenkK6I2xxPvRSJJ09LkM/edit?gid=0#gid=0', // Contoh: 'https://docs.google.com/spreadsheets/d/e/.../pub?output=csv'
-
-            // --- Pengaturan Sinkronisasi Realtime ---
-            refreshIntervalMs: 30000, // Auto-refresh setiap 30 detik (30000 ms)
-            rowsPerPage: 25           // Jumlah baris per halaman tabel
+            appId: '8e662867-0788-432d-be38-5a16928be3bf',
+            accessKey: 'V2-qbvwh-34RxC-tNtZy-EGmRv-udS5w-LymJx-KCIDp-Awfoh',
+            tableName: 'SIRET',
+            regionUrl: 'https://api.appsheet.com/api/v2',
+            customEndpointUrl: 'https://www.appsheet.com/template/appdef?appId=SIRET-494213852&appName=SIRET-494213852#Data.Columns.SIRET',
+            googleSheetCsvUrl: 'https://docs.google.com/spreadsheets/d/1W6exeXekp-dL0i_wrDH4HYeenkK6I2xxPvRSJJ09LkM/edit?gid=0#gid=0',
+            refreshIntervalMs: 30000,
+            rowsPerPage: 25
         };
 
-        // =========================================================================
-        // STATE APLIKASI
-        // =========================================================================
-        let allAssets = [];        // Seluruh data mentah terstruktur dari AppSheet
-        let filteredAssets = [];   // Data setelah difilter
-        let currentPage = 1;       // Halaman aktif pagination
-        let syncTimer = null;      // Interval timer realtime
-        let isFetching = false;    // Lock pencegahan request ganda
+        let allAssets = [];
+        let filteredAssets = [];
+        let currentPage = 1;
+        let syncTimer = null;
+        let isFetching = false;
 
-        // =========================================================================
-        // INISIALISASI SAAT HALAMAN DIMUAT
-        // =========================================================================
         document.addEventListener('DOMContentLoaded', () => {
             lucide.createIcons();
             initDates();
             fetchAppSheetData(false);
 
-            // Jalankan polling realtime sesuai interval konfigurasi
             if (APPSHEET_CONFIG.refreshIntervalMs > 0) {
                 syncTimer = setInterval(() => {
                     fetchAppSheetData(false);
                 }, APPSHEET_CONFIG.refreshIntervalMs);
             }
+
+            // Tutup modal dengan tombol Escape
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeDetailModal();
+                    closePrintModal();
+                }
+            });
         });
 
         function initDates() {
@@ -670,9 +721,6 @@
             document.getElementById('printInputTanggal').value = `Cicalengka, ${shortDate}`;
         }
 
-        // =========================================================================
-        // FUNGSI FETCH DATA REALTIME DARI APPSHEET / DATABASE
-        // =========================================================================
         async function fetchAppSheetData(isManual = false) {
             if (isFetching) return;
 
@@ -681,13 +729,12 @@
                 refreshIcon.classList.add('animate-spin');
             }
 
-            // Cek apakah konfigurasi sudah diisi di kode
             const isConfigured = checkDatabaseConfigured();
             if (!isConfigured) {
                 updateSyncBadge('unconfigured', 'Database belum dikonfigurasi');
                 renderEmptyTableState(
                     'Konfigurasi Database AppSheet Belum Diisi',
-                    'Silakan lengkapi kredensial APPSHEET_CONFIG (appId & accessKey, atau endpoint URL) di dalam kode sumber untuk mulai menampilkan data realtime.'
+                    'Silakan lengkapi kredensial APPSHEET_CONFIG di dalam kode sumber untuk mulai menampilkan data realtime.'
                 );
                 if (refreshIcon) refreshIcon.classList.remove('animate-spin');
                 return;
@@ -737,13 +784,8 @@
                     rawRecords = parseCsvToObjects(csvText);
                 }
 
-                // Normalisasi struktur kolom database agar tahan terhadap variasi penulisan huruf besar/kecil
                 allAssets = rawRecords.map(normalizeAssetRow);
-
-                // Perbarui opsi dropdown filter Ruangan & Kondisi dari data terbaru
                 populateDynamicFilters();
-
-                // Terapkan filter aktif dan render ulang UI
                 applyFilters(false);
 
                 const timeStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
@@ -779,11 +821,6 @@
             return false;
         }
 
-        // =========================================================================
-        // NORMALISASI KOLOM DATABASE APPSHEET
-        // Sesuai kolom: Kode Barang, Nama Barang, Merk/Type, No Seri, Tahun,
-        //               Ruangan, Jumlah, Kondisi, Keterangan, Kalibrasi
-        // =========================================================================
         function getFieldByAliases(row, aliases) {
             const keys = Object.keys(row);
             for (const alias of aliases) {
@@ -806,12 +843,12 @@
             const kondisi    = getFieldByAliases(row, ['Kondisi', 'Kondisi Barang', 'Status Kondisi']) || 'Baik';
             const keterangan = getFieldByAliases(row, ['Keterangan', 'Catatan', 'Ket']);
             const kalibrasi  = getFieldByAliases(row, ['Kalibrasi', 'Tanggal Kalibrasi', 'Tgl Kalibrasi', 'Expired Kalibrasi', 'Masa Kalibrasi']);
+            const fotoRaw    = getFieldByAliases(row, ['Foto', 'Foto Barang', 'Foto_Barang', 'Gambar', 'Image', 'Photo', 'Link Foto', 'URL Foto']);
 
             const jumlahNum = parseInt(jumlahRaw.replace(/[^0-9-]/g, ''), 10);
             const jumlah = isNaN(jumlahNum) ? 1 : jumlahNum;
-
-            // Evaluasi status kadaluarsa kalibrasi
             const calibrationInfo = evaluateCalibrationStatus(kalibrasi);
+            const fotoUrl = resolvePhotoUrl(fotoRaw);
 
             return {
                 kodeBarang,
@@ -824,13 +861,47 @@
                 kondisi,
                 keterangan,
                 kalibrasi,
+                fotoRaw,
+                fotoUrl,
                 calibrationInfo
             };
         }
 
         /**
-         * Mengevaluasi apakah tanggal/status kalibrasi sudah kadaluarsa dibandingkan hari ini
+         * Mengonversi nilai kolom Foto menjadi URL gambar yang siap ditampilkan:
+         * - Mendukung URL gambar langsung (https://...)
+         * - Mendukung tautan Google Drive (/file/d/ID/view atau ?id=ID)
+         * - Mendukung path gambar AppSheet (jika menyertakan URL lengkap atau path relatif AppSheet)
          */
+        function resolvePhotoUrl(raw) {
+            if (!raw) return '';
+            const val = raw.trim();
+
+            // Jika format Google Drive link, ubah ke thumbnail/view langsung
+            const driveFileMatch = val.match(/drive\.google\.com\/file\/d\/([^\/\?]+)/i);
+            if (driveFileMatch && driveFileMatch[1]) {
+                return `https://drive.google.com/thumbnail?id=${driveFileMatch[1]}&sz=w1000`;
+            }
+            const driveOpenMatch = val.match(/drive\.google\.com\/open\?id=([^&]+)/i);
+            if (driveOpenMatch && driveOpenMatch[1]) {
+                return `https://drive.google.com/thumbnail?id=${driveOpenMatch[1]}&sz=w1000`;
+            }
+
+            // Jika sudah berupa URL penuh atau data URI base64
+            if (/^(https?:\/\/|data:image\/)/i.test(val)) {
+                return val;
+            }
+
+            // Jika berupa path file relatif dari AppSheet (misal: "SIRET_Images/foto1.jpg")
+            if (APPSHEET_CONFIG.appId && val.includes('/')) {
+                const appNameParam = encodeURIComponent(APPSHEET_CONFIG.tableName);
+                const fileNameParam = encodeURIComponent(val);
+                return `https://www.appsheet.com/template/gettablefileurl?appName=${appNameParam}&tableName=${appNameParam}&fileName=${fileNameParam}`;
+            }
+
+            return val;
+        }
+
         function evaluateCalibrationStatus(rawVal) {
             if (!rawVal || rawVal === '-' || rawVal.toLowerCase() === 'tidak perlu' || rawVal.toLowerCase() === 'non-alkes') {
                 return { status: 'none', label: rawVal || '-', isExpired: false };
@@ -841,13 +912,11 @@
                 return { status: 'expired', label: rawVal, isExpired: true };
             }
 
-            // Parsing tanggal (mendukung YYYY-MM-DD, DD/MM/YYYY, MM/DD/YYYY)
             let parsedDate = null;
             if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(rawVal)) {
                 parsedDate = new Date(rawVal + 'T23:59:59');
             } else if (/^\d{1,2}[\/\-]\d{1,2}[\/\-]\d{4}$/.test(rawVal)) {
                 const parts = rawVal.split(/[\/\-]/);
-                // Asumsi format Indonesia DD/MM/YYYY jika bagian pertama > 12 atau standar
                 const day = parseInt(parts[0], 10);
                 const month = parseInt(parts[1], 10) - 1;
                 const year = parseInt(parts[2], 10);
@@ -871,7 +940,6 @@
             return { status: 'valid', label: rawVal, isExpired: false };
         }
 
-        // Parser CSV sederhana jika menggunakan sumber Google Sheets CSV
         function parseCsvToObjects(csvText) {
             const lines = csvText.split(/\r?\n/).filter(l => l.trim() !== '');
             if (lines.length < 2) return [];
@@ -905,9 +973,6 @@
             return result;
         }
 
-        // =========================================================================
-        // FILTERING & STATISTIK KPI REALTIME
-        // =========================================================================
         function populateDynamicFilters() {
             const ruanganSelect = document.getElementById('filterRuangan');
             const kondisiSelect = document.getElementById('filterKondisi');
@@ -915,16 +980,13 @@
             const currentRuangan = ruanganSelect.value;
             const currentKondisi = kondisiSelect.value;
 
-            // Ambil daftar Ruangan unik & urutkan alfabetis
             const uniqueRooms = [...new Set(allAssets.map(item => item.ruangan).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'id'));
             ruanganSelect.innerHTML = '<option value="">Semua Ruangan</option>' +
                 uniqueRooms.map(room => `<option value="${escapeHtml(room)}">${escapeHtml(room)}</option>`).join('');
             if (uniqueRooms.includes(currentRuangan)) ruanganSelect.value = currentRuangan;
 
-            // Update info jumlah ruangan pada Hero
             document.getElementById('heroRoomCount').textContent = `${uniqueRooms.length} Ruangan`;
 
-            // Ambil daftar Kondisi unik
             const uniqueConditions = [...new Set(allAssets.map(item => item.kondisi).filter(Boolean))];
             kondisiSelect.innerHTML = '<option value="">Semua Kondisi</option>' +
                 uniqueConditions.map(cond => `<option value="${escapeHtml(cond)}">${escapeHtml(cond)}</option>`).join('');
@@ -961,7 +1023,6 @@
                 return matchRoom && matchCondition && matchSearch && matchCalibration;
             });
 
-            // Update badge ruangan aktif di atas tabel
             const activeRoomBadge = document.getElementById('activeRoomBadge');
             if (roomFilter) {
                 activeRoomBadge.textContent = `Ruangan: ${roomFilter}`;
@@ -987,19 +1048,11 @@
             applyFilters(true);
         }
 
-        /**
-         * Menghitung & menampilkan:
-         * 1. Total Barang (Jumlah Unit & Jumlah Baris)
-         * 2. Kondisi per Kondisi (Rincian setiap kondisi)
-         * 3. Jumlah Kalibrasi yang sudah kadaluarsa
-         */
         function updateStatisticsCards(dataList) {
-            // 1. Total Barang
             const totalUnits = dataList.reduce((sum, item) => sum + (item.jumlah || 0), 0);
             document.getElementById('statTotalUnit').textContent = totalUnits.toLocaleString('id-ID');
             document.getElementById('statTotalRows').textContent = `${dataList.length.toLocaleString('id-ID')} Baris Data`;
 
-            // 2. Kondisi per Kondisi
             const conditionContainer = document.getElementById('conditionBreakdownContainer');
             if (dataList.length === 0) {
                 conditionContainer.innerHTML = `
@@ -1030,7 +1083,6 @@
                 }).join('');
             }
 
-            // 3. Jumlah Kalibrasi Kadaluarsa
             const expiredCount = dataList.reduce((sum, item) => {
                 return item.calibrationInfo.isExpired ? sum + (item.jumlah || 1) : sum;
             }, 0);
@@ -1089,7 +1141,7 @@
         }
 
         // =========================================================================
-        // RENDER TABEL DATA INVENTARIS & PAGINATION
+        // RENDER TABEL DATA INVENTARIS & KLIK DETAIL
         // =========================================================================
         function renderTable() {
             const tbody = document.getElementById('inventoryTableBody');
@@ -1115,10 +1167,10 @@
             const pageData = filteredAssets.slice(startIndex, endIndex);
 
             tbody.innerHTML = pageData.map((item, idx) => {
-                const rowNumber = startIndex + idx + 1;
+                const filteredIdx = startIndex + idx;
+                const rowNumber = filteredIdx + 1;
                 const condStyle = getConditionStyle(item.kondisi);
 
-                // Badge Kalibrasi
                 let calibrationHtml = `<span class="text-xs text-slate-400">-</span>`;
                 if (item.calibrationInfo.status === 'expired') {
                     calibrationHtml = `
@@ -1138,11 +1190,25 @@
                     calibrationHtml = `<span class="text-xs text-slate-600">${escapeHtml(item.kalibrasi)}</span>`;
                 }
 
+                const hasPhotoBadge = item.fotoUrl
+                    ? `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-medium bg-teal-50 text-teal-700 border border-teal-200 shrink-0" title="Tersedia Foto Barang"><i data-lucide="image" class="w-3 h-3"></i></span>`
+                    : '';
+
                 return `
-                    <tr class="hover:bg-teal-50/30 transition-colors">
+                    <tr onclick="openDetailModal(${filteredIdx})" class="hover:bg-teal-50/50 active:bg-teal-100/50 transition-colors cursor-pointer group" title="Klik untuk melihat rincian & foto barang">
                         <td class="py-3 px-4 text-center text-xs font-medium text-slate-500">${rowNumber}</td>
                         <td class="py-3 px-4 font-mono text-xs font-semibold text-slate-700 whitespace-nowrap">${escapeHtml(item.kodeBarang || '-')}</td>
-                        <td class="py-3 px-4 font-semibold text-slate-900">${escapeHtml(item.namaBarang || '-')}</td>
+                        <td class="py-3 px-4 font-semibold text-slate-900 group-hover:text-teal-700 transition-colors">
+                            <div class="flex items-center justify-between gap-2">
+                                <span>${escapeHtml(item.namaBarang || '-')}</span>
+                                <div class="flex items-center gap-1">
+                                    ${hasPhotoBadge}
+                                    <span class="opacity-0 group-hover:opacity-100 transition-opacity text-teal-600">
+                                        <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </td>
                         <td class="py-3 px-4 text-xs text-slate-600 whitespace-nowrap">${escapeHtml(item.merkType || '-')}</td>
                         <td class="py-3 px-4 font-mono text-xs text-slate-600 whitespace-nowrap">${escapeHtml(item.noSeri || '-')}</td>
                         <td class="py-3 px-4 text-center text-xs text-slate-600">${escapeHtml(item.tahun || '-')}</td>
@@ -1166,6 +1232,107 @@
 
             lucide.createIcons();
             updatePaginationUI(startIndex + 1, endIndex, totalItems, totalPages);
+        }
+
+        // =========================================================================
+        // MODAL RINCIAN PER BARANG & FOTO
+        // =========================================================================
+        function openDetailModal(filteredIndex) {
+            const item = filteredAssets[filteredIndex];
+            if (!item) return;
+
+            document.getElementById('detailModalTitle').textContent = item.namaBarang || 'Rincian Barang Aset';
+            document.getElementById('detailModalKode').textContent = `Kode Barang: ${item.kodeBarang || '-'}`;
+            document.getElementById('detailRuangan').textContent = item.ruangan || '-';
+            document.getElementById('detailMerk').textContent = item.merkType || '-';
+            document.getElementById('detailNoSeri').textContent = item.noSeri || '-';
+            document.getElementById('detailTahunJumlah').textContent = `Tahun ${item.tahun || '-'} • ${item.jumlah} Unit`;
+            document.getElementById('detailKeterangan').textContent = item.keterangan || 'Tidak ada keterangan tambahan.';
+
+            // Badge Kondisi
+            const condStyle = getConditionStyle(item.kondisi);
+            document.getElementById('detailKondisi').innerHTML = `
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${condStyle.badge}">
+                    <span class="w-1.5 h-1.5 rounded-full ${condStyle.dot}"></span>
+                    ${escapeHtml(item.kondisi)}
+                </span>
+            `;
+
+            // Badge Kalibrasi
+            const calContainer = document.getElementById('detailKalibrasi');
+            if (item.calibrationInfo.status === 'expired') {
+                calContainer.innerHTML = `
+                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-100 text-rose-700 border border-rose-200">
+                        <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i>
+                        <span>Kadaluarsa (${escapeHtml(item.calibrationInfo.label)})</span>
+                    </span>
+                `;
+            } else if (item.calibrationInfo.status === 'valid') {
+                calContainer.innerHTML = `
+                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-sky-50 text-sky-700 border border-sky-200">
+                        <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                        <span>Berlaku s/d ${escapeHtml(item.calibrationInfo.label)}</span>
+                    </span>
+                `;
+            } else {
+                calContainer.innerHTML = `<span class="text-xs font-medium text-slate-600">${escapeHtml(item.kalibrasi || 'Tidak wajib kalibrasi')}</span>`;
+            }
+
+            // Penanganan Foto Barang
+            const imgEl = document.getElementById('detailItemPhoto');
+            const placeholderEl = document.getElementById('detailPhotoPlaceholder');
+            const placeholderTitle = document.getElementById('detailPhotoPlaceholderTitle');
+            const placeholderDesc = document.getElementById('detailPhotoPlaceholderDesc');
+            const openFullBtn = document.getElementById('detailOpenFullPhoto');
+
+            imgEl.onload = null;
+            imgEl.onerror = null;
+
+            if (item.fotoUrl) {
+                placeholderTitle.textContent = 'Memuat foto barang...';
+                placeholderDesc.textContent = 'Mengambil pratinjau gambar dari penyimpanan.';
+                placeholderEl.classList.remove('hidden');
+                imgEl.classList.add('hidden');
+                openFullBtn.classList.add('hidden');
+
+                imgEl.onload = () => {
+                    placeholderEl.classList.add('hidden');
+                    imgEl.classList.remove('hidden');
+                    openFullBtn.href = item.fotoUrl;
+                    openFullBtn.classList.remove('hidden');
+                };
+
+                imgEl.onerror = () => {
+                    imgEl.classList.add('hidden');
+                    placeholderTitle.textContent = 'Foto tidak dapat ditampilkan';
+                    placeholderDesc.textContent = 'Pastikan tautan foto bersifat publik atau format gambar didukung browser.';
+                    placeholderEl.classList.remove('hidden');
+                    if (/^https?:\/\//i.test(item.fotoUrl)) {
+                        openFullBtn.href = item.fotoUrl;
+                        openFullBtn.classList.remove('hidden');
+                    }
+                };
+
+                imgEl.src = item.fotoUrl;
+            } else {
+                imgEl.src = '';
+                imgEl.classList.add('hidden');
+                openFullBtn.classList.add('hidden');
+                placeholderTitle.textContent = 'Foto barang belum tersedia';
+                placeholderDesc.textContent = 'Belum ada tautan atau file foto yang terunggah pada database untuk aset ini.';
+                placeholderEl.classList.remove('hidden');
+            }
+
+            const modal = document.getElementById('detailModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeDetailModal() {
+            const modal = document.getElementById('detailModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
         }
 
         function renderEmptyTableState(title, description) {
@@ -1268,7 +1435,6 @@
             const namaPengurus    = document.getElementById('printInputNamaPengurus').value.trim();
             const nipPengurus     = document.getElementById('printInputNipPengurus').value.trim();
 
-            // Isi Header & Tanda Tangan Dokumen Print
             document.getElementById('docPrintRuangan').textContent = namaRuangan.toUpperCase();
             document.getElementById('docPrintTanggal').textContent = tanggalCetak;
 
@@ -1280,7 +1446,6 @@
             document.getElementById('docPrintNamaPengurus').textContent = namaPengurus || '......................................................';
             document.getElementById('docPrintNipPengurus').textContent = nipPengurus ? `NIP. ${nipPengurus}` : 'NIP. ...............................................';
 
-            // Isi Baris Tabel Cetak KIR
             const printTbody = document.getElementById('docPrintTableBody');
             if (filteredAssets.length === 0) {
                 printTbody.innerHTML = `
@@ -1306,7 +1471,6 @@
                 `).join('');
             }
 
-            // Rekapitulasi Total & Kondisi di bawah tabel cetakan
             const totalUnits = filteredAssets.reduce((sum, i) => sum + (i.jumlah || 0), 0);
             const condCounts = {};
             filteredAssets.forEach(i => {
@@ -1318,13 +1482,11 @@
 
             closePrintModal();
 
-            // Jalankan dialog print browser
             setTimeout(() => {
                 window.print();
             }, 200);
         }
 
-        // Utility keamanan XSS
         function escapeHtml(str) {
             if (str === null || str === undefined) return '';
             return String(str)
