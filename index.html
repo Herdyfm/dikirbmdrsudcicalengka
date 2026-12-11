@@ -801,6 +801,7 @@
         let isFetching = false;
 
         document.addEventListener('DOMContentLoaded', () => {
+            fetchMutationHistoryFromAppSheet();
             lucide.createIcons();
             initDates();
             fetchAppSheetData(false);
@@ -1797,18 +1798,26 @@ function loadMutationHistoryLocal() {
     renderMutationHistory();
 }
 
-        function renderMutationHistory() {
+       function renderMutationHistory() {
     const tbody =
         document.getElementById('mutationHistoryBody') ||
         document.getElementById('riwayatMutasiBody');
+
+    const countBadge =
+        document.getElementById('mutationCountBadge') ||
+        document.getElementById('riwayatMutasiCount');
+
+    if (countBadge) {
+        countBadge.textContent = `${mutationHistory.length} Mutasi`;
+    }
 
     if (!tbody) return;
 
     if (!Array.isArray(mutationHistory) || mutationHistory.length === 0) {
         tbody.innerHTML = `
             <tr>
-                <td colspan="7" class="px-4 py-6 text-center text-slate-400">
-                    Belum ada riwayat mutasi barang.
+                <td colspan="6" class="px-4 py-6 text-center text-slate-400">
+                    Belum ada data mutasi barang yang tercatat.
                 </td>
             </tr>
         `;
@@ -1822,8 +1831,7 @@ function loadMutationHistoryLocal() {
             <td class="px-4 py-2.5">${row.asal || '-'}</td>
             <td class="px-4 py-2.5">${row.tujuan || '-'}</td>
             <td class="px-4 py-2.5 text-center">${row.jumlah ?? 0}</td>
-            <td class="px-4 py-2.5">${row.petugas || '-'}</td>
-            <td class="px-4 py-2.5">${row.catatan || '-'}</td>
+            <td class="px-4 py-2.5">${row.petugas || '-'} — ${row.catatan || '-'}</td>
         </tr>
     `).join('');
 }
