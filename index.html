@@ -804,6 +804,7 @@
             lucide.createIcons();
             initDates();
             fetchAppSheetData(false);
+            fetchMutationHistoryFromAppSheet();
 
             if (APPSHEET_CONFIG.refreshIntervalMs > 0) {
                 syncTimer = setInterval(() => {
