@@ -1784,7 +1784,7 @@ function saveMutationHistoryLocal() {
 
 function loadMutationHistoryLocal() {
     try {
-        const raw = localStorage.getItem(MUTATION_STORAGE_KEY);
+        const raw = localStorage.getItem('dikir_bmd_mutation_history_v1');
         if (raw) {
             const parsed = JSON.parse(raw);
             if (Array.isArray(parsed)) {
