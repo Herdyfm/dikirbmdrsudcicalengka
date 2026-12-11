@@ -801,7 +801,6 @@
         let isFetching = false;
 
         document.addEventListener('DOMContentLoaded', () => {
-            fetchMutationHistoryFromAppSheet();
             lucide.createIcons();
             initDates();
             fetchAppSheetData(false);
@@ -1834,6 +1833,72 @@ function loadMutationHistoryLocal() {
             <td class="px-4 py-2.5">${row.petugas || '-'} — ${row.catatan || '-'}</td>
         </tr>
     `).join('');
+}
+        async function fetchMutationHistoryFromAppSheet() {
+    if (
+        APPSHEET_CONFIG.mode !== 'APPSHEET_API' ||
+        !APPSHEET_CONFIG.appId ||
+        !APPSHEET_CONFIG.accessKey ||
+        !APPSHEET_CONFIG.historyTableName
+    ) {
+        if (typeof loadMutationHistoryLocal === 'function') {
+            loadMutationHistoryLocal();
+        }
+        return;
+    }
+
+    try {
+        const endpoint = `${APPSHEET_CONFIG.regionUrl}/apps/${encodeURIComponent(APPSHEET_CONFIG.appId)}/tables/${encodeURIComponent(APPSHEET_CONFIG.historyTableName)}/Action`;
+        const response = await fetch(endpoint, {
+            method: 'POST',
+            headers: {
+                'ApplicationAccessKey': APPSHEET_CONFIG.accessKey,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                Action: 'Find',
+                Properties: {
+                    Locale: 'id-ID',
+                    Timezone: 'Asia/Jakarta'
+                },
+                Rows: []
+            })
+        });
+
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+        }
+
+        const rows = await response.json();
+        if (Array.isArray(rows)) {
+            mutationHistory = rows
+                .map((r) => ({
+                    tanggal: r['Tanggal'] || r['Tanggal Mutasi'] || '-',
+                    kodeBarang: r['Kode Barang'] || r['Kode_Barang'] || '-',
+                    namaBarang: r['Nama Barang'] || '-',
+                    asal: r['Ruangan Asal'] || '-',
+                    tujuan: r['Ruangan Tujuan'] || '-',
+                    jumlah: Number(r['Jumlah'] ?? 0),
+                    petugas: r['Penanggung Jawab'] || '-',
+                    catatan: r['Catatan'] || '-'
+                }))
+                .reverse();
+
+            if (typeof saveMutationHistoryLocal === 'function') {
+                saveMutationHistoryLocal();
+            }
+            if (typeof renderMutationHistory === 'function') {
+                renderMutationHistory();
+            }
+            return;
+        }
+    } catch (err) {
+        console.warn('Gagal ambil histori dari AppSheet, fallback ke localStorage:', err);
+    }
+
+    if (typeof loadMutationHistoryLocal === 'function') {
+        loadMutationHistoryLocal();
+    }
 }
         
         function escapeHtml(str) {
