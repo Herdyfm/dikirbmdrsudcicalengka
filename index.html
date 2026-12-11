@@ -786,6 +786,7 @@
             appId: '8e662867-0788-432d-be38-5a16928be3bf',
             accessKey: 'V2-qbvwh-34RxC-tNtZy-EGmRv-udS5w-LymJx-KCIDp-Awfoh',
             tableName: 'SIRET',
+            historyTableName: 'Riwayat_Mutasi',
             regionUrl: 'https://api.appsheet.com/api/v2',
             customEndpointUrl: 'https://www.appsheet.com/template/appdef?appId=SIRET-494213852&appName=SIRET-494213852#Data.Columns.SIRET',
             googleSheetCsvUrl: 'https://docs.google.com/spreadsheets/d/1W6exeXekp-dL0i_wrDH4HYeenkK6I2xxPvRSJJ09LkM/edit?gid=0#gid=0',
@@ -972,6 +973,7 @@
                 fotoRaw,
                 fotoUrl,
                 calibrationInfo
+                _rawRow: row
             };
         }
 
@@ -1656,7 +1658,36 @@ function handleMutationItemChange() {
     }
 }
 
-function executeMutation(event) {
+const SIRET_KEY_COLUMN = 'Kode Barang'; // ganti sesuai kolom Key di tabel SIRET
+const MUTATION_STORAGE_KEY = 'dikir_bmd_mutation_history_v1';
+
+async function postAppSheetAction(tableName, actionName, rows) {
+    const endpoint = `${APPSHEET_CONFIG.regionUrl}/apps/${encodeURIComponent(APPSHEET_CONFIG.appId)}/tables/${encodeURIComponent(tableName)}/Action`;
+    const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+            'ApplicationAccessKey': APPSHEET_CONFIG.accessKey,
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            Action: actionName,
+            Properties: {
+                Locale: 'id-ID',
+                Timezone: 'Asia/Jakarta'
+            },
+            Rows: rows
+        })
+    });
+
+    if (!response.ok) {
+        const errText = await response.text();
+        throw new Error(`AppSheet ${actionName} (${tableName}) gagal [${response.status}]: ${errText}`);
+    }
+
+    return response.json();
+}
+
+async function executeMutation(event) {
     event.preventDefault();
 
     const idx = parseInt(document.getElementById('mutasiPilihBarang').value, 10);
@@ -1680,23 +1711,16 @@ function executeMutation(event) {
         return;
     }
 
-    const mutationNote = `Mutasi dari ${originRoom} ke ${targetRoom} (${qty} unit, ${dateVal})${noteVal ? ' - ' + noteVal : ''}`;
-
-    if (qty === item.jumlah) {
-        item.ruangan = targetRoom;
-        item.keterangan = item.keterangan ? `${item.keterangan} | ${mutationNote}` : mutationNote;
-    } else {
-        item.jumlah -= qty;
-        const movedCopy = {
-            ...item,
-            ruangan: targetRoom,
-            jumlah: qty,
-            keterangan: item.keterangan ? `${item.keterangan} | ${mutationNote}` : mutationNote
-        };
-        allAssets.unshift(movedCopy);
+    const keyValue = (item._rawRow && item._rawRow[SIRET_KEY_COLUMN]) || item.kodeBarang;
+    if (!keyValue) {
+        alert(`Kolom Key (${SIRET_KEY_COLUMN}) pada barang ini kosong, sehingga tidak bisa diupdate ke AppSheet.`);
+        return;
     }
 
-    mutationHistory.unshift({
+    const mutationNote = `Mutasi dari ${originRoom} ke ${targetRoom} (${qty} unit, ${dateVal})${noteVal ? ' - ' + noteVal : ''}`;
+    const updatedKeterangan = item.keterangan ? `${item.keterangan} | ${mutationNote}` : mutationNote;
+
+    const historyEntry = {
         tanggal: dateVal,
         namaBarang: item.namaBarang || '-',
         kodeBarang: item.kodeBarang || '-',
@@ -1705,48 +1729,74 @@ function executeMutation(event) {
         jumlah: qty,
         petugas: picVal || '-',
         catatan: noteVal || '-'
-    });
+    };
 
-    populateDynamicFilters();
-    applyFilters(false);
-    renderMutationHistory();
-    closeMutationModal();
-}
+    try {
+        updateSyncBadge('syncing', 'Menyimpan mutasi...');
 
-function renderMutationHistory() {
-    const tbody = document.getElementById('mutationHistoryBody');
-    const badge = document.getElementById('mutationCountBadge');
-    badge.textContent = `${mutationHistory.length} Mutasi`;
+        // 1. Update kolom Ruangan langsung pada baris barang di tabel SIRET
+        await postAppSheetAction(APPSHEET_CONFIG.tableName, 'Edit', [{
+            [SIRET_KEY_COLUMN]: keyValue,
+            'Ruangan': targetRoom,
+            'Keterangan': updatedKeterangan
+        }]);
 
-    if (mutationHistory.length === 0) {
-        tbody.innerHTML = `
-            <tr>
-                <td colspan="6" class="py-8 px-4 text-center text-slate-400 italic">
-                    Belum ada data mutasi barang yang tercatat.
-                </td>
-            </tr>
-        `;
-        return;
+        // 2. Tambah baris baru ke tabel riwayat mutasi terpisah di AppSheet
+        if (APPSHEET_CONFIG.historyTableName) {
+            await postAppSheetAction(APPSHEET_CONFIG.historyTableName, 'Add', [{
+                'Tanggal': historyEntry.tanggal,
+                'Kode Barang': historyEntry.kodeBarang,
+                'Nama Barang': historyEntry.namaBarang,
+                'Ruangan Asal': historyEntry.asal,
+                'Ruangan Tujuan': historyEntry.tujuan,
+                'Jumlah': historyEntry.jumlah,
+                'Penanggung Jawab': historyEntry.petugas,
+                'Catatan': historyEntry.catatan
+            }]);
+        }
+
+        // 3. Perbarui state lokal & render UI
+        item.ruangan = targetRoom;
+        item.keterangan = updatedKeterangan;
+        mutationHistory.unshift(historyEntry);
+        saveMutationHistoryLocal();
+
+        populateDynamicFilters();
+        applyFilters(false);
+        renderMutationHistory();
+        closeMutationModal();
+
+        const timeStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        updateSyncBadge('live', 'Live Sync AppSheet', timeStr);
+    } catch (err) {
+        console.error(err);
+        updateSyncBadge('error', 'Gagal simpan mutasi');
+        alert(`Gagal menyimpan mutasi ke AppSheet:\n${err.message}`);
     }
-
-    tbody.innerHTML = mutationHistory.map(m => `
-        <tr class="hover:bg-slate-50">
-            <td class="py-2.5 px-4 whitespace-nowrap font-medium text-slate-600">${escapeHtml(m.tanggal)}</td>
-            <td class="py-2.5 px-4">
-                <div class="font-semibold text-slate-800">${escapeHtml(m.namaBarang)}</div>
-                <div class="text-[11px] font-mono text-slate-400">${escapeHtml(m.kodeBarang)}</div>
-            </td>
-            <td class="py-2.5 px-4 whitespace-nowrap">${escapeHtml(m.asal)}</td>
-            <td class="py-2.5 px-4 whitespace-nowrap font-semibold text-amber-700">${escapeHtml(m.tujuan)}</td>
-            <td class="py-2.5 px-4 text-center font-bold text-slate-800">${m.jumlah}</td>
-            <td class="py-2.5 px-4 text-slate-600">
-                <div><span class="font-medium text-slate-700">PJ:</span> ${escapeHtml(m.petugas)}</div>
-                <div class="text-[11px] text-slate-400">${escapeHtml(m.catatan)}</div>
-            </td>
-        </tr>
-    `).join('');
+}
+function saveMutationHistoryLocal() {
+    try {
+        localStorage.setItem(MUTATION_STORAGE_KEY, JSON.stringify(mutationHistory));
+    } catch (e) {
+        console.warn('Gagal menyimpan riwayat mutasi ke localStorage:', e);
+    }
 }
 
+function loadMutationHistoryLocal() {
+    try {
+        const raw = localStorage.getItem(MUTATION_STORAGE_KEY);
+        if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+                mutationHistory = parsed;
+            }
+        }
+    } catch (e) {
+        console.warn('Gagal memuat riwayat mutasi dari localStorage:', e);
+    }
+    renderMutationHistory();
+}
+        
         function escapeHtml(str) {
             if (str === null || str === undefined) return '';
             return String(str)
