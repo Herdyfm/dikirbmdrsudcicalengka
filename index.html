@@ -1796,6 +1796,37 @@ function loadMutationHistoryLocal() {
     }
     renderMutationHistory();
 }
+
+        function renderMutationHistory() {
+    const tbody =
+        document.getElementById('mutationHistoryBody') ||
+        document.getElementById('riwayatMutasiBody');
+
+    if (!tbody) return;
+
+    if (!Array.isArray(mutationHistory) || mutationHistory.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="7" class="px-4 py-6 text-center text-slate-400">
+                    Belum ada riwayat mutasi barang.
+                </td>
+            </tr>
+        `;
+        return;
+    }
+
+    tbody.innerHTML = mutationHistory.map((row) => `
+        <tr class="border-b border-slate-100 hover:bg-slate-50">
+            <td class="px-4 py-2.5 whitespace-nowrap">${row.tanggal || '-'}</td>
+            <td class="px-4 py-2.5 font-medium">${row.namaBarang || '-'} <span class="text-xs text-slate-400">(${row.kodeBarang || '-'})</span></td>
+            <td class="px-4 py-2.5">${row.asal || '-'}</td>
+            <td class="px-4 py-2.5">${row.tujuan || '-'}</td>
+            <td class="px-4 py-2.5 text-center">${row.jumlah ?? 0}</td>
+            <td class="px-4 py-2.5">${row.petugas || '-'}</td>
+            <td class="px-4 py-2.5">${row.catatan || '-'}</td>
+        </tr>
+    `).join('');
+}
         
         function escapeHtml(str) {
             if (str === null || str === undefined) return '';
