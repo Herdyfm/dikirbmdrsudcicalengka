@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DIKIR BMD RSUDCCLK</title>
+    <title>DIKIR BMD RSCCLK</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter & Plus Jakarta Sans -->
@@ -22,14 +22,13 @@
                         display: ['Plus Jakarta Sans', 'sans-serif'],
                     },
                     colors: {
-                        rsud: {
-                            50: '#f0fdfa',
-                            100: '#ccfbf1',
-                            500: '#14b8a6',
-                            600: '#0d9488',
-                            700: '#0f766e',
-                            800: '#115e59',
-                            900: '#134e4a',
+                        drive: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            800: '#1e40af',
                         }
                     }
                 }
@@ -38,10 +37,9 @@
     </script>
 
     <style>
-        /* Custom Scrollbar */
         ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
+            width: 7px;
+            height: 7px;
         }
         ::-webkit-scrollbar-track {
             background: #f1f5f9;
@@ -54,13 +52,23 @@
             background: #94a3b8;
         }
 
-        /* Pulse animation for realtime indicator */
         @keyframes livePulse {
             0%, 100% { transform: scale(1); opacity: 1; }
             50% { transform: scale(1.6); opacity: 0.4; }
         }
         .live-dot {
             animation: livePulse 2s infinite ease-in-out;
+        }
+
+        /* Folder-tab accent card ala referensi */
+        .folder-card {
+            position: relative;
+            border-radius: 1rem;
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+        .folder-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px -10px rgba(37, 99, 235, 0.25);
         }
 
         /* =====================================================================
@@ -85,14 +93,13 @@
                 print-color-adjust: exact;
             }
 
-            /* Sembunyikan seluruh antarmuka web & modal saat mencetak */
             #webInterface,
             #printModal,
-            #detailModal {
+            #detailModal,
+            #mutationModal {
                 display: none !important;
             }
 
-            /* Tampilkan area dokumen cetak KIR */
             #printArea {
                 display: block !important;
                 width: 100%;
@@ -130,423 +137,393 @@
         }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased selection:bg-teal-100 selection:text-teal-900">
+<body class="bg-[#dbe6f6] text-slate-800 antialiased selection:bg-blue-200 selection:text-blue-950 p-0 sm:p-3 lg:p-5 min-h-screen">
 
     <!-- =========================================================================
-         ANTARMUKA UTAMA WEB LANDING PAGE (DISEMBUNYIKAN SAAT PRINT)
+         FRAME UTAMA ALA REFERENSI (FLOATING SHELL + SIDEBAR BIRU MELENGKUNG)
          ========================================================================= -->
-    <div id="webInterface" class="min-h-screen flex flex-col">
+    <div id="webInterface" class="max-w-[1440px] mx-auto bg-white sm:rounded-[28px] shadow-[0_24px_60px_-15px_rgba(15,23,42,0.22)] border border-white/80 overflow-hidden min-h-[calc(100vh-2.5rem)] flex flex-col">
 
-        <!-- TOP NAVIGATION BAR -->
-        <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-                <!-- Brand & Identitas RSUD Cicalengka -->
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-600 to-emerald-700 text-white flex items-center justify-center shadow-md shadow-teal-600/20 shrink-0">
-                        <i data-lucide="hospital" class="w-5 h-5"></i>
-                    </div>
-                    <div>
-                        <div class="flex items-center gap-2">
-                            <h1 class="font-display font-bold text-slate-900 text-base sm:text-lg leading-tight">
-                                DIKIR BMD RSUD Cicalengka
-                            </h1>
-                            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-teal-50 text-teal-700 border border-teal-200">
-                                Kab. Bandung
-                            </span>
-                        </div>
-                        <p class="text-xs text-slate-500 hidden sm:block">
-                            Digitalisasi Kartu Inventaris Ruangan &amp; BMD RSUD Cicalengka
-                        </p>
-                    </div>
+        <!-- TOP BAR -->
+        <header class="h-16 sm:h-[70px] px-4 sm:px-6 bg-white border-b border-slate-100 flex items-center justify-between gap-4 sticky top-0 z-30">
+            <!-- Brand -->
+            <div class="flex items-center gap-3 shrink-0">
+                <button onclick="toggleMobileSidebar()" class="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100">
+                    <i data-lucide="menu" class="w-5 h-5"></i>
+                </button>
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-blue-800 text-white flex items-center justify-center shadow-md shadow-blue-600/25">
+                    <i data-lucide="hospital" class="w-5 h-5"></i>
+                </div>
+                <div class="leading-tight">
+                    <span class="font-display font-extrabold text-slate-900 text-sm sm:text-base tracking-tight block">
+                        DIKIR BMD
+                    </span>
+                    <span class="text-[11px] text-slate-400 hidden sm:block">RSUD Cicalengka</span>
+                </div>
+            </div>
+
+            <!-- Search Pill (Ala Referensi) -->
+            <div class="flex-1 max-w-xl mx-2">
+                <div class="relative flex items-center">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-4 pointer-events-none"></i>
+                    <input
+                        type="text"
+                        id="filterNamaBarang"
+                        oninput="applyFilters()"
+                        placeholder="Cari nama barang, kode, merk, no seri, ruangan..."
+                        class="w-full rounded-full bg-slate-100/90 hover:bg-slate-100 focus:bg-white border border-transparent focus:border-blue-300 pl-10 pr-4 py-2 text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all"
+                    >
+                </div>
+            </div>
+
+            <!-- Right Controls -->
+            <div class="flex items-center gap-2 shrink-0">
+                <div id="syncStatusBadge" class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600">
+                    <span class="relative flex h-2 w-2">
+                        <span id="syncDotPing" class="live-dot absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+                        <span id="syncDotSolid" class="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
+                    </span>
+                    <span id="syncStatusText">Menghubungkan...</span>
+                    <span id="lastUpdatedTime" class="text-[11px] font-mono text-slate-400 border-l border-slate-300 pl-2">--:--:--</span>
                 </div>
 
-                <!-- Realtime Status & Action Button -->
-                <div class="flex items-center gap-2.5 sm:gap-3">
-                    <!-- Live Sync Indicator -->
-                    <div id="syncStatusBadge" class="flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200">
-                        <span class="relative flex h-2.5 w-2.5">
-                            <span id="syncDotPing" class="live-dot absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
-                            <span id="syncDotSolid" class="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-500"></span>
-                        </span>
-                        <span id="syncStatusText" class="hidden md:inline">Menghubungkan Database...</span>
-                        <span id="lastUpdatedTime" class="text-[11px] text-slate-400 hidden lg:inline border-l border-slate-300 pl-2">--:--:--</span>
-                    </div>
+                <button onclick="fetchAppSheetData(true)" id="btnRefresh" title="Sinkronisasi Ulang" class="p-2 rounded-full bg-slate-100 hover:bg-blue-50 text-slate-600 hover:text-blue-700 transition-colors">
+                    <i data-lucide="refresh-cw" id="refreshIcon" class="w-4 h-4"></i>
+                </button>
 
-                    <!-- Manual Refresh Button -->
-                    <button onclick="fetchAppSheetData(true)" id="btnRefresh" title="Sinkronisasi Ulang Data Sekarang" class="p-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 hover:text-teal-700 transition-all active:scale-95">
-                        <i data-lucide="refresh-cw" id="refreshIcon" class="w-4 h-4"></i>
-                    </button>
-                    
-<!-- Tambahkan di dalam header tabel, tepat sebelum tombol "Cetak Format KIR" -->
-<button onclick="openMutationModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold transition-all">
-    <i data-lucide="arrow-left-right" class="w-3.5 h-3.5"></i>
-    <span>Mutasi Barang</span>
-</button>
-                    <!-- Tombol Cetak KIR -->
-                    <button onclick="openPrintModal()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-semibold shadow-sm shadow-teal-600/20 transition-all active:scale-95">
-                        <i data-lucide="printer" class="w-4 h-4"></i>
-                        <span>Cetak KIR</span>
-                    </button>
+                <div class="hidden sm:flex items-center gap-2 pl-1">
+                    <div class="text-right leading-tight">
+                        <div class="text-xs font-semibold text-slate-800">Welcome </div>
+                        <div id="todayDateDisplay" class="text-[10px] text-slate-400">-</div>
+                    </div>
+                    <div class="w-8 h-8 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center shadow-sm">
+                        R
+                    </div>
                 </div>
             </div>
         </header>
 
-        <!-- HERO BANNER RINGKAS -->
-        <section class="bg-gradient-to-r from-teal-900 via-teal-800 to-emerald-900 text-white relative overflow-hidden">
-            <div class="absolute inset-0 opacity-10 pointer-events-none" style="background-image: radial-gradient(#ffffff 1px, transparent 1px); background-size: 20px 20px;"></div>
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-9 relative z-10">
-                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                    <div>
-                        <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-teal-100 text-xs font-medium mb-2.5">
-                            <i data-lucide="database" class="w-3.5 h-3.5"></i>
-                            <span>Terintegrasi </span>
-                        </div>
-                        <h2 class="font-display text-2xl sm:text-3xl font-bold tracking-tight text-white">
-                            Digitalisasi Kartu Inventaris Ruangan (DIKIR) BMD
-                        </h2>
-                        <p class="mt-1.5 text-sm text-teal-100/90 max-w-2xl">
-                            Pemantauan realtime daftar barang aset, distribusi per ruangan, kondisi fisik, serta status masa berlaku kalibrasi peralatan di lingkungan RSUD Cicalengka.
-                        </p>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-3 text-xs text-teal-100 bg-white/10 backdrop-blur-sm px-4 py-3 rounded-2xl border border-white/15 shrink-0">
-                        <div>
-                            <div class="text-teal-200/80 uppercase tracking-wider text-[10px] font-semibold">Tanggal Hari Ini</div>
-                            <div id="todayDateDisplay" class="font-semibold text-sm text-white mt-0.5">-</div>
-                        </div>
-                        <div class="h-8 w-px bg-white/20"></div>
-                        <div>
-                            <div class="text-teal-200/80 uppercase tracking-wider text-[10px] font-semibold">Ruangan Terdata</div>
-                            <div id="heroRoomCount" class="font-semibold text-sm text-white mt-0.5">0 Ruangan</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
+        <!-- BODY SPLIT: SIDEBAR BIRU MELENGKUNG + KONTEN UTAMA -->
+        <div class="flex-1 flex relative">
 
-        <!-- MAIN CONTENT -->
-        <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+            <!-- Mobile Sidebar Backdrop -->
+            <div id="mobileSidebarBackdrop" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-slate-900/40 z-30 hidden lg:hidden"></div>
 
-            <!-- =================================================================
-                 RINGKASAN STATISTIK (KPI CARDS)
-                 ================================================================= -->
-            <section aria-label="Ringkasan Statistik Inventaris" class="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-5">
-
-                <!-- KPI 1: TOTAL BARANG -->
-                <div class="md:col-span-4 bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex flex-col justify-between relative overflow-hidden">
-                    <div class="flex items-start justify-between">
-                        <div>
-                            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Barang Aset</p>
-                            <div class="mt-2 flex items-baseline gap-2">
-                                <span id="statTotalUnit" class="font-display text-3xl sm:text-4xl font-extrabold text-slate-900">0</span>
-                                <span class="text-sm font-medium text-slate-500">Unit</span>
-                            </div>
-                        </div>
-                        <div class="w-11 h-11 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center border border-teal-100">
-                            <i data-lucide="package" class="w-5 h-5"></i>
-                        </div>
-                    </div>
-                    <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-                        <span>Total Item Tercatat:</span>
-                        <span id="statTotalRows" class="font-semibold text-slate-700">0 Baris Data</span>
-                    </div>
-                </div>
-
-                <!-- KPI 2: KONDISI PER KONDISI (DINAMIS) -->
-                <div class="md:col-span-5 bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex flex-col justify-between">
-                    <div class="flex items-center justify-between mb-3">
-                        <div>
-                            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Rincian Kondisi Barang</p>
-                            <p class="text-[11px] text-slate-500 mt-0.5">Distribusi unit berdasarkan status kondisi</p>
-                        </div>
-                        <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center border border-blue-100">
-                            <i data-lucide="pie-chart" class="w-4 h-4"></i>
-                        </div>
-                    </div>
-                    <div id="conditionBreakdownContainer" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 my-auto">
-                        <div class="col-span-full text-xs text-slate-400 italic py-3 text-center bg-slate-50 rounded-xl border border-dashed border-slate-200">
-                            Menunggu data kondisi dari database...
-                        </div>
-                    </div>
-                </div>
-
-                <!-- KPI 3: KALIBRASI KADALUARSA -->
-                <div id="calibrationKpiCard" class="md:col-span-3 bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex flex-col justify-between transition-colors">
-                    <div class="flex items-start justify-between">
-                        <div>
-                            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Kalibrasi Kadaluarsa</p>
-                            <div class="mt-2 flex items-baseline gap-2">
-                                <span id="statExpiredCalibration" class="font-display text-3xl sm:text-4xl font-extrabold text-slate-900">0</span>
-                                <span class="text-sm font-medium text-slate-500">Alat</span>
-                            </div>
-                        </div>
-                        <div id="calibrationIconBox" class="w-11 h-11 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center border border-rose-100">
-                            <i data-lucide="alert-triangle" class="w-5 h-5"></i>
-                        </div>
-                    </div>
-                    <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-                        <span id="calibrationStatusHint" class="text-slate-500">Perlu kalibrasi ulang segera</span>
-                        <button onclick="quickFilterExpired()" class="font-semibold text-rose-600 hover:text-rose-700 hover:underline">
-                            Lihat &rarr;
+            <!-- SIDEBAR BIRU (ALA REFERENSI) -->
+            <aside id="mainSidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 shrink-0 bg-gradient-to-b from-blue-600 via-blue-700 to-blue-800 text-white lg:rounded-tr-[36px] flex flex-col justify-between p-5 transition-transform duration-200 -translate-x-full lg:translate-x-0">
+                <div class="space-y-6">
+                    <!-- Primary Action Pill -->
+                    <div class="space-y-2.5">
+                        <button onclick="openMutationModal()" class="w-full py-2.5 px-4 rounded-full bg-white text-blue-700 hover:bg-blue-50 font-semibold text-xs sm:text-sm shadow-lg shadow-blue-950/20 flex items-center justify-center gap-2 transition-all active:scale-[0.98]">
+                            <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
+                            <span>Mutasi Barang</span>
                         </button>
-                    </div>
-                </div>
-
-            </section>
-
-            <!-- =================================================================
-                 PANEL FILTER INTERAKTIF
-                 ================================================================= -->
-            <section class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-                    <div class="flex items-center gap-2">
-                        <i data-lucide="filter" class="w-4 h-4 text-teal-600"></i>
-                        <h3 class="font-display font-bold text-sm sm:text-base text-slate-800">Filter Data Inventaris KIR</h3>
-                    </div>
-                    <button onclick="resetFilters()" class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-teal-700 transition-colors self-start sm:self-auto">
-                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-                        <span>Reset Semua Filter</span>
-                    </button>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5">
-                    <!-- Filter 1: Ruangan -->
-                    <div class="lg:col-span-3">
-                        <label for="filterRuangan" class="block text-xs font-semibold text-slate-600 mb-1.5">Ruangan</label>
-                        <div class="relative">
-                            <select id="filterRuangan" onchange="applyFilters()" class="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-white focus:bg-white px-3.5 py-2.5 pr-9 text-sm text-slate-800 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none transition-all">
-                                <option value="">Semua Ruangan</option>
-                            </select>
-                            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                        </div>
-                    </div>
-
-                    <!-- Filter 2: Nama Barang / Kode / Merk / No Seri -->
-                    <div class="lg:col-span-4">
-                        <label for="filterNamaBarang" class="block text-xs font-semibold text-slate-600 mb-1.5">Nama Barang / Kode / Merk</label>
-                        <div class="relative">
-                            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                            <input type="text" id="filterNamaBarang" oninput="applyFilters()" placeholder="Cari nama barang, kode, merk, no seri..." class="w-full rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-white focus:bg-white pl-10 pr-3.5 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none transition-all">
-                        </div>
-                    </div>
-
-                    <!-- Filter 3: Kondisi -->
-                    <div class="lg:col-span-3">
-                        <label for="filterKondisi" class="block text-xs font-semibold text-slate-600 mb-1.5">Kondisi Barang</label>
-                        <div class="relative">
-                            <select id="filterKondisi" onchange="applyFilters()" class="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-white focus:bg-white px-3.5 py-2.5 pr-9 text-sm text-slate-800 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none transition-all">
-                                <option value="">Semua Kondisi</option>
-                            </select>
-                            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                        </div>
-                    </div>
-
-                    <!-- Filter 4: Status Kalibrasi -->
-                    <div class="lg:col-span-2">
-                        <label for="filterKalibrasi" class="block text-xs font-semibold text-slate-600 mb-1.5">Status Kalibrasi</label>
-                        <div class="relative">
-                            <select id="filterKalibrasi" onchange="applyFilters()" class="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-white focus:bg-white px-3.5 py-2.5 pr-9 text-sm text-slate-800 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none transition-all">
-                                <option value="">Semua Status</option>
-                                <option value="expired">Kadaluarsa</option>
-                                <option value="valid">Berlaku / Aktif</option>
-                            </select>
-                            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- =================================================================
-                 TABEL DATA INVENTARIS KIR
-                 ================================================================= -->
-            <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
-                <!-- Header Tabel -->
-                <div class="px-5 py-4 border-b border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div>
-                        <h3 class="font-display font-bold text-base text-slate-900">Daftar Inventaris Barang (KIR)</h3>
-                        <p id="tableSubtitle" class="text-xs text-slate-500 mt-0.5">Klik pada baris barang untuk melihat rincian spesifikasi dan foto aset</p>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <span id="activeRoomBadge" class="hidden px-3 py-1 rounded-full text-xs font-semibold bg-teal-50 text-teal-700 border border-teal-200">
-                            Ruangan: Semua
-                        </span>
-                        <button onclick="openPrintModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition-all">
-                            <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+                        <button onclick="openPrintModal()" class="w-full py-2 px-4 rounded-full bg-blue-500/35 hover:bg-blue-500/50 border border-white/20 text-white font-medium text-xs flex items-center justify-center gap-2 transition-colors">
+                            <i data-lucide="printer" class="w-3.5 h-3.5"></i>
                             <span>Cetak Format KIR</span>
                         </button>
                     </div>
+
+                    <!-- Navigation Links -->
+                    <nav class="space-y-1 text-sm">
+                        <button onclick="switchSection('inventory')" id="navInventory" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-white/15 text-white font-semibold transition-colors">
+                            <i data-lucide="hard-drive" class="w-4 h-4"></i>
+                            <span>Inventaris KIR</span>
+                        </button>
+                        <button onclick="switchSection('mutations')" id="navMutations" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-blue-100 hover:bg-white/10 transition-colors">
+                            <span class="flex items-center gap-3">
+                                <i data-lucide="history" class="w-4 h-4"></i>
+                                <span>Riwayat Mutasi</span>
+                            </span>
+                            <span id="sidebarMutationCount" class="text-[11px] px-2 py-0.5 rounded-full bg-white/15 font-semibold">0</span>
+                        </button>
+                        <button onclick="quickFilterExpired(); switchSection('inventory');" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-blue-100 hover:bg-white/10 transition-colors">
+                            <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+                            <span>Kalibrasi Expired</span>
+                        </button>
+                        <button onclick="resetFilters(); switchSection('inventory');" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-blue-100 hover:bg-white/10 transition-colors">
+                            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                            <span>Reset Filter</span>
+                        </button>
+                    </nav>
                 </div>
 
-                <!-- Responsive Table Wrapper -->
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr class="bg-slate-50/90 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                                <th class="py-3.5 px-4 text-center w-12">No</th>
-                                <th class="py-3.5 px-4 whitespace-nowrap">Kode Barang</th>
-                                <th class="py-3.5 px-4 min-w-[200px]">Nama Barang</th>
-                                <th class="py-3.5 px-4 whitespace-nowrap">Merk / Type</th>
-                                <th class="py-3.5 px-4 whitespace-nowrap">No Seri</th>
-                                <th class="py-3.5 px-4 text-center whitespace-nowrap">Tahun</th>
-                                <th class="py-3.5 px-4 whitespace-nowrap">Ruangan</th>
-                                <th class="py-3.5 px-4 text-center whitespace-nowrap">Jumlah</th>
-                                <th class="py-3.5 px-4 whitespace-nowrap">Kondisi</th>
-                                <th class="py-3.5 px-4 whitespace-nowrap">Kalibrasi</th>
-                                <th class="py-3.5 px-4 min-w-[160px]">Keterangan</th>
-                            </tr>
-                        </thead>
-                        <tbody id="inventoryTableBody" class="divide-y divide-slate-100 text-sm text-slate-700">
-                            <tr>
-                                <td colspan="11" class="py-14 px-6 text-center">
-                                    <div class="max-w-md mx-auto flex flex-col items-center">
-                                        <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mb-3">
-                                            <i data-lucide="database-zap" class="w-6 h-6"></i>
-                                        </div>
-                                        <p class="font-semibold text-slate-700 text-sm">Menunggu Koneksi Database </p>
-                                        <p class="text-xs text-slate-500 mt-1">
-                                            Data inventaris KIR akan tampil secara otomatis dan realtime setelah konfigurasi endpoint database terhubung.
-                                        </p>
-                                    </div>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
+                <!-- Storage / Asset Capacity Details (Ala Referensi) -->
+                <div class="pt-6 border-t border-white/15 space-y-4 text-xs">
+                    <div class="text-[10px] font-bold uppercase tracking-widest text-blue-200">
+                        Ringkasan Aset
+                    </div>
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between text-blue-100">
+                            <span class="flex items-center gap-2"><i data-lucide="building-2" class="w-3.5 h-3.5"></i> Ruangan</span>
+                            <span id="heroRoomCount" class="font-bold text-white">0</span>
+                        </div>
+                        <div class="w-full h-1.5 rounded-full bg-white/20 overflow-hidden">
+                            <div class="h-full w-3/4 bg-white rounded-full"></div>
+                        </div>
+                    </div>
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between text-blue-100">
+                            <span class="flex items-center gap-2"><i data-lucide="layers" class="w-3.5 h-3.5"></i> Baris Data</span>
+                            <span id="statTotalRows" class="font-bold text-white">0</span>
+                        </div>
+                        <div class="w-full h-1.5 rounded-full bg-white/20 overflow-hidden">
+                            <div class="h-full w-1/2 bg-sky-200 rounded-full"></div>
+                        </div>
+                    </div>
+                    <p class="text-[11px] text-blue-200/90 pt-1">
+                        &copy; <span id="footerYear"></span> RSUD Cicalengka
+                    </p>
+                </div>
+            </aside>
+
+            <!-- WORKSPACE UTAMA -->
+            <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-7 space-y-6 bg-white">
+
+                <!-- Header Workspace + Filter Bar -->
+                <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+                    <div>
+                        <div class="flex items-center gap-2.5">
+                            <h1 id="workspaceTitle" class="font-display text-xl sm:text-2xl font-extrabold text-slate-900">
+                                Digitalisasi kartu Inventaris Ruangan
+                            </h1>
+                            <span class="px-2.5 py-0.5 rounded-md bg-blue-600 text-white text-[11px] font-semibold">
+                                DIKIR BMD
+                            </span>
+                            <span id="activeRoomBadge" class="hidden px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+                                Ruangan: Semua
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-0.5">
+                            Klik baris barang untuk melihat rincian spesifikasi dan foto aset.
+                        </p>
+                    </div>
+
+                    <!-- Inline Filters -->
+                    <div class="flex flex-wrap items-center gap-2">
+                        <select id="filterRuangan" onchange="applyFilters()" class="rounded-xl border border-slate-200 bg-slate-50 hover:bg-white px-3 py-2 text-xs font-medium text-slate-700 focus:border-blue-500 outline-none">
+                            <option value="">Semua Ruangan</option>
+                        </select>
+                        <select id="filterKondisi" onchange="applyFilters()" class="rounded-xl border border-slate-200 bg-slate-50 hover:bg-white px-3 py-2 text-xs font-medium text-slate-700 focus:border-blue-500 outline-none">
+                            <option value="">Semua Kondisi</option>
+                        </select>
+                        <select id="filterKalibrasi" onchange="applyFilters()" class="rounded-xl border border-slate-200 bg-slate-50 hover:bg-white px-3 py-2 text-xs font-medium text-slate-700 focus:border-blue-500 outline-none">
+                            <option value="">Semua Kalibrasi</option>
+                            <option value="expired">Kadaluarsa</option>
+                            <option value="valid">Berlaku / Aktif</option>
+                        </select>
+                    </div>
                 </div>
 
-                <!-- Pagination & Footer Tabel -->
-                <div id="paginationBar" class="px-5 py-3.5 bg-slate-50/60 border-t border-slate-200/80 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
-                    <div id="paginationInfo">Menampilkan 0 dari 0 data</div>
-                    <div class="flex items-center gap-1.5" id="paginationControls"></div>
-                </div>
-            </section> 
+                <!-- QUICK ACCESS / KPI CARDS (ALA REFERENSI) -->
+                <section class="space-y-2.5">
+                    <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Quick Access</h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+                        <!-- Card 1 (Active Blue Highlight seperti folder biru di referensi) -->
+                        <div class="folder-card bg-blue-600 text-white p-4 flex flex-col justify-between min-h-[116px]">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-blue-100">Total Barang Aset</span>
+                                <i data-lucide="package" class="w-4 h-4 text-blue-100"></i>
+                            </div>
+                            <div class="mt-3 flex items-baseline gap-1.5">
+                                <span id="statTotalUnit" class="font-display text-2xl sm:text-3xl font-extrabold">0</span>
+                                <span class="text-xs text-blue-100">Unit</span>
+                            </div>
+                            <div class="text-[11px] text-blue-100/90 mt-1">Tersinkronisasi KIR</div>
+                        </div>
 
-             <!-- Tambahkan sebagai section baru tepat di bawah <section> tabel inventaris -->
-<section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
-    <div class="px-5 py-4 border-b border-slate-200/80 flex items-center justify-between gap-3">
-        <div>
-            <h3 class="font-display font-bold text-base text-slate-900">Riwayat Mutasi Antar Ruangan</h3>
-            <p class="text-xs text-slate-500 mt-0.5">Catatan perpindahan aset yang dilakukan pada sesi ini</p>
+                        <!-- Card 2: Kalibrasi Kadaluarsa -->
+                        <div id="calibrationKpiCard" onclick="quickFilterExpired()" class="folder-card cursor-pointer bg-slate-50 hover:bg-rose-50/50 border border-slate-200/80 p-4 flex flex-col justify-between min-h-[116px]">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Kalibrasi Kadaluarsa</span>
+                                <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-500"></i>
+                            </div>
+                            <div class="mt-3 flex items-baseline gap-1.5">
+                                <span id="statExpiredCalibration" class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900">0</span>
+                                <span class="text-xs text-slate-500">Alat</span>
+                            </div>
+                            <div id="calibrationStatusHint" class="text-[11px] text-slate-500 mt-1">Klik untuk filter</div>
+                        </div>
+
+                        <!-- Card 3: Rincian Kondisi (Dinamis) -->
+                        <div class="xl:col-span-2 folder-card bg-slate-50 border border-slate-200/80 p-4 flex flex-col justify-between min-h-[116px]">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Rincian Kondisi Barang</span>
+                                <i data-lucide="pie-chart" class="w-4 h-4 text-blue-600"></i>
+                            </div>
+                            <div id="conditionBreakdownContainer" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                                <div class="col-span-full text-xs text-slate-400 italic py-2 text-center">
+                                    Menunggu data kondisi...
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECTION 1: TABEL INVENTARIS KIR -->
+                <section id="sectionInventory" class="space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-400">All Assets (KIR)</h2>
+                        <button onclick="openPrintModal()" class="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:text-blue-700">
+                            <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                            <span>Cetak Format KIR</span>
+                        </button>
+                    </div>
+
+                    <div class="rounded-2xl border border-slate-200/80 overflow-hidden bg-white">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="border-b border-slate-200/80 text-[11px] font-semibold uppercase tracking-wider text-slate-400 bg-slate-50/60">
+                                        <th class="py-3 px-3.5 text-center w-12">No</th>
+                                        <th class="py-3 px-3.5 whitespace-nowrap">Kode Barang</th>
+                                        <th class="py-3 px-3.5 min-w-[200px]">Nama Barang</th>
+                                        <th class="py-3 px-3.5 whitespace-nowrap">Merk / Type</th>
+                                        <th class="py-3 px-3.5 whitespace-nowrap">No Seri</th>
+                                        <th class="py-3 px-3.5 text-center whitespace-nowrap">Tahun</th>
+                                        <th class="py-3 px-3.5 whitespace-nowrap">Ruangan</th>
+                                        <th class="py-3 px-3.5 text-center whitespace-nowrap">Jumlah</th>
+                                        <th class="py-3 px-3.5 whitespace-nowrap">Kondisi</th>
+                                        <th class="py-3 px-3.5 whitespace-nowrap">Kalibrasi</th>
+                                        <th class="py-3 px-3.5 min-w-[150px]">Keterangan</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="inventoryTableBody" class="divide-y divide-slate-100 text-sm text-slate-700">
+                                    <tr>
+                                        <td colspan="11" class="py-12 px-6 text-center text-slate-400 text-xs">
+                                            Menunggu koneksi database AppSheet...
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Pagination -->
+                        <div id="paginationBar" class="px-4 py-3 bg-slate-50/60 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+                            <div id="paginationInfo">Menampilkan 0 dari 0 data</div>
+                            <div class="flex items-center gap-1.5" id="paginationControls"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECTION 2: RIWAYAT MUTASI ANTAR RUANGAN -->
+                <section id="sectionMutations" class="space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Riwayat Mutasi Antar Ruangan</h2>
+                        <span id="mutationCountBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+                            0 Mutasi
+                        </span>
+                    </div>
+                    <div class="rounded-2xl border border-slate-200/80 overflow-hidden bg-white">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="border-b border-slate-200/80 text-[11px] font-semibold uppercase tracking-wider text-slate-400 bg-slate-50/60">
+                                        <th class="py-3 px-4">Waktu / Tanggal</th>
+                                        <th class="py-3 px-4">Barang</th>
+                                        <th class="py-3 px-4">Ruangan Asal</th>
+                                        <th class="py-3 px-4">Ruangan Tujuan</th>
+                                        <th class="py-3 px-4 text-center">Jumlah</th>
+                                        <th class="py-3 px-4">Penanggung Jawab &amp; Catatan</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="mutationHistoryBody" class="divide-y divide-slate-100 text-xs text-slate-700">
+                                    <tr>
+                                        <td colspan="6" class="py-8 px-4 text-center text-slate-400 italic">
+                                            Belum ada data mutasi barang yang tercatat.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+            </main>
         </div>
-        <span id="mutationCountBadge" class="px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
-            0 Mutasi
-        </span>
-    </div>
-    <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse">
-            <thead>
-                <tr class="bg-slate-50/90 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                    <th class="py-3 px-4">Waktu / Tanggal</th>
-                    <th class="py-3 px-4">Barang</th>
-                    <th class="py-3 px-4">Ruangan Asal</th>
-                    <th class="py-3 px-4">Ruangan Tujuan</th>
-                    <th class="py-3 px-4 text-center">Jumlah</th>
-                    <th class="py-3 px-4">Penanggung Jawab &amp; Catatan</th>
-                </tr>
-            </thead>
-            <tbody id="mutationHistoryBody" class="divide-y divide-slate-100 text-xs text-slate-700">
-                <tr>
-                    <td colspan="6" class="py-8 px-4 text-center text-slate-400 italic">
-                        Belum ada data mutasi barang yang tercatat.
-                    </td>
-                </tr>
-            </tbody>
-        </table>
-    </div>
-</section>
-
-        </main>
-
-        <!-- FOOTER -->
-        <footer class="bg-white border-t border-slate-200/80 py-5 mt-auto">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-                <p>&copy; <span id="footerYear"></span> <strong>RSUD Cicalengka</strong> &mdash; Pemerintah Kabupaten Bandung. Digitalisasi KIR Barang Aset.</p>
-                <p class="text-slate-400">Herdyfm</p>
-            </div>
-        </footer>
     </div>
 
-   
-
-
-     // <!--- mutation modal --->
-
-            <div id="mutationModal" onclick="if(event.target === this) closeMutationModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 overflow-y-auto">
-    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden my-8">
-        <div class="px-6 py-4 bg-gradient-to-r from-amber-600 to-orange-700 text-white flex items-center justify-between">
-            <div class="flex items-center gap-2.5">
-                <i data-lucide="arrow-left-right" class="w-5 h-5"></i>
-                <div>
-                    <h3 class="font-display font-bold text-base">Mutasi Barang Antar Ruangan</h3>
-                    <p class="text-xs text-amber-100">Pindahkan aset ke ruangan lain &amp; catat riwayatnya</p>
+    <!-- =========================================================================
+         MODAL MUTASI BARANG ANTAR RUANGAN
+         ========================================================================= -->
+    <div id="mutationModal" onclick="if(event.target === this) closeMutationModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden my-8">
+            <div class="px-6 py-4 bg-gradient-to-r from-blue-600 to-blue-800 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i data-lucide="arrow-left-right" class="w-5 h-5"></i>
+                    <div>
+                        <h3 class="font-display font-bold text-base">Mutasi Barang Antar Ruangan</h3>
+                        <p class="text-xs text-blue-100">Pindahkan aset ke ruangan lain &amp; catat riwayatnya</p>
+                    </div>
                 </div>
+                <button onclick="closeMutationModal()" class="p-1.5 rounded-lg hover:bg-white/15 text-white transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
             </div>
-            <button onclick="closeMutationModal()" class="p-1.5 rounded-lg hover:bg-white/15 text-white transition-colors">
-                <i data-lucide="x" class="w-5 h-5"></i>
-            </button>
+
+            <form id="mutationForm" onsubmit="executeMutation(event)" class="p-6 space-y-4">
+                <div>
+                    <label for="mutasiPilihBarang" class="block text-xs font-semibold text-slate-700 mb-1">Pilih Barang Aset</label>
+                    <select id="mutasiPilihBarang" onchange="handleMutationItemChange()" required class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-blue-600 outline-none">
+                        <option value="">-- Pilih Barang --</option>
+                    </select>
+                    <p id="mutasiInfoAsal" class="text-[11px] text-slate-500 mt-1">Ruangan asal: - | Tersedia: 0 unit</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="mutasiRuanganTujuan" class="block text-xs font-semibold text-slate-700 mb-1">Ruangan Tujuan</label>
+                        <input type="text" id="mutasiRuanganTujuan" list="daftarRuanganMutasi" required placeholder="Pilih atau ketik ruangan tujuan..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-blue-600 outline-none">
+                        <datalist id="daftarRuanganMutasi"></datalist>
+                    </div>
+                    <div>
+                        <label for="mutasiJumlah" class="block text-xs font-semibold text-slate-700 mb-1">Jumlah Unit Dimutasi</label>
+                        <input type="number" id="mutasiJumlah" min="1" value="1" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-blue-600 outline-none">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="mutasiTanggal" class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Mutasi</label>
+                        <input type="date" id="mutasiTanggal" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-blue-600 outline-none">
+                    </div>
+                    <div>
+                        <label for="mutasiPetugas" class="block text-xs font-semibold text-slate-700 mb-1">Penanggung Jawab / Petugas</label>
+                        <input type="text" id="mutasiPetugas" placeholder="Nama petugas / kepala ruangan" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-blue-600 outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="mutasiCatatan" class="block text-xs font-semibold text-slate-700 mb-1">Catatan / Berita Acara</label>
+                    <input type="text" id="mutasiCatatan" placeholder="Contoh: Penambahan alat / pemindahan unit" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-blue-600 outline-none">
+                </div>
+
+                <div class="pt-2 flex items-center justify-end gap-2.5 border-t border-slate-100">
+                    <button type="button" onclick="closeMutationModal()" class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-sm font-medium">
+                        Batal
+                    </button>
+                    <button type="submit" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold">
+                        <i data-lucide="check" class="w-4 h-4"></i>
+                        <span>Simpan Mutasi</span>
+                    </button>
+                </div>
+            </form>
         </div>
-
-        <form id="mutationForm" onsubmit="executeMutation(event)" class="p-6 space-y-4">
-            <div>
-                <label for="mutasiPilihBarang" class="block text-xs font-semibold text-slate-700 mb-1">Pilih Barang Aset</label>
-                <select id="mutasiPilihBarang" onchange="handleMutationItemChange()" required class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-amber-600 outline-none">
-                    <option value="">-- Pilih Barang --</option>
-                </select>
-                <p id="mutasiInfoAsal" class="text-[11px] text-slate-500 mt-1">Ruangan asal: - | Tersedia: 0 unit</p>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                    <label for="mutasiRuanganTujuan" class="block text-xs font-semibold text-slate-700 mb-1">Ruangan Tujuan</label>
-                    <input type="text" id="mutasiRuanganTujuan" list="daftarRuanganMutasi" required placeholder="Pilih atau ketik ruangan tujuan..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-amber-600 outline-none">
-                    <datalist id="daftarRuanganMutasi"></datalist>
-                </div>
-                <div>
-                    <label for="mutasiJumlah" class="block text-xs font-semibold text-slate-700 mb-1">Jumlah Unit Dimutasi</label>
-                    <input type="number" id="mutasiJumlah" min="1" value="1" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-amber-600 outline-none">
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                    <label for="mutasiTanggal" class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Mutasi</label>
-                    <input type="date" id="mutasiTanggal" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-amber-600 outline-none">
-                </div>
-                <div>
-                    <label for="mutasiPetugas" class="block text-xs font-semibold text-slate-700 mb-1">Penanggung Jawab / Petugas</label>
-                    <input type="text" id="mutasiPetugas" placeholder="Nama petugas / kepala ruangan" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-amber-600 outline-none">
-                </div>
-            </div>
-
-            <div>
-                <label for="mutasiCatatan" class="block text-xs font-semibold text-slate-700 mb-1">Catatan / Berita Acara</label>
-                <input type="text" id="mutasiCatatan" placeholder="Contoh: Penambahan alat / pemindahan unit" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-amber-600 outline-none">
-            </div>
-
-            <div class="pt-2 flex items-center justify-end gap-2.5 border-t border-slate-100">
-                <button type="button" onclick="closeMutationModal()" class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-sm font-medium">
-                    Batal
-                </button>
-                <button type="submit" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold">
-                    <i data-lucide="check" class="w-4 h-4"></i>
-                    <span>Simpan Mutasi</span>
-                </button>
-            </div>
-        </form>
     </div>
-</div>
+
     <!-- =========================================================================
          MODAL RINCIAN PER BARANG & FOTO ASET
          ========================================================================= -->
     <div id="detailModal" onclick="if(event.target === this) closeDetailModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/65 backdrop-blur-sm p-4 overflow-y-auto">
         <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden my-8">
-            <!-- Modal Header -->
-            <div class="px-6 py-4 bg-gradient-to-r from-teal-700 to-emerald-800 text-white flex items-center justify-between gap-4">
+            <div class="px-6 py-4 bg-gradient-to-r from-blue-600 to-blue-800 text-white flex items-center justify-between gap-4">
                 <div class="flex items-center gap-3 min-w-0">
                     <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
                         <i data-lucide="package-search" class="w-5 h-5"></i>
                     </div>
                     <div class="min-w-0">
                         <h3 id="detailModalTitle" class="font-display font-bold text-base truncate">Rincian Barang Aset</h3>
-                        <p id="detailModalKode" class="text-xs text-teal-100 font-mono truncate">Kode: -</p>
+                        <p id="detailModalKode" class="text-xs text-blue-100 font-mono truncate">Kode: -</p>
                     </div>
                 </div>
                 <button onclick="closeDetailModal()" class="p-1.5 rounded-lg hover:bg-white/15 text-white transition-colors shrink-0" title="Tutup">
@@ -554,13 +531,9 @@
                 </button>
             </div>
 
-            <!-- Modal Body -->
             <div class="p-6 space-y-5 max-h-[80vh] overflow-y-auto">
-                <!-- Area Foto Barang -->
                 <div class="rounded-2xl border border-slate-200 bg-slate-100/80 overflow-hidden relative flex items-center justify-center min-h-[230px] max-h-[340px]">
                     <img id="detailItemPhoto" src="" alt="Foto Barang" class="hidden w-full max-h-[340px] object-contain bg-slate-900/5" />
-
-                    <!-- Placeholder jika tidak ada foto / foto gagal dimuat -->
                     <div id="detailPhotoPlaceholder" class="flex flex-col items-center justify-center text-center p-8 text-slate-400">
                         <div class="w-14 h-14 rounded-2xl bg-white border border-slate-200 flex items-center justify-center mb-3 shadow-xs">
                             <i data-lucide="image-off" class="w-7 h-7 text-slate-400"></i>
@@ -568,15 +541,12 @@
                         <p id="detailPhotoPlaceholderTitle" class="text-sm font-semibold text-slate-600">Foto barang belum tersedia</p>
                         <p id="detailPhotoPlaceholderDesc" class="text-xs text-slate-400 mt-1 max-w-xs">Belum ada tautan atau file foto yang terunggah pada database untuk aset ini.</p>
                     </div>
-
-                    <!-- Tombol Buka Gambar Asli di Tab Baru -->
                     <a id="detailOpenFullPhoto" href="#" target="_blank" rel="noopener noreferrer" class="hidden absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900/80 hover:bg-slate-900 text-white text-xs font-medium backdrop-blur-xs transition-all">
                         <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
                         <span>Buka Ukuran Penuh</span>
                     </a>
                 </div>
 
-                <!-- Grid Rincian Spesifikasi Barang -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
                     <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
                         <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Ruangan / Lokasi</span>
@@ -609,7 +579,6 @@
                 </div>
             </div>
 
-            <!-- Modal Footer -->
             <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-end">
                 <button onclick="closeDetailModal()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold transition-colors">
                     Tutup Rincian
@@ -622,14 +591,13 @@
          MODAL KUSTOMISASI CETAK KIR & TANDA TANGAN KEPALA RUANGAN
          ========================================================================= -->
     <div id="printModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 overflow-y-auto">
-        <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden my-8 animate-fadeIn">
-            <!-- Modal Header -->
-            <div class="px-6 py-4 bg-gradient-to-r from-teal-700 to-emerald-800 text-white flex items-center justify-between">
+        <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden my-8">
+            <div class="px-6 py-4 bg-gradient-to-r from-blue-600 to-blue-800 text-white flex items-center justify-between">
                 <div class="flex items-center gap-2.5">
                     <i data-lucide="printer" class="w-5 h-5"></i>
                     <div>
                         <h3 class="font-display font-bold text-base">Cetak Kartu Inventaris Ruangan (KIR)</h3>
-                        <p class="text-xs text-teal-100">Sesuaikan identitas ruangan dan tanda tangan pejabat sebelum mencetak</p>
+                        <p class="text-xs text-blue-100">Sesuaikan identitas ruangan dan tanda tangan pejabat sebelum mencetak</p>
                     </div>
                 </div>
                 <button onclick="closePrintModal()" class="p-1.5 rounded-lg hover:bg-white/15 text-white transition-colors">
@@ -637,50 +605,45 @@
                 </button>
             </div>
 
-            <!-- Modal Body (Form Custom Tanda Tangan) -->
             <div class="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
-                <div class="p-3 rounded-xl bg-teal-50 border border-teal-200 text-xs text-teal-800 flex items-start gap-2.5">
-                    <i data-lucide="info" class="w-4 h-4 text-teal-600 shrink-0 mt-0.5"></i>
+                <div class="p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-900 flex items-start gap-2.5">
+                    <i data-lucide="info" class="w-4 h-4 text-blue-600 shrink-0 mt-0.5"></i>
                     <div>
                         Dokumen KIR akan mencetak <strong id="printItemCountPreview">0 item</strong> sesuai filter yang sedang aktif pada tabel saat ini.
                     </div>
                 </div>
 
-                <!-- Nama Ruangan di Dokumen KIR -->
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Ruangan / Unit Kerja (Judul KIR)</label>
-                    <input type="text" id="printInputRuangan" placeholder="Contoh: IGD / Ruang Rawat Inap Melati / Semua Ruangan" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20 outline-none">
+                    <input type="text" id="printInputRuangan" placeholder="Contoh: IGD / Ruang Rawat Inap Melati / Semua Ruangan" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20 outline-none">
                 </div>
 
-                <!-- Tanggal Cetak Dokumen -->
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Tempat &amp; Tanggal Pengesahan</label>
-                    <input type="text" id="printInputTanggal" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20 outline-none">
+                    <input type="text" id="printInputTanggal" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20 outline-none">
                 </div>
 
-                <!-- Blok Tanda Tangan 1: Kepala Ruangan (Utama) -->
                 <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
-                    <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-teal-700">
+                    <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-blue-700">
                         <i data-lucide="user-check" class="w-4 h-4"></i>
                         <span>Penandatangan 1: Kepala Ruangan (Custom)</span>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                             <label class="block text-xs font-medium text-slate-600 mb-1">Jabatan Kepala Ruangan</label>
-                            <input type="text" id="printInputJabatanKaru" value="Kepala Ruangan" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-teal-600 outline-none">
+                            <input type="text" id="printInputJabatanKaru" value="Kepala Ruangan" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-blue-600 outline-none">
                         </div>
                         <div>
                             <label class="block text-xs font-medium text-slate-600 mb-1">Nama Lengkap &amp; Gelar</label>
-                            <input type="text" id="printInputNamaKaru" placeholder="Masukkan Nama Kepala Ruangan..." class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-teal-600 outline-none">
+                            <input type="text" id="printInputNamaKaru" placeholder="Masukkan Nama Kepala Ruangan..." class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-blue-600 outline-none">
                         </div>
                     </div>
                     <div>
                         <label class="block text-xs font-medium text-slate-600 mb-1">NIP / NRP</label>
-                        <input type="text" id="printInputNipKaru" placeholder="Contoh: 19850412 201001 2 014" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-teal-600 outline-none">
+                        <input type="text" id="printInputNipKaru" placeholder="Contoh: 19850412 201001 2 014" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-blue-600 outline-none">
                     </div>
                 </div>
 
-                <!-- Blok Tanda Tangan 2: Pengurus Barang / Mengetahui (Opsional) -->
                 <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-bold uppercase tracking-wider text-slate-600">Penandatangan 2: Pengurus Barang / Mengetahui</span>
@@ -688,26 +651,25 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                             <label class="block text-xs font-medium text-slate-600 mb-1">Jabatan</label>
-                            <input type="text" id="printInputJabatanPengurus" value="Pengurus Barang Pembantu" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-teal-600 outline-none">
+                            <input type="text" id="printInputJabatanPengurus" value="Pengurus Barang Pembantu" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-blue-600 outline-none">
                         </div>
                         <div>
                             <label class="block text-xs font-medium text-slate-600 mb-1">Nama Lengkap &amp; Gelar</label>
-                            <input type="text" id="printInputNamaPengurus" placeholder="Nama Pengurus Barang (Opsional)" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-teal-600 outline-none">
+                            <input type="text" id="printInputNamaPengurus" placeholder="Nama Pengurus Barang (Opsional)" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-blue-600 outline-none">
                         </div>
                     </div>
                     <div>
                         <label class="block text-xs font-medium text-slate-600 mb-1">NIP</label>
-                        <input type="text" id="printInputNipPengurus" placeholder="NIP Pengurus Barang (Opsional)" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-teal-600 outline-none">
+                        <input type="text" id="printInputNipPengurus" placeholder="NIP Pengurus Barang (Opsional)" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-blue-600 outline-none">
                     </div>
                 </div>
             </div>
 
-            <!-- Modal Footer -->
             <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-3">
                 <button onclick="closePrintModal()" class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-sm font-medium transition-colors">
                     Batal
                 </button>
-                <button onclick="executePrintKIR()" class="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold shadow-sm transition-all">
+                <button onclick="executePrintKIR()" class="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition-all">
                     <i data-lucide="printer" class="w-4 h-4"></i>
                     <span>Cetak Dokumen KIR Sekarang</span>
                 </button>
@@ -719,20 +681,17 @@
          TEMPLATE DOKUMEN CETAK RESMI KIR (HANYA MUNCUL SAAT PRINT / PDF)
          ========================================================================= -->
     <div id="printArea">
-        <!-- Kop Surat Resmi RSUD Cicalengka -->
         <div style="border-bottom: 3px double #000; padding-bottom: 8px; margin-bottom: 12px; text-align: center;">
             <div style="font-size: 11pt; font-weight: bold; text-transform: uppercase;">Pemerintah Kabupaten Bandung</div>
-            <div style="font-size: 14pt; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px;">Rumah Sakit Umum Daerah (RSUD) Cicalengka</div>
+            <div style="font-size: 14pt; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px;">Rumah Sakit Umum Daerah Cicalengka</div>
             <div style="font-size: 9pt;">Jl. Haji Darham No. 35, Cikopo, Kec. Cicalengka, Kabupaten Bandung, Jawa Barat 40395</div>
         </div>
 
-        <!-- Judul Dokumen KIR -->
         <div style="text-align: center; margin-bottom: 12px;">
             <div style="font-size: 12pt; font-weight: bold; text-decoration: underline;">KARTU INVENTARIS RUANGAN (KIR)</div>
             <div style="font-size: 10pt; font-weight: bold; margin-top: 2px;">RUANGAN : <span id="docPrintRuangan">SEMUA RUANGAN</span></div>
         </div>
 
-        <!-- Tabel Resmi KIR -->
         <table class="print-table">
             <thead>
                 <tr>
@@ -752,10 +711,8 @@
             <tbody id="docPrintTableBody"></tbody>
         </table>
 
-        <!-- Rekapitulasi Singkat Kondisi pada Cetakan -->
         <div id="docPrintSummary" style="margin-top: 8px; font-size: 9pt; font-weight: bold;"></div>
 
-        <!-- Blok Tanda Tangan Resmi -->
         <table class="signature-grid" style="width: 100%; border: none; font-size: 10pt; text-align: center;">
             <tr>
                 <td style="width: 45%; border: none; vertical-align: top;">
@@ -812,18 +769,58 @@
                 }, APPSHEET_CONFIG.refreshIntervalMs);
             }
 
-            // Tutup modal dengan tombol Escape
             document.addEventListener('keydown', (e) => {
                 if (e.key === 'Escape') {
                     closeDetailModal();
                     closePrintModal();
+                    closeMutationModal();
                 }
             });
         });
 
+        function toggleMobileSidebar() {
+            const sidebar = document.getElementById('mainSidebar');
+            const backdrop = document.getElementById('mobileSidebarBackdrop');
+            const isClosed = sidebar.classList.contains('-translate-x-full');
+            if (isClosed) {
+                sidebar.classList.remove('-translate-x-full');
+                backdrop.classList.remove('hidden');
+            } else {
+                sidebar.classList.add('-translate-x-full');
+                backdrop.classList.add('hidden');
+            }
+        }
+
+        function switchSection(mode) {
+            const secInv = document.getElementById('sectionInventory');
+            const secMut = document.getElementById('sectionMutations');
+            const navInv = document.getElementById('navInventory');
+            const navMut = document.getElementById('navMutations');
+            const title = document.getElementById('workspaceTitle');
+
+            if (mode === 'mutations') {
+                secInv.classList.add('hidden');
+                secMut.classList.remove('hidden');
+                title.textContent = 'Riwayat Mutasi';
+                navMut.className = 'w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-white/15 text-white font-semibold transition-colors';
+                navInv.className = 'w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-blue-100 hover:bg-white/10 transition-colors';
+            } else {
+                secInv.classList.remove('hidden');
+                secMut.classList.remove('hidden');
+                title.textContent = 'Inventaris KIR';
+                navInv.className = 'w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-white/15 text-white font-semibold transition-colors';
+                navMut.className = 'w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-blue-100 hover:bg-white/10 transition-colors';
+            }
+
+            const sidebar = document.getElementById('mainSidebar');
+            if (window.innerWidth < 1024 && !sidebar.classList.contains('-translate-x-full')) {
+                toggleMobileSidebar();
+            }
+        }
+
         function initDates() {
             const now = new Date();
-            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            const options = { day: '2-digit', month: 'short', year: 'numeric' };
             document.getElementById('todayDateDisplay').textContent = now.toLocaleDateString('id-ID', options);
             document.getElementById('footerYear').textContent = now.getFullYear();
 
@@ -835,23 +832,17 @@
             if (isFetching) return;
 
             const refreshIcon = document.getElementById('refreshIcon');
-            if (isManual && refreshIcon) {
-                refreshIcon.classList.add('animate-spin');
-            }
+            if (isManual && refreshIcon) refreshIcon.classList.add('animate-spin');
 
-            const isConfigured = checkDatabaseConfigured();
-            if (!isConfigured) {
-                updateSyncBadge('unconfigured', 'Database belum dikonfigurasi');
-                renderEmptyTableState(
-                    'Konfigurasi Database AppSheet Belum Diisi',
-                    'Silakan lengkapi kredensial APPSHEET_CONFIG di dalam kode sumber untuk mulai menampilkan data realtime.'
-                );
+            if (!checkDatabaseConfigured()) {
+                updateSyncBadge('unconfigured', 'Belum dikonfigurasi');
+                renderEmptyTableState('Konfigurasi Database Belum Diisi', 'Lengkapi APPSHEET_CONFIG untuk memuat data.');
                 if (refreshIcon) refreshIcon.classList.remove('animate-spin');
                 return;
             }
 
             isFetching = true;
-            updateSyncBadge('syncing', 'Menyinkronkan data...');
+            updateSyncBadge('syncing', 'Menyinkronkan...');
 
             try {
                 let rawRecords = [];
@@ -866,32 +857,22 @@
                         },
                         body: JSON.stringify({
                             Action: 'Find',
-                            Properties: {
-                                Locale: 'id-ID',
-                                Timezone: 'Asia/Jakarta'
-                            },
+                            Properties: { Locale: 'id-ID', Timezone: 'Asia/Jakarta' },
                             Rows: []
                         })
                     });
-
-                    if (!response.ok) {
-                        throw new Error(`HTTP ${response.status}: Gagal mengambil data dari AppSheet API`);
-                    }
-
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
                     const data = await response.json();
                     rawRecords = Array.isArray(data) ? data : (data.Rows || []);
-
                 } else if (APPSHEET_CONFIG.mode === 'CUSTOM_JSON_URL' && APPSHEET_CONFIG.customEndpointUrl) {
                     const response = await fetch(APPSHEET_CONFIG.customEndpointUrl, { cache: 'no-store' });
-                    if (!response.ok) throw new Error(`HTTP ${response.status}: Gagal memuat endpoint JSON`);
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
                     const data = await response.json();
                     rawRecords = Array.isArray(data) ? data : (data.data || data.Rows || []);
-
                 } else if (APPSHEET_CONFIG.mode === 'GOOGLE_SHEET_CSV' && APPSHEET_CONFIG.googleSheetCsvUrl) {
                     const response = await fetch(APPSHEET_CONFIG.googleSheetCsvUrl, { cache: 'no-store' });
-                    if (!response.ok) throw new Error(`HTTP ${response.status}: Gagal memuat Google Sheet CSV`);
-                    const csvText = await response.text();
-                    rawRecords = parseCsvToObjects(csvText);
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                    rawRecords = parseCsvToObjects(await response.text());
                 }
 
                 allAssets = rawRecords.map(normalizeAssetRow);
@@ -899,35 +880,23 @@
                 applyFilters(false);
 
                 const timeStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-                updateSyncBadge('live', 'Live Sync AppSheet', timeStr);
-
+                updateSyncBadge('live', 'Live Sync', timeStr);
             } catch (error) {
                 console.error('Error sinkronisasi AppSheet:', error);
                 updateSyncBadge('error', 'Koneksi terganggu');
                 if (allAssets.length === 0) {
-                    renderEmptyTableState(
-                        'Gagal Terhubung ke Database AppSheet',
-                        `Terjadi kendala saat mengambil data (${error.message}). Sistem akan otomatis mencoba menyambung kembali.`
-                    );
+                    renderEmptyTableState('Gagal Terhubung ke Database', error.message);
                 }
             } finally {
                 isFetching = false;
-                if (refreshIcon) {
-                    setTimeout(() => refreshIcon.classList.remove('animate-spin'), 400);
-                }
+                if (refreshIcon) setTimeout(() => refreshIcon.classList.remove('animate-spin'), 400);
             }
         }
 
         function checkDatabaseConfigured() {
-            if (APPSHEET_CONFIG.mode === 'APPSHEET_API') {
-                return Boolean(APPSHEET_CONFIG.appId && APPSHEET_CONFIG.accessKey && APPSHEET_CONFIG.tableName);
-            }
-            if (APPSHEET_CONFIG.mode === 'CUSTOM_JSON_URL') {
-                return Boolean(APPSHEET_CONFIG.customEndpointUrl);
-            }
-            if (APPSHEET_CONFIG.mode === 'GOOGLE_SHEET_CSV') {
-                return Boolean(APPSHEET_CONFIG.googleSheetCsvUrl);
-            }
+            if (APPSHEET_CONFIG.mode === 'APPSHEET_API') return Boolean(APPSHEET_CONFIG.appId && APPSHEET_CONFIG.accessKey && APPSHEET_CONFIG.tableName);
+            if (APPSHEET_CONFIG.mode === 'CUSTOM_JSON_URL') return Boolean(APPSHEET_CONFIG.customEndpointUrl);
+            if (APPSHEET_CONFIG.mode === 'GOOGLE_SHEET_CSV') return Boolean(APPSHEET_CONFIG.googleSheetCsvUrl);
             return false;
         }
 
@@ -961,55 +930,25 @@
             const fotoUrl = resolvePhotoUrl(fotoRaw);
 
             return {
-                kodeBarang,
-                namaBarang,
-                merkType,
-                noSeri,
-                tahun,
-                ruangan,
-                jumlah,
-                kondisi,
-                keterangan,
-                kalibrasi,
-                fotoRaw,
-                fotoUrl,
-                calibrationInfo,
-                _rawRow: row
+                kodeBarang, namaBarang, merkType, noSeri, tahun, ruangan,
+                jumlah, kondisi, keterangan, kalibrasi, fotoRaw, fotoUrl,
+                calibrationInfo, _rawRow: row
             };
         }
 
-        /**
-         * Mengonversi nilai kolom Foto menjadi URL gambar yang siap ditampilkan:
-         * - Mendukung URL gambar langsung (https://...)
-         * - Mendukung tautan Google Drive (/file/d/ID/view atau ?id=ID)
-         * - Mendukung path gambar AppSheet (jika menyertakan URL lengkap atau path relatif AppSheet)
-         */
         function resolvePhotoUrl(raw) {
             if (!raw) return '';
             const val = raw.trim();
-
-            // Jika format Google Drive link, ubah ke thumbnail/view langsung
             const driveFileMatch = val.match(/drive\.google\.com\/file\/d\/([^\/\?]+)/i);
-            if (driveFileMatch && driveFileMatch[1]) {
-                return `https://drive.google.com/thumbnail?id=${driveFileMatch[1]}&sz=w1000`;
-            }
+            if (driveFileMatch && driveFileMatch[1]) return `https://drive.google.com/thumbnail?id=${driveFileMatch[1]}&sz=w1000`;
             const driveOpenMatch = val.match(/drive\.google\.com\/open\?id=([^&]+)/i);
-            if (driveOpenMatch && driveOpenMatch[1]) {
-                return `https://drive.google.com/thumbnail?id=${driveOpenMatch[1]}&sz=w1000`;
-            }
-
-            // Jika sudah berupa URL penuh atau data URI base64
-            if (/^(https?:\/\/|data:image\/)/i.test(val)) {
-                return val;
-            }
-
-            // Jika berupa path file relatif dari AppSheet (misal: "SIRET_Images/foto1.jpg")
+            if (driveOpenMatch && driveOpenMatch[1]) return `https://drive.google.com/thumbnail?id=${driveOpenMatch[1]}&sz=w1000`;
+            if (/^(https?:\/\/|data:image\/)/i.test(val)) return val;
             if (APPSHEET_CONFIG.appId && val.includes('/')) {
                 const appNameParam = encodeURIComponent(APPSHEET_CONFIG.tableName);
                 const fileNameParam = encodeURIComponent(val);
                 return `https://www.appsheet.com/template/gettablefileurl?appName=${appNameParam}&tableName=${appNameParam}&fileName=${fileNameParam}`;
             }
-
             return val;
         }
 
@@ -1017,37 +956,26 @@
             if (!rawVal || rawVal === '-' || rawVal.toLowerCase() === 'tidak perlu' || rawVal.toLowerCase() === 'non-alkes') {
                 return { status: 'none', label: rawVal || '-', isExpired: false };
             }
-
             const lower = rawVal.toLowerCase();
             if (lower.includes('kadaluarsa') || lower.includes('expired') || lower.includes('habis') || lower.includes('lewat')) {
                 return { status: 'expired', label: rawVal, isExpired: true };
             }
-
             let parsedDate = null;
             if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(rawVal)) {
                 parsedDate = new Date(rawVal + 'T23:59:59');
             } else if (/^\d{1,2}[\/\-]\d{1,2}[\/\-]\d{4}$/.test(rawVal)) {
                 const parts = rawVal.split(/[\/\-]/);
-                const day = parseInt(parts[0], 10);
-                const month = parseInt(parts[1], 10) - 1;
-                const year = parseInt(parts[2], 10);
-                parsedDate = new Date(year, month, day, 23, 59, 59);
+                parsedDate = new Date(parseInt(parts[2], 10), parseInt(parts[1], 10) - 1, parseInt(parts[0], 10), 23, 59, 59);
             } else {
                 const attempt = new Date(rawVal);
                 if (!isNaN(attempt.getTime())) parsedDate = attempt;
             }
-
             if (parsedDate && !isNaN(parsedDate.getTime())) {
                 const today = new Date();
                 today.setHours(0, 0, 0, 0);
                 const formattedDate = parsedDate.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
-                if (parsedDate < today) {
-                    return { status: 'expired', label: formattedDate, isExpired: true };
-                } else {
-                    return { status: 'valid', label: formattedDate, isExpired: false };
-                }
+                return { status: parsedDate < today ? 'expired' : 'valid', label: formattedDate, isExpired: parsedDate < today };
             }
-
             return { status: 'valid', label: rawVal, isExpired: false };
         }
 
@@ -1058,9 +986,7 @@
             return lines.slice(1).map(line => {
                 const values = splitCsvLine(line);
                 const obj = {};
-                headers.forEach((h, idx) => {
-                    obj[h.trim()] = values[idx] !== undefined ? values[idx].trim() : '';
-                });
+                headers.forEach((h, idx) => { obj[h.trim()] = values[idx] !== undefined ? values[idx].trim() : ''; });
                 return obj;
             });
         }
@@ -1071,14 +997,9 @@
             let inQuotes = false;
             for (let i = 0; i < line.length; i++) {
                 const char = line[i];
-                if (char === '"') {
-                    inQuotes = !inQuotes;
-                } else if (char === ',' && !inQuotes) {
-                    result.push(current);
-                    current = '';
-                } else {
-                    current += char;
-                }
+                if (char === '"') inQuotes = !inQuotes;
+                else if (char === ',' && !inQuotes) { result.push(current); current = ''; }
+                else current += char;
             }
             result.push(current);
             return result;
@@ -1087,7 +1008,6 @@
         function populateDynamicFilters() {
             const ruanganSelect = document.getElementById('filterRuangan');
             const kondisiSelect = document.getElementById('filterKondisi');
-
             const currentRuangan = ruanganSelect.value;
             const currentKondisi = kondisiSelect.value;
 
@@ -1095,8 +1015,7 @@
             ruanganSelect.innerHTML = '<option value="">Semua Ruangan</option>' +
                 uniqueRooms.map(room => `<option value="${escapeHtml(room)}">${escapeHtml(room)}</option>`).join('');
             if (uniqueRooms.includes(currentRuangan)) ruanganSelect.value = currentRuangan;
-
-            document.getElementById('heroRoomCount').textContent = `${uniqueRooms.length} Ruangan`;
+            document.getElementById('heroRoomCount').textContent = uniqueRooms.length;
 
             const uniqueConditions = [...new Set(allAssets.map(item => item.kondisi).filter(Boolean))];
             kondisiSelect.innerHTML = '<option value="">Semua Kondisi</option>' +
@@ -1115,21 +1034,12 @@
             filteredAssets = allAssets.filter(item => {
                 const matchRoom = !roomFilter || item.ruangan === roomFilter;
                 const matchCondition = !conditionFilter || item.kondisi === conditionFilter;
-
-                const matchSearch = !searchFilter || [
-                    item.namaBarang,
-                    item.kodeBarang,
-                    item.merkType,
-                    item.noSeri,
-                    item.ruangan
-                ].some(field => field.toLowerCase().includes(searchFilter));
+                const matchSearch = !searchFilter || [item.namaBarang, item.kodeBarang, item.merkType, item.noSeri, item.ruangan]
+                    .some(field => field.toLowerCase().includes(searchFilter));
 
                 let matchCalibration = true;
-                if (calibrationFilter === 'expired') {
-                    matchCalibration = item.calibrationInfo.isExpired === true;
-                } else if (calibrationFilter === 'valid') {
-                    matchCalibration = item.calibrationInfo.status === 'valid';
-                }
+                if (calibrationFilter === 'expired') matchCalibration = item.calibrationInfo.isExpired === true;
+                else if (calibrationFilter === 'valid') matchCalibration = item.calibrationInfo.status === 'valid';
 
                 return matchRoom && matchCondition && matchSearch && matchCalibration;
             });
@@ -1162,113 +1072,67 @@
         function updateStatisticsCards(dataList) {
             const totalUnits = dataList.reduce((sum, item) => sum + (item.jumlah || 0), 0);
             document.getElementById('statTotalUnit').textContent = totalUnits.toLocaleString('id-ID');
-            document.getElementById('statTotalRows').textContent = `${dataList.length.toLocaleString('id-ID')} Baris Data`;
+            document.getElementById('statTotalRows').textContent = dataList.length.toLocaleString('id-ID');
 
             const conditionContainer = document.getElementById('conditionBreakdownContainer');
             if (dataList.length === 0) {
-                conditionContainer.innerHTML = `
-                    <div class="col-span-full text-xs text-slate-400 italic py-3 text-center bg-slate-50 rounded-xl border border-dashed border-slate-200">
-                        Tidak ada data kondisi ditampilkan
-                    </div>`;
+                conditionContainer.innerHTML = `<div class="col-span-full text-xs text-slate-400 italic py-2 text-center">Tidak ada data kondisi</div>`;
             } else {
                 const conditionMap = {};
                 dataList.forEach(item => {
                     const key = item.kondisi || 'Lainnya';
-                    if (!conditionMap[key]) conditionMap[key] = 0;
-                    conditionMap[key] += (item.jumlah || 0);
+                    conditionMap[key] = (conditionMap[key] || 0) + (item.jumlah || 0);
                 });
-
                 conditionContainer.innerHTML = Object.entries(conditionMap).map(([condName, count]) => {
                     const style = getConditionStyle(condName);
                     return `
-                        <div class="p-2.5 rounded-xl border ${style.cardBorder} ${style.cardBg} flex flex-col justify-between">
-                            <span class="text-[11px] font-semibold ${style.textColor} truncate" title="${escapeHtml(condName)}">
-                                ${escapeHtml(condName)}
-                            </span>
-                            <div class="mt-1 flex items-baseline gap-1">
-                                <span class="font-display text-lg font-bold ${style.countColor}">${count.toLocaleString('id-ID')}</span>
-                                <span class="text-[10px] ${style.textColor} opacity-80">unit</span>
-                            </div>
+                        <div class="px-3 py-2 rounded-xl border ${style.cardBorder} ${style.cardBg} flex items-center justify-between gap-2">
+                            <span class="text-xs font-semibold ${style.textColor} truncate">${escapeHtml(condName)}</span>
+                            <span class="font-display text-sm font-extrabold ${style.countColor} shrink-0">${count.toLocaleString('id-ID')}</span>
                         </div>
                     `;
                 }).join('');
             }
 
-            const expiredCount = dataList.reduce((sum, item) => {
-                return item.calibrationInfo.isExpired ? sum + (item.jumlah || 1) : sum;
-            }, 0);
-
+            const expiredCount = dataList.reduce((sum, item) => item.calibrationInfo.isExpired ? sum + (item.jumlah || 1) : sum, 0);
             const expiredEl = document.getElementById('statExpiredCalibration');
             const kpiCard = document.getElementById('calibrationKpiCard');
             const hintEl = document.getElementById('calibrationStatusHint');
 
             expiredEl.textContent = expiredCount.toLocaleString('id-ID');
-
             if (expiredCount > 0) {
-                expiredEl.classList.remove('text-slate-900');
-                expiredEl.classList.add('text-rose-600');
-                kpiCard.classList.add('border-rose-200', 'bg-rose-50/30');
-                hintEl.textContent = 'Peringatan: Melewati batas kalibrasi';
-                hintEl.className = 'text-rose-600 font-medium';
+                expiredEl.className = 'font-display text-2xl sm:text-3xl font-extrabold text-rose-600';
+                kpiCard.classList.add('border-rose-200', 'bg-rose-50/40');
+                hintEl.textContent = 'Perlu kalibrasi ulang';
+                hintEl.className = 'text-[11px] text-rose-600 font-semibold mt-1';
             } else {
-                expiredEl.classList.remove('text-rose-600');
-                expiredEl.classList.add('text-slate-900');
-                kpiCard.classList.remove('border-rose-200', 'bg-rose-50/30');
-                hintEl.textContent = 'Semua kalibrasi terpantau aman';
-                hintEl.className = 'text-slate-500';
+                expiredEl.className = 'font-display text-2xl sm:text-3xl font-extrabold text-slate-900';
+                kpiCard.classList.remove('border-rose-200', 'bg-rose-50/40');
+                hintEl.textContent = 'Semua aman';
+                hintEl.className = 'text-[11px] text-slate-500 mt-1';
             }
         }
 
         function getConditionStyle(kondisi) {
             const lower = kondisi.toLowerCase();
             if (lower.includes('rusak berat') || lower.includes('rb') || lower.includes('tidak layak')) {
-                return {
-                    badge: 'bg-rose-50 text-rose-700 border-rose-200',
-                    dot: 'bg-rose-500',
-                    cardBg: 'bg-rose-50/70',
-                    cardBorder: 'border-rose-200/80',
-                    textColor: 'text-rose-700',
-                    countColor: 'text-rose-800'
-                };
+                return { badge: 'bg-rose-50 text-rose-700 border-rose-200', dot: 'bg-rose-500', cardBg: 'bg-rose-50/80', cardBorder: 'border-rose-200/80', textColor: 'text-rose-700', countColor: 'text-rose-800' };
             }
             if (lower.includes('kurang') || lower.includes('sedang') || lower.includes('kb') || lower.includes('perbaikan')) {
-                return {
-                    badge: 'bg-amber-50 text-amber-700 border-amber-200',
-                    dot: 'bg-amber-500',
-                    cardBg: 'bg-amber-50/70',
-                    cardBorder: 'border-amber-200/80',
-                    textColor: 'text-amber-700',
-                    countColor: 'text-amber-800'
-                };
+                return { badge: 'bg-amber-50 text-amber-700 border-amber-200', dot: 'bg-amber-500', cardBg: 'bg-amber-50/80', cardBorder: 'border-amber-200/80', textColor: 'text-amber-700', countColor: 'text-amber-800' };
             }
-            return {
-                badge: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-                dot: 'bg-emerald-500',
-                cardBg: 'bg-emerald-50/70',
-                cardBorder: 'border-emerald-200/80',
-                textColor: 'text-emerald-700',
-                countColor: 'text-emerald-800'
-            };
+            return { badge: 'bg-emerald-50 text-emerald-700 border-emerald-200', dot: 'bg-emerald-500', cardBg: 'bg-emerald-50/80', cardBorder: 'border-emerald-200/80', textColor: 'text-emerald-700', countColor: 'text-emerald-800' };
         }
 
-        // =========================================================================
-        // RENDER TABEL DATA INVENTARIS & KLIK DETAIL
-        // =========================================================================
         function renderTable() {
             const tbody = document.getElementById('inventoryTableBody');
             const totalItems = filteredAssets.length;
             const perPage = APPSHEET_CONFIG.rowsPerPage || 25;
             const totalPages = Math.max(1, Math.ceil(totalItems / perPage));
-
             if (currentPage > totalPages) currentPage = totalPages;
 
             if (totalItems === 0) {
-                if (allAssets.length > 0) {
-                    renderEmptyTableState(
-                        'Data Tidak Ditemukan',
-                        'Tidak ada barang aset yang cocok dengan kriteria filter yang Anda pilih. Coba ubah atau reset filter.'
-                    );
-                }
+                renderEmptyTableState('Data Tidak Ditemukan', 'Tidak ada barang yang sesuai dengan filter.');
                 updatePaginationUI(0, 0, 0, 1);
                 return;
             }
@@ -1279,64 +1143,37 @@
 
             tbody.innerHTML = pageData.map((item, idx) => {
                 const filteredIdx = startIndex + idx;
-                const rowNumber = filteredIdx + 1;
                 const condStyle = getConditionStyle(item.kondisi);
 
                 let calibrationHtml = `<span class="text-xs text-slate-400">-</span>`;
                 if (item.calibrationInfo.status === 'expired') {
-                    calibrationHtml = `
-                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-100 text-rose-700 border border-rose-200" title="Kalibrasi Kadaluarsa">
-                            <i data-lucide="alert-circle" class="w-3.5 h-3.5 shrink-0"></i>
-                            <span>${escapeHtml(item.calibrationInfo.label)}</span>
-                        </span>
-                    `;
+                    calibrationHtml = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-700 border border-rose-200"><i data-lucide="alert-circle" class="w-3 h-3"></i>${escapeHtml(item.calibrationInfo.label)}</span>`;
                 } else if (item.calibrationInfo.status === 'valid') {
-                    calibrationHtml = `
-                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-sky-50 text-sky-700 border border-sky-200">
-                            <i data-lucide="check-circle-2" class="w-3.5 h-3.5 shrink-0"></i>
-                            <span>${escapeHtml(item.calibrationInfo.label)}</span>
-                        </span>
-                    `;
+                    calibrationHtml = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200"><i data-lucide="check-circle-2" class="w-3 h-3"></i>${escapeHtml(item.calibrationInfo.label)}</span>`;
                 } else if (item.kalibrasi) {
                     calibrationHtml = `<span class="text-xs text-slate-600">${escapeHtml(item.kalibrasi)}</span>`;
                 }
 
-                const hasPhotoBadge = item.fotoUrl
-                    ? `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-medium bg-teal-50 text-teal-700 border border-teal-200 shrink-0" title="Tersedia Foto Barang"><i data-lucide="image" class="w-3 h-3"></i></span>`
-                    : '';
+                const hasPhotoBadge = item.fotoUrl ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-medium bg-blue-50 text-blue-700 border border-blue-200"><i data-lucide="image" class="w-3 h-3"></i></span>` : '';
 
                 return `
-                    <tr onclick="openDetailModal(${filteredIdx})" class="hover:bg-teal-50/50 active:bg-teal-100/50 transition-colors cursor-pointer group" title="Klik untuk melihat rincian & foto barang">
-                        <td class="py-3 px-4 text-center text-xs font-medium text-slate-500">${rowNumber}</td>
-                        <td class="py-3 px-4 font-mono text-xs font-semibold text-slate-700 whitespace-nowrap">${escapeHtml(item.kodeBarang || '-')}</td>
-                        <td class="py-3 px-4 font-semibold text-slate-900 group-hover:text-teal-700 transition-colors">
+                    <tr onclick="openDetailModal(${filteredIdx})" class="hover:bg-blue-50/50 transition-colors cursor-pointer group">
+                        <td class="py-3 px-3.5 text-center text-xs text-slate-400">${filteredIdx + 1}</td>
+                        <td class="py-3 px-3.5 font-mono text-xs font-semibold text-slate-700 whitespace-nowrap">${escapeHtml(item.kodeBarang || '-')}</td>
+                        <td class="py-3 px-3.5 font-semibold text-slate-900 group-hover:text-blue-700">
                             <div class="flex items-center justify-between gap-2">
                                 <span>${escapeHtml(item.namaBarang || '-')}</span>
-                                <div class="flex items-center gap-1">
-                                    ${hasPhotoBadge}
-                                    <span class="opacity-0 group-hover:opacity-100 transition-opacity text-teal-600">
-                                        <i data-lucide="eye" class="w-3.5 h-3.5"></i>
-                                    </span>
-                                </div>
+                                ${hasPhotoBadge}
                             </div>
                         </td>
-                        <td class="py-3 px-4 text-xs text-slate-600 whitespace-nowrap">${escapeHtml(item.merkType || '-')}</td>
-                        <td class="py-3 px-4 font-mono text-xs text-slate-600 whitespace-nowrap">${escapeHtml(item.noSeri || '-')}</td>
-                        <td class="py-3 px-4 text-center text-xs text-slate-600">${escapeHtml(item.tahun || '-')}</td>
-                        <td class="py-3 px-4 whitespace-nowrap">
-                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700">
-                                ${escapeHtml(item.ruangan)}
-                            </span>
-                        </td>
-                        <td class="py-3 px-4 text-center font-bold text-slate-800">${item.jumlah}</td>
-                        <td class="py-3 px-4 whitespace-nowrap">
-                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${condStyle.badge}">
-                                <span class="w-1.5 h-1.5 rounded-full ${condStyle.dot}"></span>
-                                ${escapeHtml(item.kondisi)}
-                            </span>
-                        </td>
-                        <td class="py-3 px-4 whitespace-nowrap">${calibrationHtml}</td>
-                        <td class="py-3 px-4 text-xs text-slate-500">${escapeHtml(item.keterangan || '-')}</td>
+                        <td class="py-3 px-3.5 text-xs text-slate-600 whitespace-nowrap">${escapeHtml(item.merkType || '-')}</td>
+                        <td class="py-3 px-3.5 font-mono text-xs text-slate-600 whitespace-nowrap">${escapeHtml(item.noSeri || '-')}</td>
+                        <td class="py-3 px-3.5 text-center text-xs text-slate-600">${escapeHtml(item.tahun || '-')}</td>
+                        <td class="py-3 px-3.5 whitespace-nowrap"><span class="px-2.5 py-0.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700">${escapeHtml(item.ruangan)}</span></td>
+                        <td class="py-3 px-3.5 text-center font-bold text-slate-800">${item.jumlah}</td>
+                        <td class="py-3 px-3.5 whitespace-nowrap"><span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border ${condStyle.badge}"><span class="w-1.5 h-1.5 rounded-full ${condStyle.dot}"></span>${escapeHtml(item.kondisi)}</span></td>
+                        <td class="py-3 px-3.5 whitespace-nowrap">${calibrationHtml}</td>
+                        <td class="py-3 px-3.5 text-xs text-slate-500">${escapeHtml(item.keterangan || '-')}</td>
                     </tr>
                 `;
             }).join('');
@@ -1345,9 +1182,6 @@
             updatePaginationUI(startIndex + 1, endIndex, totalItems, totalPages);
         }
 
-        // =========================================================================
-        // MODAL RINCIAN PER BARANG & FOTO
-        // =========================================================================
         function openDetailModal(filteredIndex) {
             const item = filteredAssets[filteredIndex];
             if (!item) return;
@@ -1360,36 +1194,18 @@
             document.getElementById('detailTahunJumlah').textContent = `Tahun ${item.tahun || '-'} • ${item.jumlah} Unit`;
             document.getElementById('detailKeterangan').textContent = item.keterangan || 'Tidak ada keterangan tambahan.';
 
-            // Badge Kondisi
             const condStyle = getConditionStyle(item.kondisi);
-            document.getElementById('detailKondisi').innerHTML = `
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${condStyle.badge}">
-                    <span class="w-1.5 h-1.5 rounded-full ${condStyle.dot}"></span>
-                    ${escapeHtml(item.kondisi)}
-                </span>
-            `;
+            document.getElementById('detailKondisi').innerHTML = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${condStyle.badge}"><span class="w-1.5 h-1.5 rounded-full ${condStyle.dot}"></span>${escapeHtml(item.kondisi)}</span>`;
 
-            // Badge Kalibrasi
             const calContainer = document.getElementById('detailKalibrasi');
             if (item.calibrationInfo.status === 'expired') {
-                calContainer.innerHTML = `
-                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-100 text-rose-700 border border-rose-200">
-                        <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i>
-                        <span>Kadaluarsa (${escapeHtml(item.calibrationInfo.label)})</span>
-                    </span>
-                `;
+                calContainer.innerHTML = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-100 text-rose-700 border border-rose-200">Kadaluarsa (${escapeHtml(item.calibrationInfo.label)})</span>`;
             } else if (item.calibrationInfo.status === 'valid') {
-                calContainer.innerHTML = `
-                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-sky-50 text-sky-700 border border-sky-200">
-                        <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
-                        <span>Berlaku s/d ${escapeHtml(item.calibrationInfo.label)}</span>
-                    </span>
-                `;
+                calContainer.innerHTML = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200">Berlaku s/d ${escapeHtml(item.calibrationInfo.label)}</span>`;
             } else {
                 calContainer.innerHTML = `<span class="text-xs font-medium text-slate-600">${escapeHtml(item.kalibrasi || 'Tidak wajib kalibrasi')}</span>`;
             }
 
-            // Penanganan Foto Barang
             const imgEl = document.getElementById('detailItemPhoto');
             const placeholderEl = document.getElementById('detailPhotoPlaceholder');
             const placeholderTitle = document.getElementById('detailPhotoPlaceholderTitle');
@@ -1412,25 +1228,23 @@
                     openFullBtn.href = item.fotoUrl;
                     openFullBtn.classList.remove('hidden');
                 };
-
                 imgEl.onerror = () => {
                     imgEl.classList.add('hidden');
                     placeholderTitle.textContent = 'Foto tidak dapat ditampilkan';
-                    placeholderDesc.textContent = 'Pastikan tautan foto bersifat publik atau format gambar didukung browser.';
+                    placeholderDesc.textContent = 'Pastikan tautan foto bersifat publik.';
                     placeholderEl.classList.remove('hidden');
                     if (/^https?:\/\//i.test(item.fotoUrl)) {
                         openFullBtn.href = item.fotoUrl;
                         openFullBtn.classList.remove('hidden');
                     }
                 };
-
                 imgEl.src = item.fotoUrl;
             } else {
                 imgEl.src = '';
                 imgEl.classList.add('hidden');
                 openFullBtn.classList.add('hidden');
                 placeholderTitle.textContent = 'Foto barang belum tersedia';
-                placeholderDesc.textContent = 'Belum ada tautan atau file foto yang terunggah pada database untuk aset ini.';
+                placeholderDesc.textContent = 'Belum ada tautan atau file foto pada database.';
                 placeholderEl.classList.remove('hidden');
             }
 
@@ -1447,84 +1261,47 @@
         }
 
         function renderEmptyTableState(title, description) {
-            const tbody = document.getElementById('inventoryTableBody');
-            tbody.innerHTML = `
-                <tr>
-                    <td colspan="11" class="py-14 px-6 text-center">
-                        <div class="max-w-md mx-auto flex flex-col items-center">
-                            <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mb-3">
-                                <i data-lucide="inbox" class="w-6 h-6"></i>
-                            </div>
-                            <p class="font-semibold text-slate-700 text-sm">${escapeHtml(title)}</p>
-                            <p class="text-xs text-slate-500 mt-1 leading-relaxed">${escapeHtml(description)}</p>
-                        </div>
-                    </td>
-                </tr>
+            document.getElementById('inventoryTableBody').innerHTML = `
+                <tr><td colspan="11" class="py-12 px-6 text-center text-slate-400">
+                    <p class="font-semibold text-slate-700 text-sm">${escapeHtml(title)}</p>
+                    <p class="text-xs text-slate-500 mt-1">${escapeHtml(description)}</p>
+                </td></tr>
             `;
-            lucide.createIcons();
         }
 
         function updatePaginationUI(start, end, total, totalPages) {
             document.getElementById('paginationInfo').textContent =
                 total === 0 ? 'Menampilkan 0 dari 0 data' : `Menampilkan ${start} - ${end} dari ${total.toLocaleString('id-ID')} item`;
-
             const controls = document.getElementById('paginationControls');
-            if (totalPages <= 1) {
-                controls.innerHTML = '';
-                return;
-            }
-
+            if (totalPages <= 1) { controls.innerHTML = ''; return; }
             controls.innerHTML = `
-                <button onclick="changePage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''} class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 disabled:pointer-events-none font-medium text-slate-700">
-                    Sebelumnya
-                </button>
+                <button onclick="changePage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''} class="px-3 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 font-medium text-slate-700">Sebelumnya</button>
                 <span class="px-2.5 py-1 font-semibold text-slate-700">Hal ${currentPage} / ${totalPages}</span>
-                <button onclick="changePage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''} class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 disabled:pointer-events-none font-medium text-slate-700">
-                    Berikutnya
-                </button>
+                <button onclick="changePage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''} class="px-3 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 font-medium text-slate-700">Berikutnya</button>
             `;
         }
 
-        function changePage(newPage) {
-            currentPage = newPage;
-            renderTable();
-        }
+        function changePage(newPage) { currentPage = newPage; renderTable(); }
 
         function updateSyncBadge(state, text, timeStr = null) {
             const dotPing = document.getElementById('syncDotPing');
             const dotSolid = document.getElementById('syncDotSolid');
             const statusText = document.getElementById('syncStatusText');
             const timeEl = document.getElementById('lastUpdatedTime');
-
-            statusText.textContent = text;
-            if (timeStr) timeEl.textContent = timeStr;
-
+            if (statusText) statusText.textContent = text;
+            if (timeStr && timeEl) timeEl.textContent = timeStr;
+            if (!dotPing || !dotSolid) return;
             dotPing.className = 'live-dot absolute inline-flex h-full w-full rounded-full opacity-75';
-            dotSolid.className = 'relative inline-flex rounded-full h-2.5 w-2.5';
-
-            if (state === 'live') {
-                dotPing.classList.add('bg-emerald-400');
-                dotSolid.classList.add('bg-emerald-500');
-            } else if (state === 'syncing') {
-                dotPing.classList.add('bg-sky-400');
-                dotSolid.classList.add('bg-sky-500');
-            } else if (state === 'error') {
-                dotPing.classList.add('bg-rose-400');
-                dotSolid.classList.add('bg-rose-500');
-            } else {
-                dotPing.classList.add('bg-amber-400');
-                dotSolid.classList.add('bg-amber-500');
-            }
+            dotSolid.className = 'relative inline-flex rounded-full h-2 w-2';
+            const color = state === 'live' ? 'emerald' : state === 'syncing' ? 'sky' : state === 'error' ? 'rose' : 'amber';
+            dotPing.classList.add(`bg-${color}-400`);
+            dotSolid.classList.add(`bg-${color}-500`);
         }
 
-        // =========================================================================
-        // FITUR CETAK KIR (KARTU INVENTARIS RUANGAN) & CUSTOM TANDA TANGAN
-        // =========================================================================
         function openPrintModal() {
             const selectedRoom = document.getElementById('filterRuangan').value;
             document.getElementById('printInputRuangan').value = selectedRoom || 'SEMUA RUANGAN RSUD CICALENGKA';
             document.getElementById('printItemCountPreview').textContent = `${filteredAssets.length} item barang`;
-
             const modal = document.getElementById('printModal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
@@ -1548,368 +1325,241 @@
 
             document.getElementById('docPrintRuangan').textContent = namaRuangan.toUpperCase();
             document.getElementById('docPrintTanggal').textContent = tanggalCetak;
-
             document.getElementById('docPrintJabatanKaru').textContent = jabatanKaru;
             document.getElementById('docPrintNamaKaru').textContent = namaKaru || '......................................................';
             document.getElementById('docPrintNipKaru').textContent = nipKaru ? `NIP. ${nipKaru}` : 'NIP. ...............................................';
-
             document.getElementById('docPrintJabatanPengurus').textContent = jabatanPengurus;
             document.getElementById('docPrintNamaPengurus').textContent = namaPengurus || '......................................................';
             document.getElementById('docPrintNipPengurus').textContent = nipPengurus ? `NIP. ${nipPengurus}` : 'NIP. ...............................................';
 
             const printTbody = document.getElementById('docPrintTableBody');
-            if (filteredAssets.length === 0) {
-                printTbody.innerHTML = `
+            printTbody.innerHTML = filteredAssets.length === 0
+                ? `<tr><td colspan="11" style="text-align:center;padding:16px;">Tidak ada data inventaris barang untuk dicetak.</td></tr>`
+                : filteredAssets.map((item, idx) => `
                     <tr>
-                        <td colspan="11" style="text-align: center; padding: 16px;">Tidak ada data inventaris barang untuk dicetak.</td>
-                    </tr>
-                `;
-            } else {
-                printTbody.innerHTML = filteredAssets.map((item, idx) => `
-                    <tr>
-                        <td style="text-align: center;">${idx + 1}</td>
+                        <td style="text-align:center;">${idx + 1}</td>
                         <td>${escapeHtml(item.kodeBarang || '-')}</td>
                         <td><strong>${escapeHtml(item.namaBarang || '-')}</strong></td>
                         <td>${escapeHtml(item.merkType || '-')}</td>
                         <td>${escapeHtml(item.noSeri || '-')}</td>
-                        <td style="text-align: center;">${escapeHtml(item.tahun || '-')}</td>
+                        <td style="text-align:center;">${escapeHtml(item.tahun || '-')}</td>
                         <td>${escapeHtml(item.ruangan)}</td>
-                        <td style="text-align: center; font-weight: bold;">${item.jumlah}</td>
-                        <td style="text-align: center;">${escapeHtml(item.kondisi)}</td>
-                        <td style="text-align: center;">${escapeHtml(item.calibrationInfo.label || '-')}</td>
+                        <td style="text-align:center;font-weight:bold;">${item.jumlah}</td>
+                        <td style="text-align:center;">${escapeHtml(item.kondisi)}</td>
+                        <td style="text-align:center;">${escapeHtml(item.calibrationInfo.label || '-')}</td>
                         <td>${escapeHtml(item.keterangan || '-')}</td>
                     </tr>
                 `).join('');
-            }
 
             const totalUnits = filteredAssets.reduce((sum, i) => sum + (i.jumlah || 0), 0);
             const condCounts = {};
-            filteredAssets.forEach(i => {
-                condCounts[i.kondisi] = (condCounts[i.kondisi] || 0) + (i.jumlah || 0);
-            });
+            filteredAssets.forEach(i => { condCounts[i.kondisi] = (condCounts[i.kondisi] || 0) + (i.jumlah || 0); });
             const condText = Object.entries(condCounts).map(([k, v]) => `${k}: ${v} unit`).join(' | ');
             document.getElementById('docPrintSummary').textContent =
                 `Total Keseluruhan: ${totalUnits} Unit (${filteredAssets.length} Item) ${condText ? ' — Rincian Kondisi: ' + condText : ''}`;
 
             closePrintModal();
-
-            setTimeout(() => {
-                window.print();
-            }, 200);
+            setTimeout(() => window.print(), 200);
         }
 
-       // <!----- logika mutasi ------>
-  
-            let mutationHistory = [];
+        // =========================================================================
+        // LOGIKA MUTASI BARANG & RIWAYAT
+        // =========================================================================
+        let mutationHistory = [];
+        const SIRET_KEY_COLUMN = 'Kode Barang';
+        const MUTATION_STORAGE_KEY = 'dikir_bmd_mutation_history_v1';
 
-function openMutationModal() {
-    const selectEl = document.getElementById('mutasiPilihBarang');
-    const datalistEl = document.getElementById('daftarRuanganMutasi');
-    const sourceList = filteredAssets.length > 0 ? filteredAssets : allAssets;
+        function openMutationModal() {
+            const selectEl = document.getElementById('mutasiPilihBarang');
+            const datalistEl = document.getElementById('daftarRuanganMutasi');
+            const sourceList = filteredAssets.length > 0 ? filteredAssets : allAssets;
 
-    selectEl.innerHTML = '<option value="">-- Pilih Barang --</option>' + allAssets.map((item, idx) => {
-        const label = `${item.namaBarang || 'Tanpa Nama'} (${item.kodeBarang || '-'}) — ${item.ruangan} [${item.jumlah} unit]`;
-        return `<option value="${idx}">${escapeHtml(label)}</option>`;
-    }).join('');
+            selectEl.innerHTML = '<option value="">-- Pilih Barang --</option>' + allAssets.map((item, idx) => {
+                const label = `${item.namaBarang || 'Tanpa Nama'} (${item.kodeBarang || '-'}) — ${item.ruangan} [${item.jumlah} unit]`;
+                return `<option value="${idx}">${escapeHtml(label)}</option>`;
+            }).join('');
 
-    const rooms = [...new Set(allAssets.map(a => a.ruangan).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'id'));
-    datalistEl.innerHTML = rooms.map(r => `<option value="${escapeHtml(r)}"></option>`).join('');
+            const rooms = [...new Set(allAssets.map(a => a.ruangan).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'id'));
+            datalistEl.innerHTML = rooms.map(r => `<option value="${escapeHtml(r)}"></option>`).join('');
 
-    const todayIso = new Date().toISOString().split('T')[0];
-    document.getElementById('mutasiTanggal').value = todayIso;
-    document.getElementById('mutasiJumlah').value = 1;
-    document.getElementById('mutasiRuanganTujuan').value = '';
-    document.getElementById('mutasiCatatan').value = '';
+            document.getElementById('mutasiTanggal').value = new Date().toISOString().split('T')[0];
+            document.getElementById('mutasiJumlah').value = 1;
+            document.getElementById('mutasiRuanganTujuan').value = '';
+            document.getElementById('mutasiCatatan').value = '';
 
-    if (sourceList.length > 0) {
-        const firstIdx = allAssets.indexOf(sourceList[0]);
-        if (firstIdx >= 0) selectEl.value = String(firstIdx);
-    }
+            if (sourceList.length > 0) {
+                const firstIdx = allAssets.indexOf(sourceList[0]);
+                if (firstIdx >= 0) selectEl.value = String(firstIdx);
+            }
 
-    handleMutationItemChange();
-
-    const modal = document.getElementById('mutationModal');
-    modal.classList.remove('hidden');
-    modal.classList.add('flex');
-    lucide.createIcons();
-}
-
-function closeMutationModal() {
-    const modal = document.getElementById('mutationModal');
-    modal.classList.add('hidden');
-    modal.classList.remove('flex');
-}
-
-function handleMutationItemChange() {
-    const idx = parseInt(document.getElementById('mutasiPilihBarang').value, 10);
-    const infoEl = document.getElementById('mutasiInfoAsal');
-    const qtyInput = document.getElementById('mutasiJumlah');
-
-    const item = allAssets[idx];
-    if (!item) {
-        infoEl.textContent = 'Ruangan asal: - | Tersedia: 0 unit';
-        qtyInput.max = 1;
-        return;
-    }
-
-    infoEl.textContent = `Ruangan asal: ${item.ruangan} | Tersedia: ${item.jumlah} unit`;
-    qtyInput.max = Math.max(1, item.jumlah);
-    if (parseInt(qtyInput.value, 10) > item.jumlah) {
-        qtyInput.value = item.jumlah;
-    }
-}
-
-const SIRET_KEY_COLUMN = 'Kode Barang'; // ganti sesuai kolom Key di tabel SIRET
-const MUTATION_STORAGE_KEY = 'dikir_bmd_mutation_history_v1';
-
-async function postAppSheetAction(tableName, actionName, rows) {
-    const endpoint = `${APPSHEET_CONFIG.regionUrl}/apps/${encodeURIComponent(APPSHEET_CONFIG.appId)}/tables/${encodeURIComponent(tableName)}/Action`;
-    const response = await fetch(endpoint, {
-        method: 'POST',
-        headers: {
-            'ApplicationAccessKey': APPSHEET_CONFIG.accessKey,
-            'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-            Action: actionName,
-            Properties: {
-                Locale: 'id-ID',
-                Timezone: 'Asia/Jakarta'
-            },
-            Rows: rows
-        })
-    });
-
-    if (!response.ok) {
-        const errText = await response.text();
-        throw new Error(`AppSheet ${actionName} (${tableName}) gagal [${response.status}]: ${errText}`);
-    }
-
-    return response.json();
-}
-
-async function executeMutation(event) {
-    event.preventDefault();
-
-    const idx = parseInt(document.getElementById('mutasiPilihBarang').value, 10);
-    const targetRoom = document.getElementById('mutasiRuanganTujuan').value.trim();
-    const qty = parseInt(document.getElementById('mutasiJumlah').value, 10);
-    const dateVal = document.getElementById('mutasiTanggal').value;
-    const picVal = document.getElementById('mutasiPetugas').value.trim();
-    const noteVal = document.getElementById('mutasiCatatan').value.trim();
-
-    const item = allAssets[idx];
-    if (!item || !targetRoom || isNaN(qty) || qty < 1) return;
-
-    if (qty > item.jumlah) {
-        alert(`Jumlah mutasi melebihi stok tersedia (${item.jumlah} unit).`);
-        return;
-    }
-
-    const originRoom = item.ruangan;
-    if (originRoom.toLowerCase() === targetRoom.toLowerCase()) {
-        alert('Ruangan tujuan harus berbeda dari ruangan asal.');
-        return;
-    }
-
-    const keyValue = (item._rawRow && item._rawRow[SIRET_KEY_COLUMN]) || item.kodeBarang;
-    if (!keyValue) {
-        alert(`Kolom Key (${SIRET_KEY_COLUMN}) pada barang ini kosong, sehingga tidak bisa diupdate ke AppSheet.`);
-        return;
-    }
-
-    const mutationNote = `Mutasi dari ${originRoom} ke ${targetRoom} (${qty} unit, ${dateVal})${noteVal ? ' - ' + noteVal : ''}`;
-    const updatedKeterangan = item.keterangan ? `${item.keterangan} | ${mutationNote}` : mutationNote;
-
-    const historyEntry = {
-        tanggal: dateVal,
-        namaBarang: item.namaBarang || '-',
-        kodeBarang: item.kodeBarang || '-',
-        asal: originRoom,
-        tujuan: targetRoom,
-        jumlah: qty,
-        petugas: picVal || '-',
-        catatan: noteVal || '-'
-    };
-
-    try {
-        updateSyncBadge('syncing', 'Menyimpan mutasi...');
-
-        // 1. Update kolom Ruangan langsung pada baris barang di tabel SIRET
-        await postAppSheetAction(APPSHEET_CONFIG.tableName, 'Edit', [{
-            [SIRET_KEY_COLUMN]: keyValue,
-            'Ruangan': targetRoom,
-            'Keterangan': updatedKeterangan
-        }]);
-
-        // 2. Tambah baris baru ke tabel riwayat mutasi terpisah di AppSheet
-        if (APPSHEET_CONFIG.historyTableName) {
-            await postAppSheetAction(APPSHEET_CONFIG.historyTableName, 'Add', [{
-                'Tanggal': historyEntry.tanggal,
-                'Kode Barang': historyEntry.kodeBarang,
-                'Nama Barang': historyEntry.namaBarang,
-                'Ruangan Asal': historyEntry.asal,
-                'Ruangan Tujuan': historyEntry.tujuan,
-                'Jumlah': historyEntry.jumlah,
-                'Penanggung Jawab': historyEntry.petugas,
-                'Catatan': historyEntry.catatan
-            }]);
+            handleMutationItemChange();
+            const modal = document.getElementById('mutationModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
         }
 
-        // 3. Perbarui state lokal & render UI
-        item.ruangan = targetRoom;
-        item.keterangan = updatedKeterangan;
-        mutationHistory.unshift(historyEntry);
-        saveMutationHistoryLocal();
+        function closeMutationModal() {
+            const modal = document.getElementById('mutationModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
 
-        populateDynamicFilters();
-        applyFilters(false);
-        renderMutationHistory();
-        closeMutationModal();
+        function handleMutationItemChange() {
+            const idx = parseInt(document.getElementById('mutasiPilihBarang').value, 10);
+            const infoEl = document.getElementById('mutasiInfoAsal');
+            const qtyInput = document.getElementById('mutasiJumlah');
+            const item = allAssets[idx];
+            if (!item) {
+                infoEl.textContent = 'Ruangan asal: - | Tersedia: 0 unit';
+                qtyInput.max = 1;
+                return;
+            }
+            infoEl.textContent = `Ruangan asal: ${item.ruangan} | Tersedia: ${item.jumlah} unit`;
+            qtyInput.max = Math.max(1, item.jumlah);
+            if (parseInt(qtyInput.value, 10) > item.jumlah) qtyInput.value = item.jumlah;
+        }
 
-        const timeStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-        updateSyncBadge('live', 'Live Sync AppSheet', timeStr);
-    } catch (err) {
-        console.error(err);
-        updateSyncBadge('error', 'Gagal simpan mutasi');
-        alert(`Gagal menyimpan mutasi ke AppSheet:\n${err.message}`);
-    }
-}
-function saveMutationHistoryLocal() {
-    try {
-        localStorage.setItem(MUTATION_STORAGE_KEY, JSON.stringify(mutationHistory));
-    } catch (e) {
-        console.warn('Gagal menyimpan riwayat mutasi ke localStorage:', e);
-    }
-}
+        async function postAppSheetAction(tableName, actionName, rows) {
+            const endpoint = `${APPSHEET_CONFIG.regionUrl}/apps/${encodeURIComponent(APPSHEET_CONFIG.appId)}/tables/${encodeURIComponent(tableName)}/Action`;
+            const response = await fetch(endpoint, {
+                method: 'POST',
+                headers: { 'ApplicationAccessKey': APPSHEET_CONFIG.accessKey, 'Content-Type': 'application/json' },
+                body: JSON.stringify({ Action: actionName, Properties: { Locale: 'id-ID', Timezone: 'Asia/Jakarta' }, Rows: rows })
+            });
+            if (!response.ok) throw new Error(`AppSheet ${actionName} (${tableName}) gagal [${response.status}]: ${await response.text()}`);
+            return response.json();
+        }
 
-function loadMutationHistoryLocal() {
-    try {
-        const raw = localStorage.getItem('dikir_bmd_mutation_history_v1');
-        if (raw) {
-            const parsed = JSON.parse(raw);
-            if (Array.isArray(parsed)) {
-                mutationHistory = parsed;
+        async function executeMutation(event) {
+            event.preventDefault();
+            const idx = parseInt(document.getElementById('mutasiPilihBarang').value, 10);
+            const targetRoom = document.getElementById('mutasiRuanganTujuan').value.trim();
+            const qty = parseInt(document.getElementById('mutasiJumlah').value, 10);
+            const dateVal = document.getElementById('mutasiTanggal').value;
+            const picVal = document.getElementById('mutasiPetugas').value.trim();
+            const noteVal = document.getElementById('mutasiCatatan').value.trim();
+
+            const item = allAssets[idx];
+            if (!item || !targetRoom || isNaN(qty) || qty < 1) return;
+            if (qty > item.jumlah) { alert(`Jumlah mutasi melebihi stok tersedia (${item.jumlah} unit).`); return; }
+            if (item.ruangan.toLowerCase() === targetRoom.toLowerCase()) { alert('Ruangan tujuan harus berbeda dari ruangan asal.'); return; }
+
+            const keyValue = (item._rawRow && item._rawRow[SIRET_KEY_COLUMN]) || item.kodeBarang;
+            if (!keyValue) { alert(`Kolom Key (${SIRET_KEY_COLUMN}) kosong.`); return; }
+
+            const originRoom = item.ruangan;
+            const mutationNote = `Mutasi dari ${originRoom} ke ${targetRoom} (${qty} unit, ${dateVal})${noteVal ? ' - ' + noteVal : ''}`;
+            const updatedKeterangan = item.keterangan ? `${item.keterangan} | ${mutationNote}` : mutationNote;
+
+            const historyEntry = {
+                tanggal: dateVal, namaBarang: item.namaBarang || '-', kodeBarang: item.kodeBarang || '-',
+                asal: originRoom, tujuan: targetRoom, jumlah: qty, petugas: picVal || '-', catatan: noteVal || '-'
+            };
+
+            try {
+                updateSyncBadge('syncing', 'Menyimpan mutasi...');
+                await postAppSheetAction(APPSHEET_CONFIG.tableName, 'Edit', [{
+                    [SIRET_KEY_COLUMN]: keyValue, 'Ruangan': targetRoom, 'Keterangan': updatedKeterangan
+                }]);
+                if (APPSHEET_CONFIG.historyTableName) {
+                    await postAppSheetAction(APPSHEET_CONFIG.historyTableName, 'Add', [{
+                        'Tanggal': historyEntry.tanggal, 'Kode Barang': historyEntry.kodeBarang, 'Nama Barang': historyEntry.namaBarang,
+                        'Ruangan Asal': historyEntry.asal, 'Ruangan Tujuan': historyEntry.tujuan, 'Jumlah': historyEntry.jumlah,
+                        'Penanggung Jawab': historyEntry.petugas, 'Catatan': historyEntry.catatan
+                    }]);
+                }
+                item.ruangan = targetRoom;
+                item.keterangan = updatedKeterangan;
+                mutationHistory.unshift(historyEntry);
+                saveMutationHistoryLocal();
+                populateDynamicFilters();
+                applyFilters(false);
+                renderMutationHistory();
+                closeMutationModal();
+                updateSyncBadge('live', 'Live Sync', new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
+            } catch (err) {
+                console.error(err);
+                updateSyncBadge('error', 'Gagal simpan mutasi');
+                alert(`Gagal menyimpan mutasi ke AppSheet:\n${err.message}`);
             }
         }
-    } catch (e) {
-        console.warn('Gagal memuat riwayat mutasi dari localStorage:', e);
-    }
-    renderMutationHistory();
-}
 
-       function renderMutationHistory() {
-    const tbody =
-        document.getElementById('mutationHistoryBody') ||
-        document.getElementById('riwayatMutasiBody');
+        function saveMutationHistoryLocal() {
+            try { localStorage.setItem(MUTATION_STORAGE_KEY, JSON.stringify(mutationHistory)); } catch (e) {}
+        }
 
-    const countBadge =
-        document.getElementById('mutationCountBadge') ||
-        document.getElementById('riwayatMutasiCount');
+        function loadMutationHistoryLocal() {
+            try {
+                const raw = localStorage.getItem(MUTATION_STORAGE_KEY);
+                if (raw) { const parsed = JSON.parse(raw); if (Array.isArray(parsed)) mutationHistory = parsed; }
+            } catch (e) {}
+            renderMutationHistory();
+        }
 
-    if (countBadge) {
-        countBadge.textContent = `${mutationHistory.length} Mutasi`;
-    }
+        function renderMutationHistory() {
+            const tbody = document.getElementById('mutationHistoryBody');
+            const badge = document.getElementById('mutationCountBadge');
+            const sideBadge = document.getElementById('sidebarMutationCount');
+            if (badge) badge.textContent = `${mutationHistory.length} Mutasi`;
+            if (sideBadge) sideBadge.textContent = mutationHistory.length;
+            if (!tbody) return;
 
-    if (!tbody) return;
+            if (!Array.isArray(mutationHistory) || mutationHistory.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-8 px-4 text-center text-slate-400 italic">Belum ada data mutasi barang yang tercatat.</td></tr>`;
+                return;
+            }
 
-    if (!Array.isArray(mutationHistory) || mutationHistory.length === 0) {
-        tbody.innerHTML = `
-            <tr>
-                <td colspan="6" class="px-4 py-6 text-center text-slate-400">
-                    Belum ada data mutasi barang yang tercatat.
-                </td>
-            </tr>
-        `;
-        return;
-    }
+            tbody.innerHTML = mutationHistory.map((row) => `
+                <tr class="hover:bg-blue-50/40 transition-colors">
+                    <td class="px-4 py-2.5 whitespace-nowrap font-mono text-slate-600">${escapeHtml(row.tanggal || '-')}</td>
+                    <td class="px-4 py-2.5 font-semibold text-slate-900">${escapeHtml(row.namaBarang || '-')} <span class="text-[11px] font-normal text-slate-400">(${escapeHtml(row.kodeBarang || '-')})</span></td>
+                    <td class="px-4 py-2.5">${escapeHtml(row.asal || '-')}</td>
+                    <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 font-semibold">${escapeHtml(row.tujuan || '-')}</span></td>
+                    <td class="px-4 py-2.5 text-center font-bold">${row.jumlah ?? 0}</td>
+                    <td class="px-4 py-2.5 text-slate-600">${escapeHtml(row.petugas || '-')} — ${escapeHtml(row.catatan || '-')}</td>
+                </tr>
+            `).join('');
+        }
 
-    tbody.innerHTML = mutationHistory.map((row) => `
-        <tr class="border-b border-slate-100 hover:bg-slate-50">
-            <td class="px-4 py-2.5 whitespace-nowrap">${row.tanggal || '-'}</td>
-            <td class="px-4 py-2.5 font-medium">${row.namaBarang || '-'} <span class="text-xs text-slate-400">(${row.kodeBarang || '-'})</span></td>
-            <td class="px-4 py-2.5">${row.asal || '-'}</td>
-            <td class="px-4 py-2.5">${row.tujuan || '-'}</td>
-            <td class="px-4 py-2.5 text-center">${row.jumlah ?? 0}</td>
-            <td class="px-4 py-2.5">${row.petugas || '-'} — ${row.catatan || '-'}</td>
-        </tr>
-    `).join('');
-}
         async function fetchMutationHistoryFromAppSheet() {
-    if (
-        APPSHEET_CONFIG.mode !== 'APPSHEET_API' ||
-        !APPSHEET_CONFIG.appId ||
-        !APPSHEET_CONFIG.accessKey ||
-        !APPSHEET_CONFIG.historyTableName
-    ) {
-        if (typeof loadMutationHistoryLocal === 'function') {
+            if (APPSHEET_CONFIG.mode !== 'APPSHEET_API' || !APPSHEET_CONFIG.appId || !APPSHEET_CONFIG.accessKey || !APPSHEET_CONFIG.historyTableName) {
+                loadMutationHistoryLocal();
+                return;
+            }
+            try {
+                const endpoint = `${APPSHEET_CONFIG.regionUrl}/apps/${encodeURIComponent(APPSHEET_CONFIG.appId)}/tables/${encodeURIComponent(APPSHEET_CONFIG.historyTableName)}/Action`;
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'ApplicationAccessKey': APPSHEET_CONFIG.accessKey, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ Action: 'Find', Properties: { Locale: 'id-ID', Timezone: 'Asia/Jakarta' }, Rows: [] })
+                });
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const rows = await response.json();
+                if (Array.isArray(rows)) {
+                    mutationHistory = rows.map((r) => ({
+                        tanggal: r['Tanggal'] || r['Tanggal Mutasi'] || '-',
+                        kodeBarang: r['Kode Barang'] || r['Kode_Barang'] || '-',
+                        namaBarang: r['Nama Barang'] || '-',
+                        asal: r['Ruangan Asal'] || '-',
+                        tujuan: r['Ruangan Tujuan'] || '-',
+                        jumlah: Number(r['Jumlah'] ?? 0),
+                        petugas: r['Penanggung Jawab'] || '-',
+                        catatan: r['Catatan'] || '-'
+                    })).reverse();
+                    saveMutationHistoryLocal();
+                    renderMutationHistory();
+                    return;
+                }
+            } catch (err) {
+                console.warn('Fallback ke localStorage:', err);
+            }
             loadMutationHistoryLocal();
         }
-        return;
-    }
 
-    try {
-        const endpoint = `${APPSHEET_CONFIG.regionUrl}/apps/${encodeURIComponent(APPSHEET_CONFIG.appId)}/tables/${encodeURIComponent(APPSHEET_CONFIG.historyTableName)}/Action`;
-        const response = await fetch(endpoint, {
-            method: 'POST',
-            headers: {
-                'ApplicationAccessKey': APPSHEET_CONFIG.accessKey,
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-                Action: 'Find',
-                Properties: {
-                    Locale: 'id-ID',
-                    Timezone: 'Asia/Jakarta'
-                },
-                Rows: []
-            })
-        });
-
-        if (!response.ok) {
-            throw new Error(`HTTP ${response.status}`);
-        }
-
-        const rows = await response.json();
-        if (Array.isArray(rows)) {
-            mutationHistory = rows
-                .map((r) => ({
-                    tanggal: r['Tanggal'] || r['Tanggal Mutasi'] || '-',
-                    kodeBarang: r['Kode Barang'] || r['Kode_Barang'] || '-',
-                    namaBarang: r['Nama Barang'] || '-',
-                    asal: r['Ruangan Asal'] || '-',
-                    tujuan: r['Ruangan Tujuan'] || '-',
-                    jumlah: Number(r['Jumlah'] ?? 0),
-                    petugas: r['Penanggung Jawab'] || '-',
-                    catatan: r['Catatan'] || '-'
-                }))
-                .reverse();
-
-            if (typeof saveMutationHistoryLocal === 'function') {
-                saveMutationHistoryLocal();
-            }
-            if (typeof renderMutationHistory === 'function') {
-                renderMutationHistory();
-            }
-            return;
-        }
-    } catch (err) {
-        console.warn('Gagal ambil histori dari AppSheet, fallback ke localStorage:', err);
-    }
-
-    if (typeof loadMutationHistoryLocal === 'function') {
-        loadMutationHistoryLocal();
-    }
-}
-        
         function escapeHtml(str) {
             if (str === null || str === undefined) return '';
-            return String(str)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#039;');
+            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
         }
     </script>
 </body>
