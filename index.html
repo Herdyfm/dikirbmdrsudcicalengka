@@ -27,12 +27,12 @@
                     },
                     colors: {
                         drive: {
-                            50: '#eff6ff',
-                            100: '#dbeafe',
-                            500: '#3b82f6',
-                            600: '#2563eb',
-                            700: '#1d4ed8',
-                            800: '#1e40af',
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            500: '#34d399',
+                            600: '#10b981',
+                            700: '#059669',
+                            800: '#047857',
                         }
                     }
                 }
@@ -72,7 +72,7 @@
         }
         .folder-card:hover {
             transform: translateY(-2px);
-            box-shadow: 0 12px 24px -10px rgba(37, 99, 235, 0.25);
+            box-shadow: 0 12px 24px -10px rgba(16, 185, 129, 0.28);
         }
 
         /* =====================================================================
@@ -141,7 +141,7 @@
         }
     </style>
 </head>
-<body class="bg-[#dbe6f6] text-slate-800 antialiased selection:bg-blue-200 selection:text-blue-950 p-0 sm:p-3 lg:p-5 min-h-screen">
+<body class="bg-[#e4f5ea] text-slate-800 antialiased selection:bg-amber-200 selection:text-emerald-950 p-0 sm:p-3 lg:p-5 min-h-screen">
 
     <!-- =========================================================================
          FRAME UTAMA ALA REFERENSI (FLOATING SHELL + SIDEBAR BIRU MELENGKUNG)
@@ -155,7 +155,7 @@
                 <button onclick="toggleMobileSidebar()" class="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100">
                     <i data-lucide="menu" class="w-5 h-5"></i>
                 </button>
-               <div class="w-9 h-9 rounded-xl bg-white ring-1 ring-slate-200 flex items-center justify-center shadow-md shadow-blue-600/15 overflow-hidden p-1 shrink-0">
+               <div class="w-9 h-9 rounded-xl bg-white ring-1 ring-emerald-200 flex items-center justify-center shadow-md shadow-emerald-500/15 overflow-hidden p-1 shrink-0">
     <img src="https://herdyfm.github.io/dikirbmdrsudcicalengka/assets/logorsudcclk.png" alt="Logo RSUD Cicalengka" class="w-full h-full object-contain">
 </div>
                 <div class="leading-tight">
@@ -175,14 +175,14 @@
                         id="filterNamaBarang"
                         oninput="applyFilters()"
                         placeholder="Cari nama barang, kode, merk, no seri, ruangan..."
-                        class="w-full rounded-full bg-slate-100/90 hover:bg-slate-100 focus:bg-white border border-transparent focus:border-blue-300 pl-10 pr-4 py-2 text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:ring-4 focus:ring-blue-500/10 outline-none transition-all"
+                        class="w-full rounded-full bg-slate-100/90 hover:bg-slate-100 focus:bg-white border border-transparent focus:border-emerald-400 pl-10 pr-4 py-2 text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:ring-4 focus:ring-emerald-500/15 outline-none transition-all"
                     >
                 </div>
             </div>
 
             <!-- Right Controls -->
             <div class="flex items-center gap-2 shrink-0">
-                <div id="syncStatusBadge" class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600">
+                <div id="syncStatusBadge" class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200/70">
                     <span class="relative flex h-2 w-2">
                         <span id="syncDotPing" class="live-dot absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
                         <span id="syncDotSolid" class="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
@@ -191,7 +191,7 @@
                     <span id="lastUpdatedTime" class="text-[11px] font-mono text-slate-400 border-l border-slate-300 pl-2">--:--:--</span>
                 </div>
 
-                <button onclick="fetchAppSheetData(true)" id="btnRefresh" title="Sinkronisasi Ulang" class="p-2 rounded-full bg-slate-100 hover:bg-blue-50 text-slate-600 hover:text-blue-700 transition-colors">
+                <button onclick="fetchAppSheetData(true)" id="btnRefresh" title="Sinkronisasi Ulang" class="p-2 rounded-full bg-emerald-50 hover:bg-amber-100 text-emerald-700 hover:text-amber-800 transition-colors">
                     <i data-lucide="refresh-cw" id="refreshIcon" class="w-4 h-4"></i>
                 </button>
 
@@ -200,52 +200,52 @@
                         <div class="text-xs font-semibold text-slate-800">Welcome </div>
                         <div id="todayDateDisplay" class="text-[10px] text-slate-400">-</div>
                     </div>
-                    <div class="w-8 h-8 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center shadow-sm">
+                    <div class="w-8 h-8 rounded-full bg-gradient-to-br from-emerald-400 via-amber-400 to-rose-500 text-white text-xs font-bold flex items-center justify-center shadow-sm">
                         BMD
                     </div>
                 </div>
             </div>
         </header>
 
-        <!-- BODY SPLIT: SIDEBAR BIRU MELENGKUNG + KONTEN UTAMA -->
+        <!-- BODY SPLIT: SIDEBAR MELENGKUNG + KONTEN UTAMA -->
         <div class="flex-1 flex relative">
 
             <!-- Mobile Sidebar Backdrop -->
             <div id="mobileSidebarBackdrop" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-slate-900/40 z-30 hidden lg:hidden"></div>
 
-            <!-- SIDEBAR BIRU (ALA REFERENSI) -->
-            <aside id="mainSidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 shrink-0 bg-gradient-to-b from-blue-600 via-blue-700 to-blue-800 text-white lg:rounded-tr-[36px] flex flex-col justify-between p-5 transition-transform duration-200 -translate-x-full lg:translate-x-0">
+            <!-- SIDEBAR -->
+            <aside id="mainSidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 shrink-0 bg-gradient-to-b from-emerald-500 via-emerald-600 to-teal-700 text-white lg:rounded-tr-[36px] flex flex-col justify-between p-5 transition-transform duration-200 -translate-x-full lg:translate-x-0">
                 <div class="space-y-6">
                     <!-- Primary Action Pill -->
                     <div class="space-y-2.5">
-                        <button onclick="openMutationModal()" class="w-full py-2.5 px-4 rounded-full bg-white text-blue-700 hover:bg-blue-50 font-semibold text-xs sm:text-sm shadow-lg shadow-blue-950/20 flex items-center justify-center gap-2 transition-all active:scale-[0.98]">
-                            <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
+                        <button onclick="openMutationModal()" class="w-full py-2.5 px-4 rounded-full bg-amber-300 text-emerald-950 hover:bg-amber-200 font-bold text-xs sm:text-sm shadow-lg shadow-emerald-950/20 flex items-center justify-center gap-2 transition-all active:scale-[0.98]">
+                            <i data-lucide="arrow-left-right" class="w-4 h-4 text-rose-600"></i>
                             <span>Mutasi Barang</span>
                         </button>
-                        <button onclick="openPrintModal()" class="w-full py-2 px-4 rounded-full bg-blue-500/35 hover:bg-blue-500/50 border border-white/20 text-white font-medium text-xs flex items-center justify-center gap-2 transition-colors">
-                            <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                        <button onclick="openPrintModal()" class="w-full py-2 px-4 rounded-full bg-white/15 hover:bg-rose-500/80 border border-white/25 text-white font-medium text-xs flex items-center justify-center gap-2 transition-colors">
+                            <i data-lucide="printer" class="w-3.5 h-3.5 text-amber-200"></i>
                             <span>Cetak Format KIR</span>
                         </button>
                     </div>
 
                     <!-- Navigation Links -->
                     <nav class="space-y-1 text-sm">
-                        <button onclick="switchSection('inventory')" id="navInventory" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-white/15 text-white font-semibold transition-colors">
-                            <i data-lucide="hard-drive" class="w-4 h-4"></i>
+                        <button onclick="switchSection('inventory')" id="navInventory" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-white/20 text-white font-semibold transition-colors">
+                            <i data-lucide="hard-drive" class="w-4 h-4 text-amber-200"></i>
                             <span>Inventaris KIR</span>
                         </button>
-                        <button onclick="switchSection('mutations')" id="navMutations" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-blue-100 hover:bg-white/10 transition-colors">
+                        <button onclick="switchSection('mutations')" id="navMutations" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-emerald-50 hover:bg-white/15 transition-colors">
                             <span class="flex items-center gap-3">
                                 <i data-lucide="history" class="w-4 h-4"></i>
                                 <span>Riwayat Mutasi</span>
                             </span>
-                            <span id="sidebarMutationCount" class="text-[11px] px-2 py-0.5 rounded-full bg-white/15 font-semibold">0</span>
+                            <span id="sidebarMutationCount" class="text-[11px] px-2 py-0.5 rounded-full bg-amber-300 text-emerald-950 font-bold">0</span>
                         </button>
-                        <button onclick="quickFilterExpired(); switchSection('inventory');" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-blue-100 hover:bg-white/10 transition-colors">
-                            <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+                        <button onclick="quickFilterExpired(); switchSection('inventory');" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-emerald-50 hover:bg-rose-500/35 transition-colors">
+                            <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-200"></i>
                             <span>Kalibrasi Expired</span>
                         </button>
-                        <button onclick="resetFilters(); switchSection('inventory');" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-blue-100 hover:bg-white/10 transition-colors">
+                        <button onclick="resetFilters(); switchSection('inventory');" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-emerald-50 hover:bg-white/15 transition-colors">
                             <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
                             <span>Reset Filter</span>
                         </button>
@@ -253,29 +253,29 @@
                 </div>
 
                 <!-- Storage / Asset Capacity Details (Ala Referensi) -->
-                <div class="pt-6 border-t border-white/15 space-y-4 text-xs">
-                    <div class="text-[10px] font-bold uppercase tracking-widest text-blue-200">
+                <div class="pt-6 border-t border-white/20 space-y-4 text-xs">
+                    <div class="text-[10px] font-bold uppercase tracking-widest text-amber-200">
                         Ringkasan Aset
                     </div>
                     <div class="space-y-1.5">
-                        <div class="flex items-center justify-between text-blue-100">
+                        <div class="flex items-center justify-between text-emerald-50">
                             <span class="flex items-center gap-2"><i data-lucide="building-2" class="w-3.5 h-3.5"></i> Ruangan</span>
                             <span id="heroRoomCount" class="font-bold text-white">0</span>
                         </div>
                         <div class="w-full h-1.5 rounded-full bg-white/20 overflow-hidden">
-                            <div class="h-full w-3/4 bg-white rounded-full"></div>
+                            <div class="h-full w-3/4 bg-amber-300 rounded-full"></div>
                         </div>
                     </div>
                     <div class="space-y-1.5">
-                        <div class="flex items-center justify-between text-blue-100">
+                        <div class="flex items-center justify-between text-emerald-50">
                             <span class="flex items-center gap-2"><i data-lucide="layers" class="w-3.5 h-3.5"></i> Baris Data</span>
                             <span id="statTotalRows" class="font-bold text-white">0</span>
                         </div>
                         <div class="w-full h-1.5 rounded-full bg-white/20 overflow-hidden">
-                            <div class="h-full w-1/2 bg-sky-200 rounded-full"></div>
+                            <div class="h-full w-1/2 bg-rose-300 rounded-full"></div>
                         </div>
                     </div>
-                    <p class="text-[11px] text-blue-200/90 pt-1">
+                    <p class="text-[11px] text-emerald-100/90 pt-1">
                         &copy; <span id="footerYear"></span> BMD RSUD Cicalengka
                     </p>
                 </div>
@@ -291,10 +291,10 @@
                             <h1 id="workspaceTitle" class="font-display text-xl sm:text-2xl font-extrabold text-slate-900">
                                 DIGITALISASI KARTU INVENTARIS RUANGAN 
                             </h1>
-                            <span class="px-2.5 py-0.5 rounded-md bg-blue-600 text-white text-[11px] font-semibold">
+                            <span class="px-2.5 py-0.5 rounded-md bg-emerald-500 text-white text-[11px] font-semibold">
                                 DIKIR BMD
                             </span>
-                            <span id="activeRoomBadge" class="hidden px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+                            <span id="activeRoomBadge" class="hidden px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-300">
                                 Ruangan: Semua
                             </span>
                         </div>
@@ -305,13 +305,13 @@
 
                     <!-- Inline Filters -->
                     <div class="flex flex-wrap items-center gap-2">
-                        <select id="filterRuangan" onchange="applyFilters()" class="rounded-xl border border-slate-200 bg-slate-50 hover:bg-white px-3 py-2 text-xs font-medium text-slate-700 focus:border-blue-500 outline-none">
+                        <select id="filterRuangan" onchange="applyFilters()" class="rounded-xl border border-slate-200 bg-slate-50 hover:bg-white px-3 py-2 text-xs font-medium text-slate-700 focus:border-emerald-500 outline-none">
                             <option value="">Semua Ruangan</option>
                         </select>
-                        <select id="filterKondisi" onchange="applyFilters()" class="rounded-xl border border-slate-200 bg-slate-50 hover:bg-white px-3 py-2 text-xs font-medium text-slate-700 focus:border-blue-500 outline-none">
+                        <select id="filterKondisi" onchange="applyFilters()" class="rounded-xl border border-slate-200 bg-slate-50 hover:bg-white px-3 py-2 text-xs font-medium text-slate-700 focus:border-emerald-500 outline-none">
                             <option value="">Semua Kondisi</option>
                         </select>
-                        <select id="filterKalibrasi" onchange="applyFilters()" class="rounded-xl border border-slate-200 bg-slate-50 hover:bg-white px-3 py-2 text-xs font-medium text-slate-700 focus:border-blue-500 outline-none">
+                        <select id="filterKalibrasi" onchange="applyFilters()" class="rounded-xl border border-slate-200 bg-slate-50 hover:bg-white px-3 py-2 text-xs font-medium text-slate-700 focus:border-emerald-500 outline-none">
                             <option value="">Semua Kalibrasi</option>
                             <option value="expired">Kadaluarsa</option>
                             <option value="valid">Berlaku / Aktif</option>
@@ -323,23 +323,23 @@
                 <section class="space-y-2.5">
                     <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Quick Access</h2>
                     <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
-                        <!-- Card 1 (Active Blue Highlight seperti folder biru di referensi) -->
-                        <div class="folder-card bg-blue-600 text-white p-4 flex flex-col justify-between min-h-[116px]">
+                        <!-- Card 1 (Active Highlight Hijau Muda) -->
+                        <div class="folder-card bg-gradient-to-br from-emerald-400 to-emerald-600 text-white p-4 flex flex-col justify-between min-h-[116px]">
                             <div class="flex items-center justify-between">
-                                <span class="text-[10px] font-bold uppercase tracking-wider text-blue-100">Total Barang Aset</span>
-                                <i data-lucide="package" class="w-4 h-4 text-blue-100"></i>
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-50">Total Barang Aset</span>
+                                <i data-lucide="package" class="w-4 h-4 text-amber-200"></i>
                             </div>
                             <div class="mt-3 flex items-baseline gap-1.5">
                                 <span id="statTotalUnit" class="font-display text-2xl sm:text-3xl font-extrabold">0</span>
-                                <span class="text-xs text-blue-100">Unit</span>
+                                <span class="text-xs text-emerald-50">Unit</span>
                             </div>
-                            <div class="text-[11px] text-blue-100/90 mt-1">Tersinkronisasi KIR</div>
+                            <div class="text-[11px] text-emerald-50/90 mt-1">Tersinkronisasi KIR</div>
                         </div>
 
-                        <!-- Card 2: Kalibrasi Kadaluarsa -->
-                        <div id="calibrationKpiCard" onclick="quickFilterExpired()" class="folder-card cursor-pointer bg-slate-50 hover:bg-rose-50/50 border border-slate-200/80 p-4 flex flex-col justify-between min-h-[116px]">
+                        <!-- Card 2: Kalibrasi Kadaluarsa (Aksen Merah) -->
+                        <div id="calibrationKpiCard" onclick="quickFilterExpired()" class="folder-card cursor-pointer bg-rose-50/60 hover:bg-rose-50 border border-rose-200/80 p-4 flex flex-col justify-between min-h-[116px]">
                             <div class="flex items-center justify-between">
-                                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Kalibrasi Kadaluarsa</span>
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-rose-600">Kalibrasi Kadaluarsa</span>
                                 <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-500"></i>
                             </div>
                             <div class="mt-3 flex items-baseline gap-1.5">
@@ -349,11 +349,11 @@
                             <div id="calibrationStatusHint" class="text-[11px] text-slate-500 mt-1">Klik untuk filter</div>
                         </div>
 
-                        <!-- Card 3: Rincian Kondisi (Dinamis) -->
-                        <div class="xl:col-span-2 folder-card bg-slate-50 border border-slate-200/80 p-4 flex flex-col justify-between min-h-[116px]">
+                        <!-- Card 3: Rincian Kondisi (Dinamis - Aksen Kuning) -->
+                        <div class="xl:col-span-2 folder-card bg-amber-50/50 border border-amber-200/80 p-4 flex flex-col justify-between min-h-[116px]">
                             <div class="flex items-center justify-between mb-2">
-                                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Rincian Kondisi Barang</span>
-                                <i data-lucide="pie-chart" class="w-4 h-4 text-blue-600"></i>
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-amber-700">Rincian Kondisi Barang</span>
+                                <i data-lucide="pie-chart" class="w-4 h-4 text-amber-500"></i>
                             </div>
                             <div id="conditionBreakdownContainer" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
                                 <div class="col-span-full text-xs text-slate-400 italic py-2 text-center">
@@ -368,7 +368,7 @@
                 <section id="sectionInventory" class="space-y-2.5">
                     <div class="flex items-center justify-between">
                         <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-400">All Assets (KIR)</h2>
-                        <button onclick="openPrintModal()" class="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:text-blue-700">
+                        <button onclick="openPrintModal()" class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-600 hover:text-rose-600 transition-colors">
                             <i data-lucide="printer" class="w-3.5 h-3.5"></i>
                             <span>Cetak Format KIR</span>
                         </button>
@@ -378,7 +378,7 @@
                         <div class="overflow-x-auto">
                             <table class="w-full text-left border-collapse">
                                 <thead>
-                                    <tr class="border-b border-slate-200/80 text-[11px] font-semibold uppercase tracking-wider text-slate-400 bg-slate-50/60">
+                                    <tr class="border-b border-slate-200/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500 bg-emerald-50/60">
                                         <th class="py-3 px-3.5 text-center w-12">No</th>
                                         <th class="py-3 px-3.5 whitespace-nowrap">Kode Barang</th>
                                         <th class="py-3 px-3.5 min-w-[200px]">Nama Barang</th>
@@ -414,7 +414,7 @@
                 <section id="sectionMutations" class="space-y-2.5">
                     <div class="flex items-center justify-between">
                         <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Riwayat Mutasi Antar Ruangan</h2>
-                        <span id="mutationCountBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+                        <span id="mutationCountBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800 border border-amber-300">
                             0 Mutasi
                         </span>
                     </div>
@@ -422,7 +422,7 @@
                         <div class="overflow-x-auto">
                             <table class="w-full text-left border-collapse">
                                 <thead>
-                                    <tr class="border-b border-slate-200/80 text-[11px] font-semibold uppercase tracking-wider text-slate-400 bg-slate-50/60">
+                                    <tr class="border-b border-slate-200/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500 bg-amber-50/60">
                                         <th class="py-3 px-4">Waktu / Tanggal</th>
                                         <th class="py-3 px-4">Barang</th>
                                         <th class="py-3 px-4">Ruangan Asal</th>
@@ -452,12 +452,12 @@
          ========================================================================= -->
     <div id="mutationModal" onclick="if(event.target === this) closeMutationModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 overflow-y-auto">
         <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden my-8">
-            <div class="px-6 py-4 bg-gradient-to-r from-blue-600 to-blue-800 text-white flex items-center justify-between">
+            <div class="px-6 py-4 bg-gradient-to-r from-emerald-500 via-emerald-600 to-teal-700 text-white flex items-center justify-between">
                 <div class="flex items-center gap-2.5">
-                    <i data-lucide="arrow-left-right" class="w-5 h-5"></i>
+                    <i data-lucide="arrow-left-right" class="w-5 h-5 text-amber-200"></i>
                     <div>
                         <h3 class="font-display font-bold text-base">Mutasi Barang Antar Ruangan</h3>
-                        <p class="text-xs text-blue-100">Pindahkan aset ke ruangan lain &amp; catat riwayatnya</p>
+                        <p class="text-xs text-emerald-100">Pindahkan aset ke ruangan lain &amp; catat riwayatnya</p>
                     </div>
                 </div>
                 <button onclick="closeMutationModal()" class="p-1.5 rounded-lg hover:bg-white/15 text-white transition-colors">
@@ -468,7 +468,7 @@
             <form id="mutationForm" onsubmit="executeMutation(event)" class="p-6 space-y-4">
                 <div>
                     <label for="mutasiPilihBarang" class="block text-xs font-semibold text-slate-700 mb-1">Pilih Barang Aset</label>
-                    <select id="mutasiPilihBarang" onchange="handleMutationItemChange()" required class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-blue-600 outline-none">
+                    <select id="mutasiPilihBarang" onchange="handleMutationItemChange()" required class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-emerald-500 outline-none">
                         <option value="">-- Pilih Barang --</option>
                     </select>
                     <p id="mutasiInfoAsal" class="text-[11px] text-slate-500 mt-1">Ruangan asal: - | Tersedia: 0 unit</p>
@@ -477,36 +477,36 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label for="mutasiRuanganTujuan" class="block text-xs font-semibold text-slate-700 mb-1">Ruangan Tujuan</label>
-                        <input type="text" id="mutasiRuanganTujuan" list="daftarRuanganMutasi" required placeholder="Pilih atau ketik ruangan tujuan..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-blue-600 outline-none">
+                        <input type="text" id="mutasiRuanganTujuan" list="daftarRuanganMutasi" required placeholder="Pilih atau ketik ruangan tujuan..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-emerald-500 outline-none">
                         <datalist id="daftarRuanganMutasi"></datalist>
                     </div>
                     <div>
                         <label for="mutasiJumlah" class="block text-xs font-semibold text-slate-700 mb-1">Jumlah Unit Dimutasi</label>
-                        <input type="number" id="mutasiJumlah" min="1" value="1" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-blue-600 outline-none">
+                        <input type="number" id="mutasiJumlah" min="1" value="1" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-emerald-500 outline-none">
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label for="mutasiTanggal" class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Mutasi</label>
-                        <input type="date" id="mutasiTanggal" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-blue-600 outline-none">
+                        <input type="date" id="mutasiTanggal" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-emerald-500 outline-none">
                     </div>
                     <div>
                         <label for="mutasiPetugas" class="block text-xs font-semibold text-slate-700 mb-1">Penanggung Jawab / Petugas</label>
-                        <input type="text" id="mutasiPetugas" placeholder="Nama petugas / kepala ruangan" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-blue-600 outline-none">
+                        <input type="text" id="mutasiPetugas" placeholder="Nama petugas / kepala ruangan" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-emerald-500 outline-none">
                     </div>
                 </div>
 
                 <div>
                     <label for="mutasiCatatan" class="block text-xs font-semibold text-slate-700 mb-1">Catatan / Berita Acara</label>
-                    <input type="text" id="mutasiCatatan" placeholder="Contoh: Penambahan alat / pemindahan unit" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-blue-600 outline-none">
+                    <input type="text" id="mutasiCatatan" placeholder="Contoh: Penambahan alat / pemindahan unit" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-emerald-500 outline-none">
                 </div>
 
                 <div class="pt-2 flex items-center justify-end gap-2.5 border-t border-slate-100">
-                    <button type="button" onclick="closeMutationModal()" class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-sm font-medium">
+                    <button type="button" onclick="closeMutationModal()" class="px-4 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-sm font-medium">
                         Batal
                     </button>
-                    <button type="submit" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold">
+                    <button type="submit" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-semibold">
                         <i data-lucide="check" class="w-4 h-4"></i>
                         <span>Simpan Mutasi</span>
                     </button>
@@ -520,14 +520,14 @@
          ========================================================================= -->
     <div id="detailModal" onclick="if(event.target === this) closeDetailModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/65 backdrop-blur-sm p-4 overflow-y-auto">
         <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden my-8">
-            <div class="px-6 py-4 bg-gradient-to-r from-blue-600 to-blue-800 text-white flex items-center justify-between gap-4">
+            <div class="px-6 py-4 bg-gradient-to-r from-emerald-500 via-emerald-600 to-teal-700 text-white flex items-center justify-between gap-4">
                 <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
-                        <i data-lucide="package-search" class="w-5 h-5"></i>
+                    <div class="w-9 h-9 rounded-xl bg-amber-300/25 flex items-center justify-center shrink-0">
+                        <i data-lucide="package-search" class="w-5 h-5 text-amber-200"></i>
                     </div>
                     <div class="min-w-0">
                         <h3 id="detailModalTitle" class="font-display font-bold text-base truncate">Rincian Barang Aset</h3>
-                        <p id="detailModalKode" class="text-xs text-blue-100 font-mono truncate">Kode: -</p>
+                        <p id="detailModalKode" class="text-xs text-emerald-100 font-mono truncate">Kode: -</p>
                     </div>
                 </div>
                 <button onclick="closeDetailModal()" class="p-1.5 rounded-lg hover:bg-white/15 text-white transition-colors shrink-0" title="Tutup">
@@ -584,7 +584,7 @@
             </div>
 
             <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-end">
-                <button onclick="closeDetailModal()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold transition-colors">
+                <button onclick="closeDetailModal()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold transition-colors">
                     Tutup Rincian
                 </button>
             </div>
@@ -596,12 +596,12 @@
          ========================================================================= -->
     <div id="printModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 overflow-y-auto">
         <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden my-8">
-            <div class="px-6 py-4 bg-gradient-to-r from-blue-600 to-blue-800 text-white flex items-center justify-between">
+            <div class="px-6 py-4 bg-gradient-to-r from-emerald-500 via-emerald-600 to-teal-700 text-white flex items-center justify-between">
                 <div class="flex items-center gap-2.5">
-                    <i data-lucide="printer" class="w-5 h-5"></i>
+                    <i data-lucide="printer" class="w-5 h-5 text-amber-200"></i>
                     <div>
                         <h3 class="font-display font-bold text-base">Cetak Kartu Inventaris Ruangan (KIR)</h3>
-                        <p class="text-xs text-blue-100">Sesuaikan identitas ruangan dan tanda tangan pejabat sebelum mencetak</p>
+                        <p class="text-xs text-emerald-100">Sesuaikan identitas ruangan dan tanda tangan pejabat sebelum mencetak</p>
                     </div>
                 </div>
                 <button onclick="closePrintModal()" class="p-1.5 rounded-lg hover:bg-white/15 text-white transition-colors">
@@ -610,8 +610,8 @@
             </div>
 
             <div class="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
-                <div class="p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-900 flex items-start gap-2.5">
-                    <i data-lucide="info" class="w-4 h-4 text-blue-600 shrink-0 mt-0.5"></i>
+                <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-start gap-2.5">
+                    <i data-lucide="info" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
                     <div>
                         Dokumen KIR akan mencetak <strong id="printItemCountPreview">0 item</strong> sesuai filter yang sedang aktif pada tabel saat ini.
                     </div>
@@ -619,32 +619,32 @@
 
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Ruangan / Unit Kerja (Judul KIR)</label>
-                    <input type="text" id="printInputRuangan" placeholder="Contoh: IGD / Ruang Rawat Inap Melati / Semua Ruangan" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20 outline-none">
+                    <input type="text" id="printInputRuangan" placeholder="Contoh: IGD / Ruang Rawat Inap Melati / Semua Ruangan" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none">
                 </div>
 
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Tempat &amp; Tanggal Pengesahan</label>
-                    <input type="text" id="printInputTanggal" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20 outline-none">
+                    <input type="text" id="printInputTanggal" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none">
                 </div>
 
                 <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
-                    <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-blue-700">
+                    <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-700">
                         <i data-lucide="user-check" class="w-4 h-4"></i>
                         <span>Penandatangan 1: Kepala Ruangan (Custom)</span>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                             <label class="block text-xs font-medium text-slate-600 mb-1">Jabatan Kepala Ruangan</label>
-                            <input type="text" id="printInputJabatanKaru" value="Kepala Ruangan" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-blue-600 outline-none">
+                            <input type="text" id="printInputJabatanKaru" value="Kepala Ruangan" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-emerald-500 outline-none">
                         </div>
                         <div>
                             <label class="block text-xs font-medium text-slate-600 mb-1">Nama Lengkap &amp; Gelar</label>
-                            <input type="text" id="printInputNamaKaru" placeholder="Masukkan Nama Kepala Ruangan..." class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-blue-600 outline-none">
+                            <input type="text" id="printInputNamaKaru" placeholder="Masukkan Nama Kepala Ruangan..." class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-emerald-500 outline-none">
                         </div>
                     </div>
                     <div>
                         <label class="block text-xs font-medium text-slate-600 mb-1">NIP / NRP</label>
-                        <input type="text" id="printInputNipKaru" placeholder="Contoh: 19850412 201001 2 014" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-blue-600 outline-none">
+                        <input type="text" id="printInputNipKaru" placeholder="Contoh: 19850412 201001 2 014" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-emerald-500 outline-none">
                     </div>
                 </div>
 
@@ -655,25 +655,25 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                             <label class="block text-xs font-medium text-slate-600 mb-1">Jabatan</label>
-                            <input type="text" id="printInputJabatanPengurus" value="Pengurus Barang Pembantu" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-blue-600 outline-none">
+                            <input type="text" id="printInputJabatanPengurus" value="Pengurus Barang Pembantu" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-emerald-500 outline-none">
                         </div>
                         <div>
                             <label class="block text-xs font-medium text-slate-600 mb-1">Nama Lengkap &amp; Gelar</label>
-                            <input type="text" id="printInputNamaPengurus" placeholder="Nama Pengurus Barang (Opsional)" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-blue-600 outline-none">
+                            <input type="text" id="printInputNamaPengurus" placeholder="Nama Pengurus Barang (Opsional)" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-emerald-500 outline-none">
                         </div>
                     </div>
                     <div>
                         <label class="block text-xs font-medium text-slate-600 mb-1">NIP</label>
-                        <input type="text" id="printInputNipPengurus" placeholder="NIP Pengurus Barang (Opsional)" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-blue-600 outline-none">
+                        <input type="text" id="printInputNipPengurus" placeholder="NIP Pengurus Barang (Opsional)" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-emerald-500 outline-none">
                     </div>
                 </div>
             </div>
 
             <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-3">
-                <button onclick="closePrintModal()" class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-sm font-medium transition-colors">
+                <button onclick="closePrintModal()" class="px-4 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-sm font-medium transition-colors">
                     Batal
                 </button>
-                <button onclick="executePrintKIR()" class="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition-all">
+                <button onclick="executePrintKIR()" class="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-semibold shadow-sm transition-all">
                     <i data-lucide="printer" class="w-4 h-4"></i>
                     <span>Cetak Dokumen KIR Sekarang</span>
                 </button>
@@ -806,14 +806,14 @@
                 secInv.classList.add('hidden');
                 secMut.classList.remove('hidden');
                 title.textContent = 'Riwayat Mutasi';
-                navMut.className = 'w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-white/15 text-white font-semibold transition-colors';
-                navInv.className = 'w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-blue-100 hover:bg-white/10 transition-colors';
+                navMut.className = 'w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-white/20 text-white font-semibold transition-colors';
+                navInv.className = 'w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-emerald-50 hover:bg-white/15 transition-colors';
             } else {
                 secInv.classList.remove('hidden');
                 secMut.classList.remove('hidden');
                 title.textContent = 'Inventaris KIR';
-                navInv.className = 'w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-white/15 text-white font-semibold transition-colors';
-                navMut.className = 'w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-blue-100 hover:bg-white/10 transition-colors';
+                navInv.className = 'w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-white/20 text-white font-semibold transition-colors';
+                navMut.className = 'w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-emerald-50 hover:bg-white/15 transition-colors';
             }
 
             const sidebar = document.getElementById('mainSidebar');
@@ -1106,14 +1106,14 @@
             expiredEl.textContent = expiredCount.toLocaleString('id-ID');
             if (expiredCount > 0) {
                 expiredEl.className = 'font-display text-2xl sm:text-3xl font-extrabold text-rose-600';
-                kpiCard.classList.add('border-rose-200', 'bg-rose-50/40');
+                kpiCard.classList.add('border-rose-300', 'bg-rose-50');
                 hintEl.textContent = 'Perlu kalibrasi ulang';
                 hintEl.className = 'text-[11px] text-rose-600 font-semibold mt-1';
             } else {
                 expiredEl.className = 'font-display text-2xl sm:text-3xl font-extrabold text-slate-900';
-                kpiCard.classList.remove('border-rose-200', 'bg-rose-50/40');
+                kpiCard.classList.remove('border-rose-300', 'bg-rose-50');
                 hintEl.textContent = 'Semua aman';
-                hintEl.className = 'text-[11px] text-slate-500 mt-1';
+                hintEl.className = 'text-[11px] text-emerald-600 font-medium mt-1';
             }
         }
 
@@ -1153,18 +1153,18 @@
                 if (item.calibrationInfo.status === 'expired') {
                     calibrationHtml = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-700 border border-rose-200"><i data-lucide="alert-circle" class="w-3 h-3"></i>${escapeHtml(item.calibrationInfo.label)}</span>`;
                 } else if (item.calibrationInfo.status === 'valid') {
-                    calibrationHtml = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200"><i data-lucide="check-circle-2" class="w-3 h-3"></i>${escapeHtml(item.calibrationInfo.label)}</span>`;
+                    calibrationHtml = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200"><i data-lucide="check-circle-2" class="w-3 h-3"></i>${escapeHtml(item.calibrationInfo.label)}</span>`;
                 } else if (item.kalibrasi) {
                     calibrationHtml = `<span class="text-xs text-slate-600">${escapeHtml(item.kalibrasi)}</span>`;
                 }
 
-                const hasPhotoBadge = item.fotoUrl ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-medium bg-blue-50 text-blue-700 border border-blue-200"><i data-lucide="image" class="w-3 h-3"></i></span>` : '';
+                const hasPhotoBadge = item.fotoUrl ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-medium bg-amber-50 text-amber-700 border border-amber-200"><i data-lucide="image" class="w-3 h-3"></i></span>` : '';
 
                 return `
-                    <tr onclick="openDetailModal(${filteredIdx})" class="hover:bg-blue-50/50 transition-colors cursor-pointer group">
+                    <tr onclick="openDetailModal(${filteredIdx})" class="hover:bg-emerald-50/50 transition-colors cursor-pointer group">
                         <td class="py-3 px-3.5 text-center text-xs text-slate-400">${filteredIdx + 1}</td>
                         <td class="py-3 px-3.5 font-mono text-xs font-semibold text-slate-700 whitespace-nowrap">${escapeHtml(item.kodeBarang || '-')}</td>
-                        <td class="py-3 px-3.5 font-semibold text-slate-900 group-hover:text-blue-700">
+                        <td class="py-3 px-3.5 font-semibold text-slate-900 group-hover:text-emerald-700">
                             <div class="flex items-center justify-between gap-2">
                                 <span>${escapeHtml(item.namaBarang || '-')}</span>
                                 ${hasPhotoBadge}
@@ -1205,7 +1205,7 @@
             if (item.calibrationInfo.status === 'expired') {
                 calContainer.innerHTML = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-100 text-rose-700 border border-rose-200">Kadaluarsa (${escapeHtml(item.calibrationInfo.label)})</span>`;
             } else if (item.calibrationInfo.status === 'valid') {
-                calContainer.innerHTML = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200">Berlaku s/d ${escapeHtml(item.calibrationInfo.label)}</span>`;
+                calContainer.innerHTML = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">Berlaku s/d ${escapeHtml(item.calibrationInfo.label)}</span>`;
             } else {
                 calContainer.innerHTML = `<span class="text-xs font-medium text-slate-600">${escapeHtml(item.kalibrasi || 'Tidak wajib kalibrasi')}</span>`;
             }
@@ -1279,9 +1279,9 @@
             const controls = document.getElementById('paginationControls');
             if (totalPages <= 1) { controls.innerHTML = ''; return; }
             controls.innerHTML = `
-                <button onclick="changePage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''} class="px-3 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 font-medium text-slate-700">Sebelumnya</button>
+                <button onclick="changePage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''} class="px-3 py-1 rounded-lg border border-slate-200 bg-white hover:bg-emerald-50 disabled:opacity-40 font-medium text-slate-700">Sebelumnya</button>
                 <span class="px-2.5 py-1 font-semibold text-slate-700">Hal ${currentPage} / ${totalPages}</span>
-                <button onclick="changePage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''} class="px-3 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 font-medium text-slate-700">Berikutnya</button>
+                <button onclick="changePage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''} class="px-3 py-1 rounded-lg border border-slate-200 bg-white hover:bg-emerald-50 disabled:opacity-40 font-medium text-slate-700">Berikutnya</button>
             `;
         }
 
@@ -1297,7 +1297,7 @@
             if (!dotPing || !dotSolid) return;
             dotPing.className = 'live-dot absolute inline-flex h-full w-full rounded-full opacity-75';
             dotSolid.className = 'relative inline-flex rounded-full h-2 w-2';
-            const color = state === 'live' ? 'emerald' : state === 'syncing' ? 'sky' : state === 'error' ? 'rose' : 'amber';
+            const color = state === 'live' ? 'emerald' : state === 'syncing' ? 'amber' : state === 'error' ? 'rose' : 'amber';
             dotPing.classList.add(`bg-${color}-400`);
             dotSolid.classList.add(`bg-${color}-500`);
         }
@@ -1515,11 +1515,11 @@
             }
 
             tbody.innerHTML = mutationHistory.map((row) => `
-                <tr class="hover:bg-blue-50/40 transition-colors">
+                <tr class="hover:bg-emerald-50/40 transition-colors">
                     <td class="px-4 py-2.5 whitespace-nowrap font-mono text-slate-600">${escapeHtml(row.tanggal || '-')}</td>
                     <td class="px-4 py-2.5 font-semibold text-slate-900">${escapeHtml(row.namaBarang || '-')} <span class="text-[11px] font-normal text-slate-400">(${escapeHtml(row.kodeBarang || '-')})</span></td>
                     <td class="px-4 py-2.5">${escapeHtml(row.asal || '-')}</td>
-                    <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 font-semibold">${escapeHtml(row.tujuan || '-')}</span></td>
+                    <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 font-semibold">${escapeHtml(row.tujuan || '-')}</span></td>
                     <td class="px-4 py-2.5 text-center font-bold">${row.jumlah ?? 0}</td>
                     <td class="px-4 py-2.5 text-slate-600">${escapeHtml(row.petugas || '-')} — ${escapeHtml(row.catatan || '-')}</td>
                 </tr>
