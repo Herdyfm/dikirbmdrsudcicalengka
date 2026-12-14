@@ -1598,7 +1598,7 @@
                 return;
             }
 
-            tbody.innerHTML = mutationHistory.map((row) => `
+            tbody.innerHTML = mutationHistory.map((row,idx) => `
                 <tr class="hover:bg-emerald-50/40 transition-colors">
                     <td class="px-4 py-2.5 whitespace-nowrap font-mono text-slate-600">${escapeHtml(row.tanggal || '-')}</td>
                     <td class="px-4 py-2.5 font-semibold text-slate-900">${escapeHtml(row.namaBarang || '-')} <span class="text-[11px] font-normal text-slate-400">(${escapeHtml(row.kodeBarang || '-')})</span></td>
