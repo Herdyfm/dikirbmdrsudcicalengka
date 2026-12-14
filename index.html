@@ -78,33 +78,41 @@
         /* =====================================================================
            PRINT STYLESHEET (KHUSUS DOKUMEN KARTU INVENTARIS RUANGAN RESMI)
            ===================================================================== */
-       #printArea, #baPrintArea { display: none; }
+     #printArea, #baPrintArea, #mutPrintArea { display: none; }
 
-        @media print {
-            @page {
-                size: A4 landscape;
-                margin: 12mm 14mm;
-            }
-            body {
-                background: #ffffff !important;
-                color: #000000 !important;
-                font-family: 'Times New Roman', Times, serif !important;
-                font-size: 10pt;
-                -webkit-print-color-adjust: exact;
-                print-color-adjust: exact;
-            }
-            #webInterface, #printModal, #detailModal, #mutationModal { display: none !important; }
-            body.print-mode-kir #printArea { display: block !important; width: 100%; }
-            body.print-mode-kir #baPrintArea { display: none !important; }
-            body.print-mode-ba #baPrintArea { display: block !important; width: 100%; }
-            body.print-mode-ba #printArea { display: none !important; }
+@media print {
+    @page {
+        size: A4 landscape;
+        margin: 12mm 14mm;
+    }
+    body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        font-family: 'Times New Roman', Times, serif !important;
+        font-size: 10pt;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+    #webInterface, #printModal, #detailModal, #mutationModal { display: none !important; }
 
-            .print-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 9pt; }
-            .print-table th, .print-table td { border: 1px solid #000000; padding: 5px 6px; vertical-align: top; }
-            .print-table th { background-color: #e2e8f0 !important; font-weight: bold; text-align: center; text-transform: uppercase; }
-            .print-table tr { page-break-inside: avoid; }
-            .signature-grid { page-break-inside: avoid; margin-top: 24px; }
-        }
+    body.print-mode-kir #printArea { display: block !important; width: 100%; }
+    body.print-mode-kir #baPrintArea,
+    body.print-mode-kir #mutPrintArea { display: none !important; }
+
+    body.print-mode-ba #baPrintArea { display: block !important; width: 100%; }
+    body.print-mode-ba #printArea,
+    body.print-mode-ba #mutPrintArea { display: none !important; }
+
+    body.print-mode-mut #mutPrintArea { display: block !important; width: 100%; }
+    body.print-mode-mut #printArea,
+    body.print-mode-mut #baPrintArea { display: none !important; }
+}
+
+.print-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 9pt; }
+.print-table th, .print-table td { border: 1px solid #000000; padding: 5px 6px; vertical-align: top; }
+.print-table th { background-color: #e2e8f0 !important; font-weight: bold; text-align: center; text-transform: uppercase; }
+.print-table tr { page-break-inside: avoid; }
+.signature-grid { page-break-inside: avoid; margin-top: 24px; }
         
         .print-table {
                 width: 100%;
@@ -413,6 +421,59 @@
                             0 Mutasi
                         </span>
                     </div>
+
+                    <div class="flex flex-wrap items-center gap-2 bg-amber-50/50 border border-amber-200/80 rounded-2xl p-3">
+    <div class="flex items-center gap-1.5 text-xs text-slate-600">
+        <span>Dari</span>
+        <input type="date" id="mutFilterDari" onchange="renderMutationHistory()"
+               class="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-emerald-500">
+    </div>
+    <div class="flex items-center gap-1.5 text-xs text-slate-600">
+        <span>Sampai</span>
+        <input type="date" id="mutFilterSampai" onchange="renderMutationHistory()"
+               class="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-emerald-500">
+    </div>
+    <select id="mutFilterRuangan" onchange="renderMutationHistory()"
+            class="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 outline-none focus:border-emerald-500">
+        <option value="">Semua Ruangan (Asal / Tujuan)</option>
+    </select>
+    <button type="button" onclick="resetMutationFilters()"
+            class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-xs font-medium text-slate-600">
+        Reset
+    </button>
+    <button type="button" onclick="printMutationReport()"
+            class="ml-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">
+        <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+        <span>Cetak Riwayat</span>
+    </button>
+</div>
+
+    <div class="flex flex-wrap items-center gap-2 bg-amber-50/50 border border-amber-200/80 rounded-2xl p-3">
+    <div class="flex items-center gap-1.5 text-xs text-slate-600">
+        <span>Dari</span>
+        <input type="date" id="mutFilterDari" onchange="renderMutationHistory()"
+               class="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-emerald-500">
+    </div>
+    <div class="flex items-center gap-1.5 text-xs text-slate-600">
+        <span>Sampai</span>
+        <input type="date" id="mutFilterSampai" onchange="renderMutationHistory()"
+               class="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-emerald-500">
+    </div>
+    <select id="mutFilterRuangan" onchange="renderMutationHistory()"
+            class="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 outline-none focus:border-emerald-500">
+        <option value="">Semua Ruangan (Asal / Tujuan)</option>
+    </select>
+    <button type="button" onclick="resetMutationFilters()"
+            class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-xs font-medium text-slate-600">
+        Reset
+    </button>
+    <button type="button" onclick="printMutationReport()"
+            class="ml-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">
+        <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+        <span>Cetak Riwayat</span>
+    </button>
+</div>
+                    
                     <div class="rounded-2xl border border-slate-200/80 overflow-hidden bg-white">
                         <div class="overflow-x-auto">
                             <table class="w-full text-left border-collapse">
@@ -795,6 +856,38 @@
         </tr>
     </table>
 </div>
+
+    <div id="mutPrintArea" style="display: none;">
+    <div style="border-bottom: 3px double #000; padding-bottom: 8px; margin-bottom: 12px; text-align: center;">
+        <div style="font-size: 11pt; font-weight: bold; text-transform: uppercase;">Pemerintah Kabupaten Bandung</div>
+        <div style="font-size: 14pt; font-weight: bold; text-transform: uppercase;">Rumah Sakit Umum Daerah Cicalengka</div>
+        <div style="font-size: 9pt;">Jl. Haji Darham No. 35, Cikopo, Kec. Cicalengka, Kabupaten Bandung, Jawa Barat 40395</div>
+    </div>
+
+    <div style="text-align: center; margin-bottom: 10px;">
+        <div style="font-size: 12pt; font-weight: bold; text-decoration: underline;">REKAPITULASI RIWAYAT MUTASI BARANG</div>
+        <div id="mutPrintMeta" style="font-size: 9.5pt; margin-top: 3px;">Filter: Semua Tanggal | Semua Ruangan</div>
+    </div>
+
+    <table class="print-table">
+        <thead>
+            <tr>
+                <th style="width: 32px;">No</th>
+                <th style="width: 90px;">Tanggal</th>
+                <th>Nama Barang</th>
+                <th style="width: 110px;">Kode</th>
+                <th style="width: 115px;">Ruangan Asal</th>
+                <th style="width: 115px;">Ruangan Tujuan</th>
+                <th style="width: 48px;">Jml</th>
+                <th>Petugas &amp; Catatan</th>
+            </tr>
+        </thead>
+        <tbody id="mutPrintTableBody"></tbody>
+    </table>
+
+    <div id="mutPrintSummary" style="margin-top: 8px; font-size: 9.5pt; font-weight: bold;"></div>
+</div>
+    
     <!-- =========================================================================
          JAVASCRIPT LOGIC & KONFIGURASI DATABASE APPSHEET
          ========================================================================= -->
@@ -1468,6 +1561,84 @@
             modal.classList.add('flex');
             lucide.createIcons();
         }
+
+        function populateMutationRoomFilter() {
+    const select = document.getElementById('mutFilterRuangan');
+    if (!select) return;
+    const prev = select.value;
+    const rooms = [...new Set(
+        mutationHistory.flatMap(r => [r.asal, r.tujuan]).filter(v => v && v !== '-')
+    )].sort((a, b) => a.localeCompare(b, 'id'));
+
+    select.innerHTML = '<option value="">Semua Ruangan (Asal / Tujuan)</option>' +
+        rooms.map(r => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join('');
+    if (rooms.includes(prev)) select.value = prev;
+}
+
+function getFilteredMutations() {
+    const dari = document.getElementById('mutFilterDari')?.value || '';
+    const sampai = document.getElementById('mutFilterSampai')?.value || '';
+    const ruang = document.getElementById('mutFilterRuangan')?.value || '';
+
+    return mutationHistory.filter(row => {
+        const tgl = String(row.tanggal || '').slice(0, 10); // format YYYY-MM-DD
+        if (dari && (!tgl || tgl < dari)) return false;
+        if (sampai && (!tgl || tgl > sampai)) return false;
+        if (ruang && row.asal !== ruang && row.tujuan !== ruang) return false;
+        return true;
+    });
+}
+
+function resetMutationFilters() {
+    const dari = document.getElementById('mutFilterDari');
+    const sampai = document.getElementById('mutFilterSampai');
+    const ruang = document.getElementById('mutFilterRuangan');
+    if (dari) dari.value = '';
+    if (sampai) sampai.value = '';
+    if (ruang) ruang.value = '';
+    renderMutationHistory();
+}
+
+function printMutationReport() {
+    const rows = getFilteredMutations();
+    const dari = document.getElementById('mutFilterDari')?.value || 'Awal';
+    const sampai = document.getElementById('mutFilterSampai')?.value || 'Akhir';
+    const ruang = document.getElementById('mutFilterRuangan')?.value || 'Semua Ruangan';
+
+    document.getElementById('mutPrintMeta').textContent =
+        `Periode: ${dari} s/d ${sampai} | Ruangan: ${ruang}`;
+
+    const tbody = document.getElementById('mutPrintTableBody');
+    tbody.innerHTML = rows.length === 0
+        ? `<tr><td colspan="8" style="text-align:center;padding:14px;">Tidak ada data mutasi sesuai filter.</td></tr>`
+        : rows.map((row, i) => `
+            <tr>
+                <td style="text-align:center;">${i + 1}</td>
+                <td>${escapeHtml(row.tanggal || '-')}</td>
+                <td><strong>${escapeHtml(row.namaBarang || '-')}</strong></td>
+                <td>${escapeHtml(row.kodeBarang || '-')}</td>
+                <td>${escapeHtml(row.asal || '-')}</td>
+                <td>${escapeHtml(row.tujuan || '-')}</td>
+                <td style="text-align:center;font-weight:bold;">${row.jumlah ?? 0}</td>
+                <td>${escapeHtml(row.petugas || '-')} — ${escapeHtml(row.catatan || '-')}</td>
+            </tr>
+        `).join('');
+
+    const totalUnit = rows.reduce((sum, r) => sum + (Number(r.jumlah) || 0), 0);
+    document.getElementById('mutPrintSummary').textContent =
+        `Total Transaksi: ${rows.length} mutasi | Total Unit: ${totalUnit}`;
+
+    document.body.classList.remove('print-mode-kir', 'print-mode-ba');
+    document.body.classList.add('print-mode-mut');
+
+    const cleanupMut = () => {
+        document.body.classList.remove('print-mode-mut');
+        window.removeEventListener('afterprint', cleanupMut);
+    };
+    window.addEventListener('afterprint', cleanupMut);
+
+    setTimeout(() => window.print(), 150);
+}
 
         function closeMutationModal() {
             const modal = document.getElementById('mutationModal');
