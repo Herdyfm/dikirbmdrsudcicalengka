@@ -1558,6 +1558,33 @@
             renderMutationHistory();
         }
 
+        function printBeritaAcara(index) {
+    const row = mutationHistory[index];
+    if (!row) return;
+
+    const cleanDate = String(row.tanggal || '').replace(/[^0-9]/g, '') || 'MUT';
+    document.getElementById('baNoSurat').textContent = `BA-MUT/${cleanDate}/${String(index + 1).padStart(3, '0')}`;
+    document.getElementById('baTanggal').textContent = row.tanggal || '-';
+    document.getElementById('baAsal').textContent = row.asal || '-';
+    document.getElementById('baTujuan').textContent = row.tujuan || '-';
+    document.getElementById('baKode').textContent = row.kodeBarang || '-';
+    document.getElementById('baNama').textContent = row.namaBarang || '-';
+    document.getElementById('baJumlah').textContent = row.jumlah ?? 0;
+    document.getElementById('baCatatan').textContent = row.catatan || '-';
+    document.getElementById('baPetugas').textContent = row.petugas && row.petugas !== '-' ? row.petugas : '........................................';
+
+    document.body.classList.remove('print-mode-kir');
+    document.body.classList.add('print-mode-ba');
+
+    const cleanup = () => {
+        document.body.classList.remove('print-mode-ba');
+        window.removeEventListener('afterprint', cleanup);
+    };
+    window.addEventListener('afterprint', cleanup);
+
+    setTimeout(() => window.print(), 150);
+}
+
         function renderMutationHistory() {
             const tbody = document.getElementById('mutationHistoryBody');
             const badge = document.getElementById('mutationCountBadge');
@@ -1589,32 +1616,7 @@
                 </tr>
             `).join('');
         }
-function printBeritaAcara(index) {
-    const row = mutationHistory[index];
-    if (!row) return;
 
-    const cleanDate = String(row.tanggal || '').replace(/[^0-9]/g, '') || 'MUT';
-    document.getElementById('baNoSurat').textContent = `BA-MUT/${cleanDate}/${String(index + 1).padStart(3, '0')}`;
-    document.getElementById('baTanggal').textContent = row.tanggal || '-';
-    document.getElementById('baAsal').textContent = row.asal || '-';
-    document.getElementById('baTujuan').textContent = row.tujuan || '-';
-    document.getElementById('baKode').textContent = row.kodeBarang || '-';
-    document.getElementById('baNama').textContent = row.namaBarang || '-';
-    document.getElementById('baJumlah').textContent = row.jumlah ?? 0;
-    document.getElementById('baCatatan').textContent = row.catatan || '-';
-    document.getElementById('baPetugas').textContent = row.petugas && row.petugas !== '-' ? row.petugas : '........................................';
-
-    document.body.classList.remove('print-mode-kir');
-    document.body.classList.add('print-mode-ba');
-
-    const cleanup = () => {
-        document.body.classList.remove('print-mode-ba');
-        window.removeEventListener('afterprint', cleanup);
-    };
-    window.addEventListener('afterprint', cleanup);
-
-    setTimeout(() => window.print(), 150);
-}
         
         async function fetchMutationHistoryFromAppSheet() {
             if (APPSHEET_CONFIG.mode !== 'APPSHEET_API' || !APPSHEET_CONFIG.appId || !APPSHEET_CONFIG.accessKey || !APPSHEET_CONFIG.historyTableName) {
