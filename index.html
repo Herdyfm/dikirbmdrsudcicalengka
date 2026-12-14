@@ -1571,9 +1571,9 @@
     document.getElementById('baNama').textContent = row.namaBarang || '-';
     document.getElementById('baJumlah').textContent = row.jumlah ?? 0;
     document.getElementById('baCatatan').textContent = row.catatan || '-';
-    document.getElementById('baPetugas').textContent = row.petugas && row.petugas !== '-' ? row.petugas : '........................................';
+    document.getElementById('baPetugas').textContent = '.................................';
     document.getElementById('baPengurus').textContent = 'Nama Pengurus Barang';
-    document.getElementById('baNipPengurus').textContent = 'NIP. 19800101...';
+    document.getElementById('baNipPengurus').textContent = 'NIP..........................';
 
     document.body.classList.remove('print-mode-kir');
     document.body.classList.add('print-mode-ba');
