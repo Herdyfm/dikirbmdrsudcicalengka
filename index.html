@@ -774,24 +774,24 @@
 
     <table class="signature-grid" style="width: 100%; border: none; font-size: 10pt; text-align: center; margin-top: 28px;">
         <tr>
-            <td style="width: 33%; border: none;">
-                <div>Penyerah (Ruangan Asal)</div>
-                <div style="height: 65px;"></div>
-                <div style="font-weight: bold; text-decoration: underline;">........................................</div>
-                <div>NIP. ..............................</div>
-            </td>
-            <td style="width: 33%; border: none;">
-                <div>Penerima (Ruangan Tujuan)</div>
-                <div style="height: 65px;"></div>
-                <div style="font-weight: bold; text-decoration: underline;" id="baPetugas">........................................</div>
-                <div>NIP. ..............................</div>
-            </td>
-            <td style="width: 34%; border: none;">
-                <div>Mengetahui, Pengurus Barang</div>
-                <div style="height: 65px;"></div>
-                <div style="font-weight: bold; text-decoration: underline;">........................................</div>
-                <div>NIP. ..............................</div>
-            </td>
+           <td style="width: 33%; border: none;">
+    <div>Penyerah (Ruangan Asal)</div>
+    <div style="height: 65px;"></div>
+    <div id="baPenyerah" style="font-weight: bold; text-decoration: underline;">........................................</div>
+    <div id="baNipPenyerah">NIP. ..............................</div>
+</td>
+<td style="width: 33%; border: none;">
+    <div>Penerima (Ruangan Tujuan)</div>
+    <div style="height: 65px;"></div>
+    <div id="baPetugas" style="font-weight: bold; text-decoration: underline;">........................................</div>
+    <div id="baNipPenerima">NIP. ..............................</div>
+</td>
+<td style="width: 34%; border: none;">
+    <div>Mengetahui, Pengurus Barang</div>
+    <div style="height: 65px;"></div>
+    <div id="baPengurus" style="font-weight: bold; text-decoration: underline;">........................................</div>
+    <div id="baNipPengurus">NIP. ..............................</div>
+</td>
         </tr>
     </table>
 </div>
@@ -1572,6 +1572,8 @@
     document.getElementById('baJumlah').textContent = row.jumlah ?? 0;
     document.getElementById('baCatatan').textContent = row.catatan || '-';
     document.getElementById('baPetugas').textContent = row.petugas && row.petugas !== '-' ? row.petugas : '........................................';
+    document.getElementById('baPengurus').textContent = 'Nama Pengurus Barang';
+    document.getElementById('baNipPengurus').textContent = 'NIP. 19800101...';
 
     document.body.classList.remove('print-mode-kir');
     document.body.classList.add('print-mode-ba');
@@ -1607,7 +1609,7 @@
                     <td class="px-4 py-2.5 text-center font-bold">${row.jumlah ?? 0}</td>
                     <td class="px-4 py-2.5 text-slate-600">${escapeHtml(row.petugas || '-')} — ${escapeHtml(row.catatan || '-')}</td>
                     <td class="px-4 py-2.5 text-center whitespace-nowrap">
-    <button type="button" onclick="printBeritaAcara(${idx})"
+                    <button type="button" onclick="printBeritaAcara(${idx})"
         class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold">
         <i data-lucide="printer" class="w-3.5 h-3.5"></i>
         <span>BA</span>
