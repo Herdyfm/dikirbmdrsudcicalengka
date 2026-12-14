@@ -78,16 +78,13 @@
         /* =====================================================================
            PRINT STYLESHEET (KHUSUS DOKUMEN KARTU INVENTARIS RUANGAN RESMI)
            ===================================================================== */
-        #printArea {
-            display: none;
-        }
+       #printArea, #baPrintArea { display: none; }
 
         @media print {
             @page {
                 size: A4 landscape;
                 margin: 12mm 14mm;
             }
-
             body {
                 background: #ffffff !important;
                 color: #000000 !important;
@@ -96,20 +93,20 @@
                 -webkit-print-color-adjust: exact;
                 print-color-adjust: exact;
             }
+            #webInterface, #printModal, #detailModal, #mutationModal { display: none !important; }
+            body.print-mode-kir #printArea { display: block !important; width: 100%; }
+            body.print-mode-kir #baPrintArea { display: none !important; }
+            body.print-mode-ba #baPrintArea { display: block !important; width: 100%; }
+            body.print-mode-ba #printArea { display: none !important; }
 
-            #webInterface,
-            #printModal,
-            #detailModal,
-            #mutationModal {
-                display: none !important;
-            }
-
-            #printArea {
-                display: block !important;
-                width: 100%;
-            }
-
-            .print-table {
+            .print-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 9pt; }
+            .print-table th, .print-table td { border: 1px solid #000000; padding: 5px 6px; vertical-align: top; }
+            .print-table th { background-color: #e2e8f0 !important; font-weight: bold; text-align: center; text-transform: uppercase; }
+            .print-table tr { page-break-inside: avoid; }
+            .signature-grid { page-break-inside: avoid; margin-top: 24px; }
+        }
+        
+        .print-table {
                 width: 100%;
                 border-collapse: collapse;
                 margin-top: 10px;
@@ -427,6 +424,7 @@
                                         <th class="py-3 px-4">Ruangan Tujuan</th>
                                         <th class="py-3 px-4 text-center">Jumlah</th>
                                         <th class="py-3 px-4">Penanggung Jawab &amp; Catatan</th>
+                                        <th class="py-3 px-4 text-center">Aksi</th>
                                     </tr>
                                 </thead>
                                 <tbody id="mutationHistoryBody" class="divide-y divide-slate-100 text-xs text-slate-700">
@@ -736,6 +734,67 @@
         </table>
     </div>
 
+    <div id="baPrintArea" style="display: none;">
+    <div style="border-bottom: 3px double #000; padding-bottom: 8px; margin-bottom: 14px; text-align: center;">
+        <div style="font-size: 11pt; font-weight: bold; text-transform: uppercase;">Pemerintah Kabupaten Bandung</div>
+        <div style="font-size: 14pt; font-weight: bold; text-transform: uppercase;">Rumah Sakit Umum Daerah Cicalengka</div>
+        <div style="font-size: 9pt;">Jl. Haji Darham No. 35, Cikopo, Kec. Cicalengka, Kabupaten Bandung, Jawa Barat 40395</div>
+    </div>
+
+    <div style="text-align: center; margin-bottom: 14px;">
+        <div style="font-size: 12pt; font-weight: bold; text-decoration: underline;">BERITA ACARA MUTASI BARANG INVENTARIS</div>
+        <div style="font-size: 10pt; margin-top: 3px;">Nomor: <span id="baNoSurat">-</span></div>
+    </div>
+
+    <p style="font-size: 10pt; line-height: 1.6; text-align: justify;">
+        Pada hari ini, tanggal <strong id="baTanggal">-</strong>, telah dilaksanakan mutasi barang inventaris ruangan
+        dari <strong id="baAsal">-</strong> ke <strong id="baTujuan">-</strong> dengan rincian sebagai berikut:
+    </p>
+
+    <table class="print-table">
+        <thead>
+            <tr>
+                <th style="width: 35px;">No</th>
+                <th style="width: 130px;">Kode Barang</th>
+                <th>Nama Barang</th>
+                <th style="width: 70px;">Jumlah</th>
+                <th>Catatan / Berita Acara</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td style="text-align: center;">1</td>
+                <td id="baKode">-</td>
+                <td><strong id="baNama">-</strong></td>
+                <td style="text-align: center; font-weight: bold;" id="baJumlah">0</td>
+                <td id="baCatatan">-</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <table class="signature-grid" style="width: 100%; border: none; font-size: 10pt; text-align: center; margin-top: 28px;">
+        <tr>
+            <td style="width: 33%; border: none;">
+                <div>Penyerah (Ruangan Asal)</div>
+                <div style="height: 65px;"></div>
+                <div style="font-weight: bold; text-decoration: underline;">........................................</div>
+                <div>NIP. ..............................</div>
+            </td>
+            <td style="width: 33%; border: none;">
+                <div>Penerima (Ruangan Tujuan)</div>
+                <div style="height: 65px;"></div>
+                <div style="font-weight: bold; text-decoration: underline;" id="baPetugas">........................................</div>
+                <div>NIP. ..............................</div>
+            </td>
+            <td style="width: 34%; border: none;">
+                <div>Mengetahui, Pengurus Barang</div>
+                <div style="height: 65px;"></div>
+                <div style="font-weight: bold; text-decoration: underline;">........................................</div>
+                <div>NIP. ..............................</div>
+            </td>
+        </tr>
+    </table>
+</div>
     <!-- =========================================================================
          JAVASCRIPT LOGIC & KONFIGURASI DATABASE APPSHEET
          ========================================================================= -->
@@ -1520,10 +1579,43 @@
                     <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 font-semibold">${escapeHtml(row.tujuan || '-')}</span></td>
                     <td class="px-4 py-2.5 text-center font-bold">${row.jumlah ?? 0}</td>
                     <td class="px-4 py-2.5 text-slate-600">${escapeHtml(row.petugas || '-')} — ${escapeHtml(row.catatan || '-')}</td>
+                    <td class="px-4 py-2.5 text-center whitespace-nowrap">
+    <button type="button" onclick="printBeritaAcara(${idx})"
+        class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold">
+        <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+        <span>BA</span>
+    </button>
+</td>
                 </tr>
             `).join('');
         }
+function printBeritaAcara(index) {
+    const row = mutationHistory[index];
+    if (!row) return;
 
+    const cleanDate = String(row.tanggal || '').replace(/[^0-9]/g, '') || 'MUT';
+    document.getElementById('baNoSurat').textContent = `BA-MUT/${cleanDate}/${String(index + 1).padStart(3, '0')}`;
+    document.getElementById('baTanggal').textContent = row.tanggal || '-';
+    document.getElementById('baAsal').textContent = row.asal || '-';
+    document.getElementById('baTujuan').textContent = row.tujuan || '-';
+    document.getElementById('baKode').textContent = row.kodeBarang || '-';
+    document.getElementById('baNama').textContent = row.namaBarang || '-';
+    document.getElementById('baJumlah').textContent = row.jumlah ?? 0;
+    document.getElementById('baCatatan').textContent = row.catatan || '-';
+    document.getElementById('baPetugas').textContent = row.petugas && row.petugas !== '-' ? row.petugas : '........................................';
+
+    document.body.classList.remove('print-mode-kir');
+    document.body.classList.add('print-mode-ba');
+
+    const cleanup = () => {
+        document.body.classList.remove('print-mode-ba');
+        window.removeEventListener('afterprint', cleanup);
+    };
+    window.addEventListener('afterprint', cleanup);
+
+    setTimeout(() => window.print(), 150);
+}
+        
         async function fetchMutationHistoryFromAppSheet() {
             if (APPSHEET_CONFIG.mode !== 'APPSHEET_API' || !APPSHEET_CONFIG.appId || !APPSHEET_CONFIG.accessKey || !APPSHEET_CONFIG.historyTableName) {
                 loadMutationHistoryLocal();
