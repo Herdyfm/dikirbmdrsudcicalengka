@@ -422,32 +422,6 @@
                         </span>
                     </div>
 
-                    <div class="flex flex-wrap items-center gap-2 bg-amber-50/50 border border-amber-200/80 rounded-2xl p-3">
-    <div class="flex items-center gap-1.5 text-xs text-slate-600">
-        <span>Dari</span>
-        <input type="date" id="mutFilterDari" onchange="renderMutationHistory()"
-               class="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-emerald-500">
-    </div>
-    <div class="flex items-center gap-1.5 text-xs text-slate-600">
-        <span>Sampai</span>
-        <input type="date" id="mutFilterSampai" onchange="renderMutationHistory()"
-               class="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-emerald-500">
-    </div>
-    <select id="mutFilterRuangan" onchange="renderMutationHistory()"
-            class="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 outline-none focus:border-emerald-500">
-        <option value="">Semua Ruangan (Asal / Tujuan)</option>
-    </select>
-    <button type="button" onclick="resetMutationFilters()"
-            class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-xs font-medium text-slate-600">
-        Reset
-    </button>
-    <button type="button" onclick="printMutationReport()"
-            class="ml-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">
-        <i data-lucide="printer" class="w-3.5 h-3.5"></i>
-        <span>Cetak Riwayat</span>
-    </button>
-</div>
-
     <div class="flex flex-wrap items-center gap-2 bg-amber-50/50 border border-amber-200/80 rounded-2xl p-3">
     <div class="flex items-center gap-1.5 text-xs text-slate-600">
         <span>Dari</span>
@@ -1562,19 +1536,26 @@
             lucide.createIcons();
         }
 
-        function populateMutationRoomFilter() {
+       function populateMutationRoomFilter() {
     const select = document.getElementById('mutFilterRuangan');
     if (!select) return;
     const prev = select.value;
-    const rooms = [...new Set(
-        mutationHistory.flatMap(r => [r.asal, r.tujuan]).filter(v => v && v !== '-')
-    )].sort((a, b) => a.localeCompare(b, 'id'));
+
+    const fromMutations = (Array.isArray(mutationHistory) ? mutationHistory : [])
+        .flatMap(r => [r.asal, r.tujuan, r.ruanganAsal, r.ruanganTujuan]);
+    const fromAssets = (typeof allAssets !== 'undefined' && Array.isArray(allAssets))
+        ? allAssets.map(a => a.ruangan)
+        : [];
+
+    const rooms = [...new Set([...fromMutations, ...fromAssets])]
+        .map(v => String(v || '').trim())
+        .filter(v => v && v !== '-')
+        .sort((a, b) => a.localeCompare(b, 'id'));
 
     select.innerHTML = '<option value="">Semua Ruangan (Asal / Tujuan)</option>' +
         rooms.map(r => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join('');
     if (rooms.includes(prev)) select.value = prev;
 }
-
 function getFilteredMutations() {
     const dari = document.getElementById('mutFilterDari')?.value || '';
     const sampai = document.getElementById('mutFilterSampai')?.value || '';
