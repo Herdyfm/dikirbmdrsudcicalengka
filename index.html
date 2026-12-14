@@ -1420,6 +1420,15 @@
                 `Total Keseluruhan: ${totalUnits} Unit (${filteredAssets.length} Item) ${condText ? ' — Rincian Kondisi: ' + condText : ''}`;
 
             closePrintModal();
+            document.body.classList.remove('print-mode-ba');
+            document.body.classList.add('print-mode-kir');
+
+            const cleanupKIR = () => {
+                document.body.classList.remove('print-mode-kir');
+                window.removeEventListener('afterprint', cleanupKIR);
+            };
+            window.addEventListener('afterprint', cleanupKIR);
+
             setTimeout(() => window.print(), 200);
         }
 
