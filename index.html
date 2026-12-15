@@ -103,6 +103,34 @@
         print-color-adjust: exact;
     }
 
+    #printArea, #baPrintArea, #mutPrintArea {
+        box-sizing: border-box !important;
+    }
+
+    body.print-mode-ba #baPrintArea,
+    body.print-mode-mut #mutPrintArea {
+        display: block !important;
+        width: 100% !important;
+        padding-right: 2mm !important;
+    }
+
+    body.print-mode-ba .print-table,
+    body.print-mode-mut .print-table {
+        box-sizing: border-box !important;
+        width: 100% !important;
+        table-layout: auto !important;
+    }
+
+    body.print-mode-ba .print-table th,
+    body.print-mode-ba .print-table td,
+    body.print-mode-mut .print-table th,
+    body.print-mode-mut .print-table td {
+        box-sizing: border-box !important;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+    }
+}
+
     #webInterface, #printModal, #baPrintModal, #detailModal, #mutationModal {
         display: none !important;
     }
