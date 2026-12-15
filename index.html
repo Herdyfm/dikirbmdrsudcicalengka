@@ -1506,36 +1506,69 @@
             lucide.createIcons();
         }
 
-       function populateMutationRoomFilter() {
+      function populateMutationRoomFilter() {
     const select = document.getElementById('mutFilterRuangan');
     if (!select) return;
     const prev = select.value;
 
     const fromMutations = (Array.isArray(mutationHistory) ? mutationHistory : [])
-        .flatMap(r => [r.asal, r.tujuan, r.ruanganAsal, r.ruanganTujuan]);
-    const fromAssets = (typeof allAssets !== 'undefined' && Array.isArray(allAssets))
-        ? allAssets.map(a => a.ruangan)
-        : [];
+        .flatMap(r => [r.asal, r.tujuan]);
 
-    const rooms = [...new Set([...fromMutations, ...fromAssets])]
+    const rooms = [...new Set(fromMutations)]
         .map(v => String(v || '').trim())
         .filter(v => v && v !== '-')
         .sort((a, b) => a.localeCompare(b, 'id'));
 
-    select.innerHTML = '<option value="">Semua Ruangan (Asal / Tujuan)</option>' +
-        rooms.map(r => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join('');
-    if (rooms.includes(prev)) select.value = prev;
-}
-function getFilteredMutations() {
-    const dari = document.getElementById('mutFilterDari')?.value || '';
-    const sampai = document.getElementById('mutFilterSampai')?.value || '';
-    const ruang = document.getElementById('mutFilterRuangan')?.value || '';
+    const safeEscape = typeof escapeHtml === 'function'
+        ? escapeHtml
+        : (s) => String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m]));
 
-    return mutationHistory.filter(row => {
-        const tgl = String(row.tanggal || '').slice(0, 10); // format YYYY-MM-DD
+    select.innerHTML = '<option value="">Semua Ruangan (Asal / Tujuan)</option>' +
+        rooms.map(r => `<option value="${safeEscape(r)}">${safeEscape(r)}</option>`).join('');
+
+    if (rooms.includes(prev)) {
+        select.value = prev;
+    }
+          
+function normalizeMutationDate(raw) {
+    const val = String(raw || '').trim();
+    if (!val || val === '-') return '';
+
+    // Format ISO / YYYY-MM-DD (atau YYYY-MM-DDTHH:mm:ss)
+    const isoMatch = val.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+    if (isoMatch) {
+        return `${isoMatch[1]}-${isoMatch[2].padStart(2, '0')}-${isoMatch[3].padStart(2, '0')}`;
+    }
+
+    // Format DD/MM/YYYY atau DD-MM-YYYY
+    const idMatch = val.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+    if (idMatch) {
+        return `${idMatch[3]}-${idMatch[2].padStart(2, '0')}-${idMatch[1].padStart(2, '0')}`;
+    }
+
+    return val.slice(0, 10);
+}
+
+function getFilteredMutations() {
+    if (!Array.isArray(mutationHistory)) return [];
+
+    const dari = (document.getElementById('mutFilterDari')?.value || '').trim();
+    const sampai = (document.getElementById('mutFilterSampai')?.value || '').trim();
+    const ruang = (document.getElementById('mutFilterRuangan')?.value || '').trim();
+
+    return mutationHistory.filter((row) => {
+        if (!row) return false;
+
+        const tgl = normalizeMutationDate(row.tanggal);
         if (dari && (!tgl || tgl < dari)) return false;
         if (sampai && (!tgl || tgl > sampai)) return false;
-        if (ruang && row.asal !== ruang && row.tujuan !== ruang) return false;
+
+        if (ruang) {
+            const asal = String(row.asal || '').trim();
+            const tujuan = String(row.tujuan || '').trim();
+            if (asal !== ruang && tujuan !== ruang) return false;
+        }
+
         return true;
     });
 }
@@ -1718,37 +1751,50 @@ function printMutationReport() {
     setTimeout(() => window.print(), 150);
 }
 
-        function renderMutationHistory() {
-            const tbody = document.getElementById('mutationHistoryBody');
-            const badge = document.getElementById('mutationCountBadge');
-            const sideBadge = document.getElementById('sidebarMutationCount');
-            if (badge) badge.textContent = `${mutationHistory.length} Mutasi`;
-            if (sideBadge) sideBadge.textContent = mutationHistory.length;
-            if (!tbody) return;
+       function renderMutationHistory() {
+    const tbody = document.getElementById('mutationHistoryBody');
+    const badge = document.getElementById('mutationCountBadge');
+    const sideBadge = document.getElementById('sidebarMutationCount');
+    const allRows = Array.isArray(mutationHistory) ? mutationHistory : [];
+    const rows = getFilteredMutations();
 
-            if (!Array.isArray(mutationHistory) || mutationHistory.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="6" class="py-8 px-4 text-center text-slate-400 italic">Belum ada data mutasi barang yang tercatat.</td></tr>`;
-                return;
-            }
+    if (badge) badge.textContent = `${rows.length} Mutasi`;
+    if (sideBadge) sideBadge.textContent = allRows.length;
+    if (!tbody) return;
 
-            tbody.innerHTML = mutationHistory.map((row,idx) => `
-                <tr class="hover:bg-emerald-50/40 transition-colors">
-                    <td class="px-4 py-2.5 whitespace-nowrap font-mono text-slate-600">${escapeHtml(row.tanggal || '-')}</td>
-                    <td class="px-4 py-2.5 font-semibold text-slate-900">${escapeHtml(row.namaBarang || '-')} <span class="text-[11px] font-normal text-slate-400">(${escapeHtml(row.kodeBarang || '-')})</span></td>
-                    <td class="px-4 py-2.5">${escapeHtml(row.asal || '-')}</td>
-                    <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 font-semibold">${escapeHtml(row.tujuan || '-')}</span></td>
-                    <td class="px-4 py-2.5 text-center font-bold">${row.jumlah ?? 0}</td>
-                    <td class="px-4 py-2.5 text-slate-600">${escapeHtml(row.petugas || '-')} — ${escapeHtml(row.catatan || '-')}</td>
-                    <td class="px-4 py-2.5 text-center whitespace-nowrap">
-                    <button type="button" onclick="printBeritaAcara(${idx})"
-        class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold">
-        <i data-lucide="printer" class="w-3.5 h-3.5"></i>
-        <span>BA</span>
-    </button>
-</td>
-                </tr>
-            `).join('');
-        }
+    if (rows.length === 0) {
+        const pesan = allRows.length === 0
+            ? 'Belum ada data mutasi barang yang tercatat.'
+            : 'Tidak ada data mutasi yang sesuai dengan filter.';
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 px-4 text-center text-slate-400 italic">${pesan}</td></tr>`;
+        return;
+    }
+
+    tbody.innerHTML = rows.map((row) => {
+        const realIdx = mutationHistory.indexOf(row);
+        return `
+            <tr class="hover:bg-emerald-50/40 transition-colors">
+                <td class="px-4 py-2.5 whitespace-nowrap font-mono text-slate-600">${escapeHtml(row.tanggal || '-')}</td>
+                <td class="px-4 py-2.5 font-semibold text-slate-900">${escapeHtml(row.namaBarang || '-')} <span class="text-[11px] font-normal text-slate-400">(${escapeHtml(row.kodeBarang || '-')})</span></td>
+                <td class="px-4 py-2.5">${escapeHtml(row.asal || '-')}</td>
+                <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 font-semibold">${escapeHtml(row.tujuan || '-')}</span></td>
+                <td class="px-4 py-2.5 text-center font-bold">${row.jumlah ?? 0}</td>
+                <td class="px-4 py-2.5 text-slate-600">${escapeHtml(row.petugas || '-')} — ${escapeHtml(row.catatan || '-')}</td>
+                <td class="px-4 py-2.5 text-center whitespace-nowrap">
+                    <button type="button" onclick="printBeritaAcara(${realIdx})"
+                        class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold">
+                        <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                        <span>BA</span>
+                    </button>
+                </td>
+            </tr>
+        `;
+    }).join('');
+
+    if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        lucide.createIcons();
+    }
+}
 
         
         async function fetchMutationHistoryFromAppSheet() {
