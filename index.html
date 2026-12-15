@@ -78,7 +78,7 @@
         /* =====================================================================
            PRINT STYLESHEET (KHUSUS DOKUMEN KARTU INVENTARIS RUANGAN RESMI)
            ===================================================================== */
-     #printArea, #baPrintArea, #mutPrintArea { display: none; }
+  #printArea, #baPrintArea, #mutPrintArea { display: none; }
 
 @page {
     size: A4 portrait;
@@ -103,8 +103,15 @@
         print-color-adjust: exact;
     }
 
+    /* Pastikan semua area cetak mati dulu sebelum mode aktif dipilih */
     #printArea, #baPrintArea, #mutPrintArea {
+        display: none !important;
         box-sizing: border-box !important;
+    }
+
+    body.print-mode-kir #printArea {
+        display: block !important;
+        width: 100% !important;
     }
 
     body.print-mode-ba #baPrintArea,
@@ -129,7 +136,9 @@
         overflow-wrap: anywhere;
         word-break: break-word;
     }
-
+}
+        }
+        
     #webInterface, #printModal, #baPrintModal, #detailModal, #mutationModal {
         display: none !important;
     }
