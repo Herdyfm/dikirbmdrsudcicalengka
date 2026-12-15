@@ -896,6 +896,25 @@
 
     <div id="mutPrintSummary" style="margin-top: 8px; font-size: 9.5pt; font-weight: bold;"></div>
 </div>
+    <table class="signature-grid" style="width: 100%; border: none; font-size: 10pt; text-align: center; margin-top: 24px;">
+        <tr>
+            <td style="width: 45%; border: none; vertical-align: top;">
+                <div>Mengetahui,</div>
+                <div id="mutPrintJabatanPengurus">Pengurus Barang </div>
+                <div style="height: 60px;"></div>
+                <div style="font-weight: bold; text-decoration: underline;" id="mutPrintNamaPengurus">......................................................</div>
+                <div id="mutPrintNipPengurus">NIP. ...............................................</div>
+            </td>
+            <td style="width: 10%; border: none;"></td>
+            <td style="width: 45%; border: none; vertical-align: top;">
+                <div id="mutPrintTanggal">Cicalengka, ..............................</div>
+                <div>Kepala Ruangan / BMD</div>
+                <div style="height: 60px;"></div>
+                <div style="font-weight: bold; text-decoration: underline;" id="mutPrintNamaPetugas">......................................................</div>
+                <div id="mutPrintNipPetugas">NIP. ...............................................</div>
+            </td>
+        </tr>
+    </table>
     
     <!-- =========================================================================
          JAVASCRIPT LOGIC & KONFIGURASI DATABASE APPSHEET
@@ -1712,6 +1731,25 @@ function printMutationReport() {
     const totalUnit = rows.reduce((sum, r) => sum + (Number(r.jumlah) || 0), 0);
     document.getElementById('mutPrintSummary').textContent =
         `Total Transaksi: ${rows.length} mutasi | Total Unit: ${totalUnit}`;
+
+    const totalUnit = rows.reduce((sum, r) => sum + (Number(r.jumlah) || 0), 0);
+    document.getElementById('mutPrintSummary').textContent =
+        `Total Transaksi: ${rows.length} mutasi | Total Unit: ${totalUnit}`;
+
+    const nowStr = new Date().toLocaleDateString('id-ID', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+    });
+    const elTgl = document.getElementById('mutPrintTanggal');
+    if (elTgl) elTgl.textContent = `Cicalengka, ${nowStr}`;
+
+    const namaPengurus = document.getElementById('printInputNamaPengurus')?.value.trim();
+    const nipPengurus  = document.getElementById('printInputNipPengurus')?.value.trim();
+    const elNamaPeng   = document.getElementById('mutPrintNamaPengurus');
+    const elNipPeng    = document.getElementById('mutPrintNipPengurus');
+    if (elNamaPeng && namaPengurus) elNamaPeng.textContent = namaPengurus;
+    if (elNipPeng && nipPengurus) elNipPeng.textContent = `NIP. ${nipPengurus}`;
 
     document.body.classList.remove('print-mode-kir', 'print-mode-ba');
     document.body.classList.add('print-mode-mut');
