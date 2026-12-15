@@ -80,12 +80,21 @@
            ===================================================================== */
      #printArea, #baPrintArea, #mutPrintArea { display: none; }
 
+@page {
+    size: A4 portrait;
+    margin: 10mm 8mm;
+}
+
+@page print-kir {
+    size: A4 landscape;
+    margin: 8mm 8mm;
+}
+
 @media print {
-    @page {
-        size: A4 potraits;
-        margin: 12mm 14mm;
-    }
-    body {
+    html, body {
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
         background: #ffffff !important;
         color: #000000 !important;
         font-family: 'Times New Roman', Times, serif !important;
@@ -94,19 +103,35 @@
         print-color-adjust: exact;
     }
 
-    #webInterface, #printModal, #detailModal, #mutationModal { display: none !important; }
+    #webInterface, #printModal, #baPrintModal, #detailModal, #mutationModal {
+        display: none !important;
+    }
 
-    body.print-mode-kir #printArea { display: block !important; width: 100%; }
+    body.print-mode-kir { page: print-kir; }
+    body.print-mode-kir #printArea { display: block !important; width: 100% !important; max-width: none !important; }
     body.print-mode-kir #baPrintArea,
     body.print-mode-kir #mutPrintArea { display: none !important; }
 
-    body.print-mode-ba #baPrintArea { display: block !important; width: 100%; }
+    body.print-mode-ba #baPrintArea { display: block !important; width: 100% !important; }
     body.print-mode-ba #printArea,
     body.print-mode-ba #mutPrintArea { display: none !important; }
 
-    body.print-mode-mut #mutPrintArea { display: block !important; width: 100%; }
+    body.print-mode-mut #mutPrintArea { display: block !important; width: 100% !important; }
     body.print-mode-mut #printArea,
     body.print-mode-mut #baPrintArea { display: none !important; }
+
+    body.print-mode-kir .print-table {
+        width: 100% !important;
+        table-layout: fixed !important;
+        font-size: 7.5pt !important;
+        margin-top: 6px !important;
+    }
+    body.print-mode-kir .print-table th,
+    body.print-mode-kir .print-table td {
+        padding: 3px 4px !important;
+        word-break: break-word;
+        overflow-wrap: anywhere;
+    }
 }
 
 .print-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 9pt; }
@@ -698,19 +723,32 @@
         </div>
 
         <table class="print-table">
+            <colgroup>
+                <col style="width: 3.5%;">   <!-- No -->
+                <col style="width: 10.5%;">  <!-- Kode Barang -->
+                <col style="width: 16%;">    <!-- Nama Barang -->
+                <col style="width: 13.5%;">  <!-- Merk / Type -->
+                <col style="width: 11%;">    <!-- No. Seri -->
+                <col style="width: 5.5%;">   <!-- Tahun -->
+                <col style="width: 8.5%;">   <!-- Ruangan -->
+                <col style="width: 4.5%;">   <!-- Jml -->
+                <col style="width: 7%;">     <!-- Kondisi -->
+                <col style="width: 8%;">     <!-- Kalibrasi -->
+                <col style="width: 12%;">    <!-- Keterangan -->
+            </colgroup>
             <thead>
                 <tr>
-                   <th style="width: 3.5%;">No</th>
-                        <th style="width: 11%;">Kode Barang</th>
-                        <th style="width: 17%;">Nama Barang</th>
-                        <th style="width: 12%;">Merk / Type</th>
-                        <th style="width: 10%;">No. Seri</th>
-                        <th style="width: 5.5%;">Tahun</th>
-                        <th style="width: 10%;">Ruangan</th>
-                        <th style="width: 4.5%;">Jml</th>
-                        <th style="width: 7.5%;">Kondisi</th>
-                        <th style="width: 8.5%;">Kalibrasi</th>
-                        <th style="width: 12.5%;">Keterangan</th>
+                    <th>No</th>
+                    <th>Kode Barang</th>
+                    <th>Nama Barang</th>
+                    <th>Merk / Type</th>
+                    <th>No. Seri</th>
+                    <th>Tahun</th>
+                    <th>Ruangan</th>
+                    <th>Jml</th>
+                    <th>Kondisi</th>
+                    <th>Kalibrasi</th>
+                    <th>Keterangan</th>
                 </tr>
             </thead>
             <tbody id="docPrintTableBody"></tbody>
