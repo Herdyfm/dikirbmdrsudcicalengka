@@ -700,17 +700,17 @@
         <table class="print-table">
             <thead>
                 <tr>
-                    <th style="width: 30px;">No</th>
-                    <th style="width: 110px;">Kode Barang</th>
-                    <th>Nama Barang</th>
-                    <th style="width: 110px;">Merk / Type</th>
-                    <th style="width: 95px;">No. Seri</th>
-                    <th style="width: 45px;">Tahun</th>
-                    <th style="width: 100px;">Ruangan</th>
-                    <th style="width: 45px;">Jml</th>
-                    <th style="width: 75px;">Kondisi</th>
-                    <th style="width: 85px;">Kalibrasi</th>
-                    <th style="width: 110px;">Keterangan</th>
+                   <th style="width: 3.5%;">No</th>
+                        <th style="width: 11%;">Kode Barang</th>
+                        <th style="width: 17%;">Nama Barang</th>
+                        <th style="width: 12%;">Merk / Type</th>
+                        <th style="width: 10%;">No. Seri</th>
+                        <th style="width: 5.5%;">Tahun</th>
+                        <th style="width: 10%;">Ruangan</th>
+                        <th style="width: 4.5%;">Jml</th>
+                        <th style="width: 7.5%;">Kondisi</th>
+                        <th style="width: 8.5%;">Kalibrasi</th>
+                        <th style="width: 12.5%;">Keterangan</th>
                 </tr>
             </thead>
             <tbody id="docPrintTableBody"></tbody>
@@ -1396,14 +1396,21 @@
             dotSolid.classList.add(`bg-${color}-500`);
         }
 
-        function openPrintModal() {
-            const selectedRoom = document.getElementById('filterRuangan').value;
-            document.getElementById('printInputRuangan').value = selectedRoom || 'SEMUA RUANGAN RSUD CICALENGKA';
-            document.getElementById('printItemCountPreview').textContent = `${filteredAssets.length} item barang`;
-            const modal = document.getElementById('printModal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
+       function openPrintModal() {
+    const selectedRoom = document.getElementById('filterRuangan').value;
+    const roomInput = document.getElementById('printInputRuangan');
+    roomInput.value = selectedRoom || 'SEMUA RUANGAN RSUD CICALENGKA';
+
+    const itemsToPrint = selectedRoom
+        ? allAssets.filter(item => item.ruangan === selectedRoom)
+        : filteredAssets;
+
+    document.getElementById('printItemCountPreview').textContent = `${itemsToPrint.length} item barang`;
+
+    const modal = document.getElementById('printModal');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+}
 
         function closePrintModal() {
             const modal = document.getElementById('printModal');
@@ -1411,63 +1418,92 @@
             modal.classList.remove('flex');
         }
 
+function getRoomMismatchCount(items, targetRoom) {
+    const normalizedTarget = String(targetRoom || '').trim().toLowerCase();
+    if (!normalizedTarget || normalizedTarget.startsWith('semua ruangan')) {
+        return 0;
+    }
+    return items.filter(item => String(item.ruangan || '').trim().toLowerCase() !== normalizedTarget).length;
+}
+        
         function executePrintKIR() {
-            const namaRuangan     = document.getElementById('printInputRuangan').value.trim() || 'SEMUA RUANGAN';
-            const tanggalCetak    = document.getElementById('printInputTanggal').value.trim() || 'Cicalengka, ....................';
-            const jabatanKaru     = document.getElementById('printInputJabatanKaru').value.trim() || 'Kepala Ruangan';
-            const namaKaru        = document.getElementById('printInputNamaKaru').value.trim();
-            const nipKaru         = document.getElementById('printInputNipKaru').value.trim();
-            const jabatanPengurus = document.getElementById('printInputJabatanPengurus').value.trim() || 'Pengurus Barang Pembantu';
-            const namaPengurus    = document.getElementById('printInputNamaPengurus').value.trim();
-            const nipPengurus     = document.getElementById('printInputNipPengurus').value.trim();
+    const selectedRoom    = document.getElementById('filterRuangan').value;
+    const namaRuangan     = document.getElementById('printInputRuangan').value.trim() || 'SEMUA RUANGAN';
+    const tanggalCetak    = document.getElementById('printInputTanggal').value.trim() || 'Cicalengka, ....................';
+    const jabatanKaru     = document.getElementById('printInputJabatanKaru').value.trim() || 'Kepala Ruangan';
+    const namaKaru        = document.getElementById('printInputNamaKaru').value.trim();
+    const nipKaru         = document.getElementById('printInputNipKaru').value.trim();
+    const jabatanPengurus = document.getElementById('printInputJabatanPengurus').value.trim() || 'Pengurus Barang Pembantu';
+    const namaPengurus    = document.getElementById('printInputNamaPengurus').value.trim();
+    const nipPengurus     = document.getElementById('printInputNipPengurus').value.trim();
 
-            document.getElementById('docPrintRuangan').textContent = namaRuangan.toUpperCase();
-            document.getElementById('docPrintTanggal').textContent = tanggalCetak;
-            document.getElementById('docPrintJabatanKaru').textContent = jabatanKaru;
-            document.getElementById('docPrintNamaKaru').textContent = namaKaru || '......................................................';
-            document.getElementById('docPrintNipKaru').textContent = nipKaru ? `NIP. ${nipKaru}` : 'NIP. ...............................................';
-            document.getElementById('docPrintJabatanPengurus').textContent = jabatanPengurus;
-            document.getElementById('docPrintNamaPengurus').textContent = namaPengurus || '......................................................';
-            document.getElementById('docPrintNipPengurus').textContent = nipPengurus ? `NIP. ${nipPengurus}` : 'NIP. ...............................................';
+    // Tentukan sumber data: jika judul ruangan cocok dengan ruangan di allAssets, pakai data ruangan itu
+    const matchedRoomName = [...new Set(allAssets.map(a => a.ruangan))]
+        .find(r => r.toLowerCase() === namaRuangan.toLowerCase());
 
-            const printTbody = document.getElementById('docPrintTableBody');
-            printTbody.innerHTML = filteredAssets.length === 0
-                ? `<tr><td colspan="11" style="text-align:center;padding:16px;">Tidak ada data inventaris barang untuk dicetak.</td></tr>`
-                : filteredAssets.map((item, idx) => `
-                    <tr>
-                        <td style="text-align:center;">${idx + 1}</td>
-                        <td>${escapeHtml(item.kodeBarang || '-')}</td>
-                        <td><strong>${escapeHtml(item.namaBarang || '-')}</strong></td>
-                        <td>${escapeHtml(item.merkType || '-')}</td>
-                        <td>${escapeHtml(item.noSeri || '-')}</td>
-                        <td style="text-align:center;">${escapeHtml(item.tahun || '-')}</td>
-                        <td>${escapeHtml(item.ruangan)}</td>
-                        <td style="text-align:center;font-weight:bold;">${item.jumlah}</td>
-                        <td style="text-align:center;">${escapeHtml(item.kondisi)}</td>
-                        <td style="text-align:center;">${escapeHtml(item.calibrationInfo.label || '-')}</td>
-                        <td>${escapeHtml(item.keterangan || '-')}</td>
-                    </tr>
-                `).join('');
-
-            const totalUnits = filteredAssets.reduce((sum, i) => sum + (i.jumlah || 0), 0);
-            const condCounts = {};
-            filteredAssets.forEach(i => { condCounts[i.kondisi] = (condCounts[i.kondisi] || 0) + (i.jumlah || 0); });
-            const condText = Object.entries(condCounts).map(([k, v]) => `${k}: ${v} unit`).join(' | ');
-            document.getElementById('docPrintSummary').textContent =
-                `Total Keseluruhan: ${totalUnits} Unit (${filteredAssets.length} Item) ${condText ? ' — Rincian Kondisi: ' + condText : ''}`;
-
-            closePrintModal();
-            document.body.classList.remove('print-mode-ba');
-            document.body.classList.add('print-mode-kir');
-
-            const cleanupKIR = () => {
-                document.body.classList.remove('print-mode-kir');
-                window.removeEventListener('afterprint', cleanupKIR);
-            };
-            window.addEventListener('afterprint', cleanupKIR);
-
-            setTimeout(() => window.print(), 200);
+    let itemsToPrint = filteredAssets;
+    if (matchedRoomName) {
+        itemsToPrint = allAssets.filter(item => item.ruangan === matchedRoomName);
+    } else if (selectedRoom && namaRuangan.toUpperCase() === selectedRoom.toUpperCase()) {
+        itemsToPrint = allAssets.filter(item => item.ruangan === selectedRoom);
+    } else {
+        const mismatchCount = getRoomMismatchCount(filteredAssets, namaRuangan);
+        if (mismatchCount > 0) {
+            const lanjut = confirm(
+                `Judul ruangan "${namaRuangan}" tidak cocok dengan ${mismatchCount} baris data yang akan dicetak. ` +
+                `Klik OK untuk tetap mencetak data yang terfilter, atau Batal untuk memilih filter ruangan dulu.`
+            );
+            if (!lanjut) return;
         }
+    }
+
+    document.getElementById('docPrintRuangan').textContent = namaRuangan.toUpperCase();
+    document.getElementById('docPrintTanggal').textContent = tanggalCetak;
+    document.getElementById('docPrintJabatanKaru').textContent = jabatanKaru;
+    document.getElementById('docPrintNamaKaru').textContent = namaKaru || '......................................................';
+    document.getElementById('docPrintNipKaru').textContent = nipKaru ? `NIP. ${nipKaru}` : 'NIP. ...............................................';
+    document.getElementById('docPrintJabatanPengurus').textContent = jabatanPengurus;
+    document.getElementById('docPrintNamaPengurus').textContent = namaPengurus || '......................................................';
+    document.getElementById('docPrintNipPengurus').textContent = nipPengurus ? `NIP. ${nipPengurus}` : 'NIP. ...............................................';
+
+    const printTbody = document.getElementById('docPrintTableBody');
+    printTbody.innerHTML = itemsToPrint.length === 0
+        ? `<tr><td colspan="11" style="text-align:center;padding:16px;">Tidak ada data inventaris barang untuk dicetak.</td></tr>`
+        : itemsToPrint.map((item, idx) => `
+            <tr>
+                <td style="text-align:center;">${idx + 1}</td>
+                <td>${escapeHtml(item.kodeBarang || '-')}</td>
+                <td><strong>${escapeHtml(item.namaBarang || '-')}</strong></td>
+                <td>${escapeHtml(item.merkType || '-')}</td>
+                <td>${escapeHtml(item.noSeri || '-')}</td>
+                <td style="text-align:center;">${escapeHtml(item.tahun || '-')}</td>
+                <td>${escapeHtml(item.ruangan)}</td>
+                <td style="text-align:center;font-weight:bold;">${item.jumlah}</td>
+                <td style="text-align:center;">${escapeHtml(item.kondisi)}</td>
+                <td style="text-align:center;">${escapeHtml(item.calibrationInfo.label || '-')}</td>
+                <td>${escapeHtml(item.keterangan || '-')}</td>
+            </tr>
+        `).join('');
+
+    const totalUnits = itemsToPrint.reduce((sum, i) => sum + (i.jumlah || 0), 0);
+    const condCounts = {};
+    itemsToPrint.forEach(i => { condCounts[i.kondisi] = (condCounts[i.kondisi] || 0) + (i.jumlah || 0); });
+    const condText = Object.entries(condCounts).map(([k, v]) => `${k}: ${v} unit`).join(' | ');
+    document.getElementById('docPrintSummary').textContent =
+        `Total Keseluruhan: ${totalUnits} Unit (${itemsToPrint.length} Item) ${condText ? ' — Rincian Kondisi: ' + condText : ''}`;
+
+    closePrintModal();
+    document.body.classList.remove('print-mode-ba', 'print-mode-mut');
+    document.body.classList.add('print-mode-kir');
+
+    const cleanupKIR = () => {
+        document.body.classList.remove('print-mode-kir');
+        window.removeEventListener('afterprint', cleanupKIR);
+    };
+    window.addEventListener('afterprint', cleanupKIR);
+
+    setTimeout(() => window.print(), 200);
+}
 
         // =========================================================================
         // LOGIKA MUTASI BARANG & RIWAYAT
