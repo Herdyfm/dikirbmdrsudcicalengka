@@ -1732,10 +1732,6 @@ function printMutationReport() {
     document.getElementById('mutPrintSummary').textContent =
         `Total Transaksi: ${rows.length} mutasi | Total Unit: ${totalUnit}`;
 
-    const totalUnit = rows.reduce((sum, r) => sum + (Number(r.jumlah) || 0), 0);
-    document.getElementById('mutPrintSummary').textContent =
-        `Total Transaksi: ${rows.length} mutasi | Total Unit: ${totalUnit}`;
-
     const nowStr = new Date().toLocaleDateString('id-ID', {
         day: 'numeric',
         month: 'long',
