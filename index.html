@@ -8,7 +8,6 @@
 <link rel="shortcut icon" type="image/png" href="https://herdyfm.github.io/dikirbmdrsudcicalengka/assets/favicon.png?v=2">
 <link rel="apple-touch-icon" href="https://herdyfm.github.io/dikirbmdrsudcicalengka/assets/favicon.png?v=2">
     <!-- Tailwind CSS -->
-    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter & Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -894,30 +893,30 @@
         <tbody id="mutPrintTableBody"></tbody>
     </table>
         
-  <table class="signature-grid" style="width: 100%; border: none; font-size: 10pt; text-align: center; margin-top: 28px;">
+    <div id="mutPrintSummary" style="margin-top: 8px; font-size: 9.5pt; font-weight: bold;"></div>
+
+    <table class="signature-grid" style="width: 100%; border: none; font-size: 10pt; text-align: center; margin-top: 28px;">
         <tr>
-           <td style="width: 33%; border: none;">
-    <div>Penyerah (Ruangan Asal)</div>
-    <div style="height: 65px;"></div>
-    <div id="baPenyerah" style="font-weight: bold; text-decoration: underline;">........................................</div>
-    <div id="baNipPenyerah">NIP. ..............................</div>
-</td>
-<td style="width: 33%; border: none;">
-    <div>Penerima (Ruangan Tujuan)</div>
-    <div style="height: 65px;"></div>
-    <div id="baPetugas" style="font-weight: bold; text-decoration: underline;">........................................</div>
-    <div id="baNipPenerima">NIP. ..............................</div>
-</td>
-<td style="width: 34%; border: none;">
-    <div>Mengetahui, Pengurus Barang</div>
-    <div style="height: 65px;"></div>
-    <div id="baPengurus" style="font-weight: bold; text-decoration: underline;">........................................</div>
-    <div id="baNipPengurus">NIP. ..............................</div>
-</td>
+            <td style="width: 33%; border: none;">
+                <div>Penyerah (Ruangan Asal)</div>
+                <div style="height: 65px;"></div>
+                <div id="mutPenyerah" style="font-weight: bold; text-decoration: underline;">........................................</div>
+                <div id="mutNipPenyerah">NIP. ..............................</div>
+            </td>
+            <td style="width: 33%; border: none;">
+                <div>Penerima (Ruangan Tujuan)</div>
+                <div style="height: 65px;"></div>
+                <div id="mutPetugas" style="font-weight: bold; text-decoration: underline;">........................................</div>
+                <div id="mutNipPenerima">NIP. ..............................</div>
+            </td>
+            <td style="width: 34%; border: none;">
+                <div>Mengetahui, Pengurus Barang</div>
+                <div style="height: 65px;"></div>
+                <div id="mutPengurus" style="font-weight: bold; text-decoration: underline;">........................................</div>
+                <div id="mutNipPengurus">NIP. ..............................</div>
+            </td>
         </tr>
     </table>
-</div>
-    <div id="mutPrintSummary" style="margin-top: 8px; font-size: 9.5pt; font-weight: bold;"></div>
 </div>
 
     
@@ -1127,18 +1126,18 @@
 
         function resolvePhotoUrl(raw) {
             if (!raw) return '';
-            const val = raw.trim();
+            const val = String(raw).trim();
             const driveFileMatch = val.match(/drive\.google\.com\/file\/d\/([^\/\?]+)/i);
             if (driveFileMatch && driveFileMatch[1]) return `https://drive.google.com/thumbnail?id=${driveFileMatch[1]}&sz=w1000`;
             const driveOpenMatch = val.match(/drive\.google\.com\/open\?id=([^&]+)/i);
             if (driveOpenMatch && driveOpenMatch[1]) return `https://drive.google.com/thumbnail?id=${driveOpenMatch[1]}&sz=w1000`;
-            if (/^(https?:\/\/|data:image\/)/i.test(val)) return val;
+            if (/^https?:\/\//i.test(val) || /^data:image\/(png|jpe?g|webp|gif);base64,/i.test(val)) return val;
             if (APPSHEET_CONFIG.appId && val.includes('/')) {
                 const appNameParam = encodeURIComponent(APPSHEET_CONFIG.tableName);
                 const fileNameParam = encodeURIComponent(val);
                 return `https://www.appsheet.com/template/gettablefileurl?appName=${appNameParam}&tableName=${appNameParam}&fileName=${fileNameParam}`;
             }
-            return val;
+            return '';
         }
 
         function evaluateCalibrationStatus(rawVal) {
@@ -1785,6 +1784,9 @@ function printMutationReport() {
 
         async function executeMutation(event) {
             event.preventDefault();
+            const submitBtn = event.target.querySelector('button[type="submit"]');
+            if (submitBtn?.disabled) return;
+
             const idx = parseInt(document.getElementById('mutasiPilihBarang').value, 10);
             const targetRoom = document.getElementById('mutasiRuanganTujuan').value.trim();
             const qty = parseInt(document.getElementById('mutasiJumlah').value, 10);
@@ -1810,6 +1812,7 @@ function printMutationReport() {
             };
 
             try {
+                if (submitBtn) submitBtn.disabled = true;
                 updateSyncBadge('syncing', 'Menyimpan mutasi...');
                 await postAppSheetAction(APPSHEET_CONFIG.tableName, 'Edit', [{
                     [SIRET_KEY_COLUMN]: keyValue, 'Ruangan': targetRoom, 'Keterangan': updatedKeterangan
@@ -1834,6 +1837,8 @@ function printMutationReport() {
                 console.error(err);
                 updateSyncBadge('error', 'Gagal simpan mutasi');
                 alert(`Gagal menyimpan mutasi ke AppSheet:\n${err.message}`);
+            } finally {
+                if (submitBtn) submitBtn.disabled = false;
             }
         }
 
@@ -1885,84 +1890,6 @@ function printBeritaAcara(index) {
     window.addEventListener('afterprint', cleanup);
 
     setTimeout(() => window.print(), 150);
-}
-
-// 3. Ketatkan validasi URL foto (hanya http/https/data:image)
-function resolvePhotoUrl(raw) {
-    if (!raw) return ''; 
-    const val = String(raw).trim();
-    const driveFileMatch = val.match(/drive\.google\.com\/file\/d\/([^\/\?]+)/i);
-    if (driveFileMatch && driveFileMatch[1]) return `https://drive.google.com/thumbnail?id=${driveFileMatch[1]}&sz=w1000`;
-    const driveOpenMatch = val.match(/drive\.google\.com\/open\?id=([^&]+)/i);
-    if (driveOpenMatch && driveOpenMatch[1]) return `https://drive.google.com/thumbnail?id=${driveOpenMatch[1]}&sz=w1000`;
-    if (/^https?:\/\//i.test(val) || /^data:image\/(png|jpe?g|webp|gif);base64,/i.test(val)) return val;
-    if (APPSHEET_CONFIG.appId && val.includes('/')) {
-        const appNameParam = encodeURIComponent(APPSHEET_CONFIG.tableName);
-        const fileNameParam = encodeURIComponent(val);
-        return `https://www.appsheet.com/template/gettablefileurl?appName=${appNameParam}&tableName=${appNameParam}&fileName=${fileNameParam}`;
-    
-    return ''; }
-}
-
-// 4. Kunci tombol submit saat executeMutation berjalan (cegah double-submit)
-async function executeMutation(event) {
-    event.preventDefault();
-    const submitBtn = event.target.querySelector('button[type="submit"]');
-    if (submitBtn?.disabled) return;
-
-    const idx = parseInt(document.getElementById('mutasiPilihBarang').value, 10);
-    const targetRoom = document.getElementById('mutasiRuanganTujuan').value.trim();
-    const qty = parseInt(document.getElementById('mutasiJumlah').value, 10);
-    const dateVal = document.getElementById('mutasiTanggal').value;
-    const picVal = document.getElementById('mutasiPetugas').value.trim();
-    const noteVal = document.getElementById('mutasiCatatan').value.trim();
-
-    const item = allAssets[idx];
-    if (!item || !targetRoom || isNaN(qty) || qty < 1) return;
-    if (qty > item.jumlah) { alert(`Jumlah mutasi melebihi stok tersedia (${item.jumlah} unit).`); return; }
-    if (item.ruangan.toLowerCase() === targetRoom.toLowerCase()) { alert('Ruangan tujuan harus berbeda dari ruangan asal.'); return; }
-
-    const keyValue = (item._rawRow && item._rawRow[SIRET_KEY_COLUMN]) || item.kodeBarang;
-    if (!keyValue) { alert(`Kolom Key (${SIRET_KEY_COLUMN}) kosong.`); return; }
-
-    const originRoom = item.ruangan;
-    const mutationNote = `Mutasi dari ${originRoom} ke ${targetRoom} (${qty} unit, ${dateVal})${noteVal ? ' - ' + noteVal : ''}`;
-    const updatedKeterangan = item.keterangan ? `${item.keterangan} | ${mutationNote}` : mutationNote;
-
-    const historyEntry = {
-        tanggal: dateVal, namaBarang: item.namaBarang || '-', kodeBarang: item.kodeBarang || '-',
-        asal: originRoom, tujuan: targetRoom, jumlah: qty, petugas: picVal || '-', catatan: noteVal || '-'
-    };
-
-    try {
-        if (submitBtn) submitBtn.disabled = true;
-        updateSyncBadge('syncing', 'Menyimpan mutasi...');
-        await postAppSheetAction(APPSHEET_CONFIG.tableName, 'Edit', [{
-            [SIRET_KEY_COLUMN]: keyValue, 'Ruangan': targetRoom, 'Keterangan': updatedKeterangan
-        }]);
-        if (APPSHEET_CONFIG.historyTableName) {
-            await postAppSheetAction(APPSHEET_CONFIG.historyTableName, 'Add', [{
-                'Tanggal': historyEntry.tanggal, 'Kode Barang': historyEntry.kodeBarang, 'Nama Barang': historyEntry.namaBarang,
-                'Ruangan Asal': historyEntry.asal, 'Ruangan Tujuan': historyEntry.tujuan, 'Jumlah': historyEntry.jumlah,
-                'Penanggung Jawab': historyEntry.petugas, 'Catatan': historyEntry.catatan
-            }]);
-        }
-        item.ruangan = targetRoom;
-        item.keterangan = updatedKeterangan;
-        mutationHistory.unshift(historyEntry);
-        saveMutationHistoryLocal();
-        populateDynamicFilters();
-        applyFilters(false);
-        renderMutationHistory();
-        closeMutationModal();
-        updateSyncBadge('live', 'Live Sync', new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
-    } catch (err) {
-        console.error(err);
-        updateSyncBadge('error', 'Gagal simpan mutasi');
-        alert(`Gagal menyimpan mutasi ke AppSheet:\n${err.message}`);
-    } finally {
-        if (submitBtn) submitBtn.disabled = false;
-    }
 }
 
        function renderMutationHistory() {
