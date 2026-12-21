@@ -1971,7 +1971,8 @@ async function executeMutation(event) {
 
     if (badge) badge.textContent = `${rows.length} Mutasi`;
     if (sideBadge) sideBadge.textContent = allRows.length;
-    if (!tbody) return;
+    if (!tbody) return; 
+        }
 
     if (rows.length === 0) {
         const pesan = allRows.length === 0
