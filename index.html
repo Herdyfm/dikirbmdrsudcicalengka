@@ -1848,27 +1848,32 @@ function printMutationReport() {
             } catch (e) {}
             renderMutationHistory();
         }
+function printBeritaAcara(index) {
+    const row = Array.isArray(mutationHistory) ? mutationHistory[index] : null;
+    if (!row) return;
 
-        function printBeritaAcara(index) {
-    const row = mutationHistory[index];
-    if (!row) return; }
-        {
+    const setText = (id, value) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = value;
+    };
 
     const cleanDate = String(row.tanggal || '').replace(/[^0-9]/g, '') || 'MUT';
-    document.getElementById('baNoSurat').textContent = `BA-MUT/${cleanDate}/${String(index + 1).padStart(3, '0')}`;
-    document.getElementById('baTanggal').textContent = row.tanggal || '-';
-    document.getElementById('baAsal').textContent = row.asal || '-';
-    document.getElementById('baTujuan').textContent = row.tujuan || '-';
-    document.getElementById('baKode').textContent = row.kodeBarang || '-';
-    document.getElementById('baNama').textContent = row.namaBarang || '-';
-    document.getElementById('baJumlah').textContent = row.jumlah ?? 0;
-    document.getElementById('baCatatan').textContent = row.catatan || '-';
-
-    document.getElementById('baPenyerah').textContent = '........................................';
-    document.getElementById('baPetugas').textContent = row.petugas && row.petugas !== '-' ? row.petugas : '........................................';
-    document.getElementById('baPengurus').textContent = document.getElementById('printInputNamaPengurus')?.value.trim() || '........................................';
     const nipPengurus = document.getElementById('printInputNipPengurus')?.value.trim();
-    document.getElementById('baNipPengurus').textContent = nipPengurus ? `NIP. ${nipPengurus}` : 'NIP. ..............................';
+    const namaPengurus = document.getElementById('printInputNamaPengurus')?.value.trim();
+
+    setText('baNoSurat', `BA-MUT/${cleanDate}/${String(index + 1).padStart(3, '0')}`);
+    setText('baTanggal', row.tanggal || '-');
+    setText('baAsal', row.asal || '-');
+    setText('baTujuan', row.tujuan || '-');
+    setText('baKode', row.kodeBarang || '-');
+    setText('baNama', row.namaBarang || '-');
+    setText('baJumlah', row.jumlah ?? 0);
+    setText('baCatatan', row.catatan || '-');
+
+    setText('baPenyerah', '........................................');
+    setText('baPetugas', row.petugas && row.petugas !== '-' ? row.petugas : '........................................');
+    setText('baPengurus', namaPengurus || '........................................');
+    setText('baNipPengurus', nipPengurus ? `NIP. ${nipPengurus}` : 'NIP. ..............................');
 
     document.body.classList.remove('print-mode-kir', 'print-mode-mut');
     document.body.classList.add('print-mode-ba');
