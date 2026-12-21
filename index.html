@@ -1883,7 +1883,9 @@ function printMutationReport() {
 
 // 3. Ketatkan validasi URL foto (hanya http/https/data:image)
 function resolvePhotoUrl(raw) {
-    if (!raw) return '';
+    if (!raw) return ''; 
+}
+        {
     const val = String(raw).trim();
     const driveFileMatch = val.match(/drive\.google\.com\/file\/d\/([^\/\?]+)/i);
     if (driveFileMatch && driveFileMatch[1]) return `https://drive.google.com/thumbnail?id=${driveFileMatch[1]}&sz=w1000`;
@@ -1894,8 +1896,8 @@ function resolvePhotoUrl(raw) {
         const appNameParam = encodeURIComponent(APPSHEET_CONFIG.tableName);
         const fileNameParam = encodeURIComponent(val);
         return `https://www.appsheet.com/template/gettablefileurl?appName=${appNameParam}&tableName=${appNameParam}&fileName=${fileNameParam}`;
-    }
-    return '';
+    
+    return ''; }
 }
 
 // 4. Kunci tombol submit saat executeMutation berjalan (cegah double-submit)
