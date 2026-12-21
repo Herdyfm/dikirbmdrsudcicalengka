@@ -486,7 +486,7 @@
                                 </thead>
                                 <tbody id="mutationHistoryBody" class="divide-y divide-slate-100 text-xs text-slate-700">
                                     <tr>
-                                        <td colspan="6" class="py-8 px-4 text-center text-slate-400 italic">
+                                        <td colspan="7" class="py-8 px-4 text-center text-slate-400 italic">
                                             Belum ada data mutasi barang yang tercatat.
                                         </td>
                                     </tr>
@@ -893,11 +893,8 @@
         </thead>
         <tbody id="mutPrintTableBody"></tbody>
     </table>
-
-    <div id="mutPrintSummary" style="margin-top: 8px; font-size: 9.5pt; font-weight: bold;"></div>
-</div>
-
-      <table class="signature-grid" style="width: 100%; border: none; font-size: 10pt; text-align: center; margin-top: 28px;">
+        
+  <table class="signature-grid" style="width: 100%; border: none; font-size: 10pt; text-align: center; margin-top: 28px;">
         <tr>
            <td style="width: 33%; border: none;">
     <div>Penyerah (Ruangan Asal)</div>
@@ -920,6 +917,10 @@
         </tr>
     </table>
 </div>
+    <div id="mutPrintSummary" style="margin-top: 8px; font-size: 9.5pt; font-weight: bold;"></div>
+</div>
+
+    
 
 
     <!-- =========================================================================
@@ -1861,11 +1862,14 @@ function printMutationReport() {
     document.getElementById('baNama').textContent = row.namaBarang || '-';
     document.getElementById('baJumlah').textContent = row.jumlah ?? 0;
     document.getElementById('baCatatan').textContent = row.catatan || '-';
-    document.getElementById('baPetugas').textContent = '.................................';
-    document.getElementById('baPengurus').textContent = 'Nama Pengurus Barang';
-    document.getElementById('baNipPengurus').textContent = 'NIP..........................';
 
-    document.body.classList.remove('print-mode-kir');
+    document.getElementById('baPenyerah').textContent = '........................................';
+    document.getElementById('baPetugas').textContent = row.petugas && row.petugas !== '-' ? row.petugas : '........................................';
+    document.getElementById('baPengurus').textContent = document.getElementById('printInputNamaPengurus')?.value.trim() || '........................................';
+    const nipPengurus = document.getElementById('printInputNipPengurus')?.value.trim();
+    document.getElementById('baNipPengurus').textContent = nipPengurus ? `NIP. ${nipPengurus}` : 'NIP. ..............................';
+
+    document.body.classList.remove('print-mode-kir', 'print-mode-mut');
     document.body.classList.add('print-mode-ba');
 
     const cleanup = () => {
@@ -1877,7 +1881,88 @@ function printMutationReport() {
     setTimeout(() => window.print(), 150);
 }
 
+// 3. Ketatkan validasi URL foto (hanya http/https/data:image)
+function resolvePhotoUrl(raw) {
+    if (!raw) return '';
+    const val = String(raw).trim();
+    const driveFileMatch = val.match(/drive\.google\.com\/file\/d\/([^\/\?]+)/i);
+    if (driveFileMatch && driveFileMatch[1]) return `https://drive.google.com/thumbnail?id=${driveFileMatch[1]}&sz=w1000`;
+    const driveOpenMatch = val.match(/drive\.google\.com\/open\?id=([^&]+)/i);
+    if (driveOpenMatch && driveOpenMatch[1]) return `https://drive.google.com/thumbnail?id=${driveOpenMatch[1]}&sz=w1000`;
+    if (/^https?:\/\//i.test(val) || /^data:image\/(png|jpe?g|webp|gif);base64,/i.test(val)) return val;
+    if (APPSHEET_CONFIG.appId && val.includes('/')) {
+        const appNameParam = encodeURIComponent(APPSHEET_CONFIG.tableName);
+        const fileNameParam = encodeURIComponent(val);
+        return `https://www.appsheet.com/template/gettablefileurl?appName=${appNameParam}&tableName=${appNameParam}&fileName=${fileNameParam}`;
+    }
+    return '';
+}
+
+// 4. Kunci tombol submit saat executeMutation berjalan (cegah double-submit)
+async function executeMutation(event) {
+    event.preventDefault();
+    const submitBtn = event.target.querySelector('button[type="submit"]');
+    if (submitBtn?.disabled) return;
+
+    const idx = parseInt(document.getElementById('mutasiPilihBarang').value, 10);
+    const targetRoom = document.getElementById('mutasiRuanganTujuan').value.trim();
+    const qty = parseInt(document.getElementById('mutasiJumlah').value, 10);
+    const dateVal = document.getElementById('mutasiTanggal').value;
+    const picVal = document.getElementById('mutasiPetugas').value.trim();
+    const noteVal = document.getElementById('mutasiCatatan').value.trim();
+
+    const item = allAssets[idx];
+    if (!item || !targetRoom || isNaN(qty) || qty < 1) return;
+    if (qty > item.jumlah) { alert(`Jumlah mutasi melebihi stok tersedia (${item.jumlah} unit).`); return; }
+    if (item.ruangan.toLowerCase() === targetRoom.toLowerCase()) { alert('Ruangan tujuan harus berbeda dari ruangan asal.'); return; }
+
+    const keyValue = (item._rawRow && item._rawRow[SIRET_KEY_COLUMN]) || item.kodeBarang;
+    if (!keyValue) { alert(`Kolom Key (${SIRET_KEY_COLUMN}) kosong.`); return; }
+
+    const originRoom = item.ruangan;
+    const mutationNote = `Mutasi dari ${originRoom} ke ${targetRoom} (${qty} unit, ${dateVal})${noteVal ? ' - ' + noteVal : ''}`;
+    const updatedKeterangan = item.keterangan ? `${item.keterangan} | ${mutationNote}` : mutationNote;
+
+    const historyEntry = {
+        tanggal: dateVal, namaBarang: item.namaBarang || '-', kodeBarang: item.kodeBarang || '-',
+        asal: originRoom, tujuan: targetRoom, jumlah: qty, petugas: picVal || '-', catatan: noteVal || '-'
+    };
+
+    try {
+        if (submitBtn) submitBtn.disabled = true;
+        updateSyncBadge('syncing', 'Menyimpan mutasi...');
+        await postAppSheetAction(APPSHEET_CONFIG.tableName, 'Edit', [{
+            [SIRET_KEY_COLUMN]: keyValue, 'Ruangan': targetRoom, 'Keterangan': updatedKeterangan
+        }]);
+        if (APPSHEET_CONFIG.historyTableName) {
+            await postAppSheetAction(APPSHEET_CONFIG.historyTableName, 'Add', [{
+                'Tanggal': historyEntry.tanggal, 'Kode Barang': historyEntry.kodeBarang, 'Nama Barang': historyEntry.namaBarang,
+                'Ruangan Asal': historyEntry.asal, 'Ruangan Tujuan': historyEntry.tujuan, 'Jumlah': historyEntry.jumlah,
+                'Penanggung Jawab': historyEntry.petugas, 'Catatan': historyEntry.catatan
+            }]);
+        }
+        item.ruangan = targetRoom;
+        item.keterangan = updatedKeterangan;
+        mutationHistory.unshift(historyEntry);
+        saveMutationHistoryLocal();
+        populateDynamicFilters();
+        applyFilters(false);
+        renderMutationHistory();
+        closeMutationModal();
+        updateSyncBadge('live', 'Live Sync', new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
+    } catch (err) {
+        console.error(err);
+        updateSyncBadge('error', 'Gagal simpan mutasi');
+        alert(`Gagal menyimpan mutasi ke AppSheet:\n${err.message}`);
+    } finally {
+        if (submitBtn) submitBtn.disabled = false;
+    }
+}
+
        function renderMutationHistory() {
+    populateMutationRoomFilter(); 
+       }
+        {
     const tbody = document.getElementById('mutationHistoryBody');
     const badge = document.getElementById('mutationCountBadge');
     const sideBadge = document.getElementById('sidebarMutationCount');
