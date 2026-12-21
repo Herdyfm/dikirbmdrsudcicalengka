@@ -1963,7 +1963,6 @@ async function executeMutation(event) {
        function renderMutationHistory() {
     populateMutationRoomFilter(); 
        
-        {
     const tbody = document.getElementById('mutationHistoryBody');
     const badge = document.getElementById('mutationCountBadge');
     const sideBadge = document.getElementById('sidebarMutationCount');
@@ -1973,7 +1972,7 @@ async function executeMutation(event) {
     if (badge) badge.textContent = `${rows.length} Mutasi`;
     if (sideBadge) sideBadge.textContent = allRows.length;
     if (!tbody) return; 
-        }
+        
 
     if (rows.length === 0) {
         const pesan = allRows.length === 0
