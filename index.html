@@ -1851,7 +1851,8 @@ function printMutationReport() {
 
         function printBeritaAcara(index) {
     const row = mutationHistory[index];
-    if (!row) return;
+    if (!row) return; }
+        {
 
     const cleanDate = String(row.tanggal || '').replace(/[^0-9]/g, '') || 'MUT';
     document.getElementById('baNoSurat').textContent = `BA-MUT/${cleanDate}/${String(index + 1).padStart(3, '0')}`;
@@ -1884,8 +1885,6 @@ function printMutationReport() {
 // 3. Ketatkan validasi URL foto (hanya http/https/data:image)
 function resolvePhotoUrl(raw) {
     if (!raw) return ''; 
-}
-        {
     const val = String(raw).trim();
     const driveFileMatch = val.match(/drive\.google\.com\/file\/d\/([^\/\?]+)/i);
     if (driveFileMatch && driveFileMatch[1]) return `https://drive.google.com/thumbnail?id=${driveFileMatch[1]}&sz=w1000`;
@@ -1963,7 +1962,7 @@ async function executeMutation(event) {
 
        function renderMutationHistory() {
     populateMutationRoomFilter(); 
-       }
+       
         {
     const tbody = document.getElementById('mutationHistoryBody');
     const badge = document.getElementById('mutationCountBadge');
