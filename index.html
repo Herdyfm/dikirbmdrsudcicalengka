@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>DIKIR RS Cicalengka</title>
-   <link rel="icon" type="image/png" sizes="32x28" href="https://herdyfm.github.io/dikirbmdrsudcicalengka/assets/favicon.png?v=2">
-<link rel="shortcut icon" type="image/png" href="https://herdyfm.github.io/dikirbmdrsudcicalengka/assets/favicon.png?v=2">
-<link rel="apple-touch-icon" href="https://herdyfm.github.io/dikirbmdrsudcicalengka/assets/favicon.png?v=2">
+    <link rel="icon" type="image/png" sizes="32x28" href="https://herdyfm.github.io/dikirbmdrsudcicalengka/assets/favicon.png?v=2">
+    <link rel="shortcut icon" type="image/png" href="https://herdyfm.github.io/dikirbmdrsudcicalengka/assets/favicon.png?v=2">
+    <link rel="apple-touch-icon" href="https://herdyfm.github.io/dikirbmdrsudcicalengka/assets/favicon.png?v=2">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter & Plus Jakarta Sans -->
@@ -25,13 +25,19 @@
                         display: ['Plus Jakarta Sans', 'sans-serif'],
                     },
                     colors: {
-                        drive: {
-                            50: '#ecfdf5',
-                            100: '#d1fae5',
-                            500: '#34d399',
-                            600: '#10b981',
-                            700: '#059669',
-                            800: '#047857',
+                        brand: {
+                            50: '#f3f1fb',
+                            100: '#e9e5f7',
+                            200: '#d5cdef',
+                            500: '#6c63c4',
+                            600: '#4a419e',
+                            700: '#3a3280',
+                            800: '#2d2666',
+                        },
+                        aqua: {
+                            100: '#dcf4f9',
+                            400: '#60c3d9',
+                            500: '#3fb0cb',
                         }
                     }
                 }
@@ -40,19 +46,30 @@
     </script>
 
     <style>
+        /* Background gradient ala referensi Clean SaaS Fintech */
+        body {
+            background:
+                radial-gradient(circle at 12% 18%, rgba(45, 212, 191, 0.55) 0%, transparent 42%),
+                radial-gradient(circle at 0% 85%, rgba(251, 191, 36, 0.35) 0%, transparent 38%),
+                radial-gradient(circle at 85% 20%, rgba(74, 65, 158, 0.45) 0%, transparent 45%),
+                radial-gradient(circle at 75% 95%, rgba(192, 132, 252, 0.45) 0%, transparent 45%),
+                linear-gradient(135deg, #0d9488 0%, #3b82f6 48%, #7e22ce 100%);
+            background-attachment: fixed;
+        }
+
         ::-webkit-scrollbar {
-            width: 7px;
-            height: 7px;
+            width: 6px;
+            height: 6px;
         }
         ::-webkit-scrollbar-track {
-            background: #f1f5f9;
+            background: #f3f1fb;
         }
         ::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
+            background: #c7bfe6;
             border-radius: 9999px;
         }
         ::-webkit-scrollbar-thumb:hover {
-            background: #94a3b8;
+            background: #9f93d6;
         }
 
         @keyframes livePulse {
@@ -63,346 +80,334 @@
             animation: livePulse 2s infinite ease-in-out;
         }
 
-        /* Folder-tab accent card ala referensi */
-        .folder-card {
-            position: relative;
-            border-radius: 1rem;
-            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        /* Kartu ringkasan ala referensi */
+        .summary-card {
+            background: #ffffff;
+            border-radius: 1.25rem;
+            box-shadow: 0 10px 28px -10px rgba(74, 65, 158, 0.14);
+            border: 1px solid rgba(213, 205, 239, 0.55);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
         }
-        .folder-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 12px 24px -10px rgba(16, 185, 129, 0.28);
+        .summary-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 18px 34px -12px rgba(74, 65, 158, 0.24);
+        }
+
+        /* Kartu aset gelap ungu seperti kartu kredit di referensi */
+        .hero-asset-card {
+            background: linear-gradient(135deg, #252048 0%, #3b3375 60%, #4a419e 100%);
+            box-shadow: 0 14px 28px -10px rgba(37, 32, 72, 0.45);
+        }
+
+        /* Floating row hover */
+        .tx-row {
+            transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+        }
+        .tx-row:hover {
+            background-color: #ffffff;
+            box-shadow: 0 10px 24px -12px rgba(74, 65, 158, 0.22);
         }
 
         /* =====================================================================
            PRINT STYLESHEET (KHUSUS DOKUMEN KARTU INVENTARIS RUANGAN RESMI)
            ===================================================================== */
-     #printArea, #baPrintArea, #mutPrintArea { display: none; }
+        #printArea, #baPrintArea, #mutPrintArea { display: none; }
 
-@page {
-    size: A4 portrait;
-    margin: 10mm 8mm;
-}
+        @page {
+            size: A4 portrait;
+            margin: 10mm 8mm;
+        }
 
-@page print-kir {
-    size: A4 landscape;
-    margin: 8mm 8mm;
-}
+        @page print-kir {
+            size: A4 landscape;
+            margin: 8mm 8mm;
+        }
 
-@media print {
-    html, body {
-        width: 100% !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        background: #ffffff !important;
-        color: #000000 !important;
-        font-family: 'Times New Roman', Times, serif !important;
-        font-size: 10pt;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-    }
+        @media print {
+            html, body {
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #ffffff !important;
+                color: #000000 !important;
+                font-family: 'Times New Roman', Times, serif !important;
+                font-size: 10pt;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
 
-    #printArea, #baPrintArea, #mutPrintArea {
-        box-sizing: border-box !important;
-    }
+            #printArea, #baPrintArea, #mutPrintArea {
+                box-sizing: border-box !important;
+            }
 
-    body.print-mode-ba #baPrintArea,
-    body.print-mode-mut #mutPrintArea {
-        display: block !important;
-        width: 100% !important;
-        padding-right: 2mm !important;
-    }
+            body.print-mode-ba #baPrintArea,
+            body.print-mode-mut #mutPrintArea {
+                display: block !important;
+                width: 100% !important;
+                padding-right: 2mm !important;
+            }
 
-    body.print-mode-ba .print-table,
-    body.print-mode-mut .print-table {
-        box-sizing: border-box !important;
-        width: 100% !important;
-        table-layout: auto !important;
-    }
+            body.print-mode-ba .print-table,
+            body.print-mode-mut .print-table {
+                box-sizing: border-box !important;
+                width: 100% !important;
+                table-layout: auto !important;
+            }
 
-    body.print-mode-ba .print-table th,
-    body.print-mode-ba .print-table td,
-    body.print-mode-mut .print-table th,
-    body.print-mode-mut .print-table td {
-        box-sizing: border-box !important;
-        overflow-wrap: anywhere;
-        word-break: break-word;
-    }
+            body.print-mode-ba .print-table th,
+            body.print-mode-ba .print-table td,
+            body.print-mode-mut .print-table th,
+            body.print-mode-mut .print-table td {
+                box-sizing: border-box !important;
+                overflow-wrap: anywhere;
+                word-break: break-word;
+            }
 
-    #webInterface, #printModal, #baPrintModal, #detailModal, #mutationModal {
-        display: none !important;
-    }
+            #webInterface, #printModal, #baPrintModal, #detailModal, #mutationModal {
+                display: none !important;
+            }
 
-    body.print-mode-kir { page: print-kir; }
-    body.print-mode-kir #printArea { display: block !important; width: 100% !important; max-width: none !important; }
-    body.print-mode-kir #baPrintArea,
-    body.print-mode-kir #mutPrintArea { display: none !important; }
+            body.print-mode-kir { page: print-kir; }
+            body.print-mode-kir #printArea { display: block !important; width: 100% !important; max-width: none !important; }
+            body.print-mode-kir #baPrintArea,
+            body.print-mode-kir #mutPrintArea { display: none !important; }
 
-    body.print-mode-ba #baPrintArea { display: block !important; width: 100% !important; }
-    body.print-mode-ba #printArea,
-    body.print-mode-ba #mutPrintArea { display: none !important; }
+            body.print-mode-ba #baPrintArea { display: block !important; width: 100% !important; }
+            body.print-mode-ba #printArea,
+            body.print-mode-ba #mutPrintArea { display: none !important; }
 
-    body.print-mode-mut #mutPrintArea { display: block !important; width: 100% !important; }
-    body.print-mode-mut #printArea,
-    body.print-mode-mut #baPrintArea { display: none !important; }
+            body.print-mode-mut #mutPrintArea { display: block !important; width: 100% !important; }
+            body.print-mode-mut #printArea,
+            body.print-mode-mut #baPrintArea { display: none !important; }
 
-    body.print-mode-kir .print-table {
-        width: 100% !important;
-        table-layout: fixed !important;
-        font-size: 7.5pt !important;
-        margin-top: 6px !important;
-    }
-    body.print-mode-kir .print-table th,
-    body.print-mode-kir .print-table td {
-        padding: 3px 4px !important;
-        word-break: break-word;
-        overflow-wrap: anywhere;
-    }
-}
+            body.print-mode-kir .print-table {
+                width: 100% !important;
+                table-layout: fixed !important;
+                font-size: 7.5pt !important;
+                margin-top: 6px !important;
+            }
+            body.print-mode-kir .print-table th,
+            body.print-mode-kir .print-table td {
+                padding: 3px 4px !important;
+                word-break: break-word;
+                overflow-wrap: anywhere;
+            }
+        }
 
-.print-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 9pt; }
-.print-table th, .print-table td { border: 1px solid #000000; padding: 5px 6px; vertical-align: top; }
-.print-table th { background-color: #e2e8f0 !important; font-weight: bold; text-align: center; text-transform: uppercase; }
-.print-table tr { page-break-inside: avoid; }
-.signature-grid { page-break-inside: avoid; margin-top: 24px; }
+        .print-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 9pt; }
+        .print-table th, .print-table td { border: 1px solid #000000; padding: 5px 6px; vertical-align: top; }
+        .print-table th { background-color: #e2e8f0 !important; font-weight: bold; text-align: center; text-transform: uppercase; }
+        .print-table tr { page-break-inside: avoid; }
+        .signature-grid { page-break-inside: avoid; margin-top: 24px; }
     </style>
 </head>
-<body class="bg-[#e4f5ea] text-slate-800 antialiased selection:bg-amber-200 selection:text-emerald-950 p-0 sm:p-3 lg:p-5 min-h-screen">
+<body class="text-slate-800 antialiased selection:bg-brand-200 selection:text-brand-800 p-2 sm:p-4 lg:p-7 min-h-screen">
 
     <!-- =========================================================================
-         FRAME UTAMA ALA REFERENSI (FLOATING SHELL + SIDEBAR BIRU MELENGKUNG)
+         FRAME UTAMA ALA REFERENSI (FLOATING ICON RAIL + WHITE SHELL + LAVENDER PANEL)
          ========================================================================= -->
-    <div id="webInterface" class="max-w-[1440px] mx-auto bg-white sm:rounded-[28px] shadow-[0_24px_60px_-15px_rgba(15,23,42,0.22)] border border-white/80 overflow-hidden min-h-[calc(100vh-2.5rem)] flex flex-col">
+    <div id="webInterface" class="max-w-[1460px] mx-auto relative flex items-stretch">
 
-        <!-- TOP BAR -->
-        <header class="h-16 sm:h-[70px] px-4 sm:px-6 bg-white border-b border-slate-100 flex items-center justify-between gap-4 sticky top-0 z-30">
-            <!-- Brand -->
-            <div class="flex items-center gap-3 shrink-0">
-                <button onclick="toggleMobileSidebar()" class="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100">
-                    <i data-lucide="menu" class="w-5 h-5"></i>
+        <!-- Mobile Sidebar Backdrop -->
+        <div id="mobileSidebarBackdrop" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-slate-900/45 backdrop-blur-xs z-40 hidden lg:hidden"></div>
+
+        <!-- FLOATING VERTICAL PURPLE ICON RAIL (ALA REFERENSI) -->
+        <aside id="mainSidebar" class="fixed lg:sticky top-4 lg:top-7 left-3 lg:left-0 z-50 w-[68px] shrink-0 lg:-mr-6 lg:my-8 self-start bg-[#4a419e] text-white rounded-full shadow-[0_20px_45px_-10px_rgba(45,38,102,0.55)] flex flex-col items-center py-6 gap-5 transition-transform duration-200 -translate-x-[150%] lg:translate-x-0">
+            <!-- Logo RSUD inside Rail -->
+            <div class="w-10 h-10 rounded-full bg-white p-1.5 shadow-md flex items-center justify-center shrink-0" title="DIKIR BMD RSUD Cicalengka">
+                <img src="https://herdyfm.github.io/dikirbmdrsudcicalengka/assets/logorsudcclk.png" alt="Logo RSUD Cicalengka" class="w-full h-full object-contain">
+            </div>
+
+            <div class="w-6 h-px bg-white/20"></div>
+
+            <!-- Icon Nav -->
+            <nav class="flex flex-col items-center gap-3 w-full">
+                <button onclick="switchSection('inventory')" id="navInventory" title="Inventaris KIR" class="w-11 h-11 rounded-full bg-white/20 text-white flex items-center justify-center transition-all hover:bg-white/30">
+                    <i data-lucide="layout-grid" class="w-5 h-5"></i>
                 </button>
-               <div class="w-9 h-9 rounded-xl bg-white ring-1 ring-emerald-200 flex items-center justify-center shadow-md shadow-emerald-500/15 overflow-hidden p-1 shrink-0">
-    <img src="https://herdyfm.github.io/dikirbmdrsudcicalengka/assets/logorsudcclk.png" alt="Logo RSUD Cicalengka" class="w-full h-full object-contain">
-</div>
-                <div class="leading-tight">
-                    <span class="font-display font-extrabold text-slate-900 text-sm sm:text-base tracking-tight block">
-                        DIKIR BMD
-                    </span>
-                    <span class="text-[11px] text-slate-400 hidden sm:block">Rumah Sakit Umum Daerah Cicalengka</span>
-                </div>
-            </div>
-
-            <!-- Search Pill (Ala Referensi) -->
-            <div class="flex-1 max-w-xl mx-2">
-                <div class="relative flex items-center">
-                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-4 pointer-events-none"></i>
-                    <input
-                        type="text"
-                        id="filterNamaBarang"
-                        oninput="applyFilters()"
-                        placeholder="Cari nama barang, kode, merk, no seri, ruangan..."
-                        class="w-full rounded-full bg-slate-100/90 hover:bg-slate-100 focus:bg-white border border-transparent focus:border-emerald-400 pl-10 pr-4 py-2 text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:ring-4 focus:ring-emerald-500/15 outline-none transition-all"
-                    >
-                </div>
-            </div>
-
-            <!-- Right Controls -->
-            <div class="flex items-center gap-2 shrink-0">
-                <div id="syncStatusBadge" class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200/70">
-                    <span class="relative flex h-2 w-2">
-                        <span id="syncDotPing" class="live-dot absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
-                        <span id="syncDotSolid" class="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
-                    </span>
-                    <span id="syncStatusText">Menghubungkan...</span>
-                    <span id="lastUpdatedTime" class="text-[11px] font-mono text-slate-400 border-l border-slate-300 pl-2">--:--:--</span>
-                </div>
-
-                <button onclick="fetchAppSheetData(true)" id="btnRefresh" title="Sinkronisasi Ulang" class="p-2 rounded-full bg-emerald-50 hover:bg-amber-100 text-emerald-700 hover:text-amber-800 transition-colors">
-                    <i data-lucide="refresh-cw" id="refreshIcon" class="w-4 h-4"></i>
+                <button onclick="switchSection('mutations')" id="navMutations" title="Riwayat Mutasi" class="relative w-11 h-11 rounded-full text-brand-100 hover:text-white hover:bg-white/15 flex items-center justify-center transition-all">
+                    <i data-lucide="history" class="w-5 h-5"></i>
+                    <span id="sidebarMutationCount" class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-amber-300 text-brand-800 text-[10px] font-bold flex items-center justify-center shadow">0</span>
                 </button>
+                <button onclick="openMutationModal()" title="Tambah Mutasi Barang" class="w-11 h-11 rounded-full text-brand-100 hover:text-white hover:bg-white/15 flex items-center justify-center transition-all">
+                    <i data-lucide="arrow-left-right" class="w-5 h-5"></i>
+                </button>
+                <button onclick="openPrintModal()" title="Cetak Format KIR" class="w-11 h-11 rounded-full text-brand-100 hover:text-white hover:bg-white/15 flex items-center justify-center transition-all">
+                    <i data-lucide="printer" class="w-5 h-5"></i>
+                </button>
+                <button onclick="quickFilterExpired(); switchSection('inventory');" title="Kalibrasi Kadaluarsa" class="w-11 h-11 rounded-full text-rose-200 hover:text-white hover:bg-rose-500/40 flex items-center justify-center transition-all">
+                    <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                </button>
+                <button onclick="resetFilters(); switchSection('inventory');" title="Reset Semua Filter" class="w-11 h-11 rounded-full text-brand-100 hover:text-white hover:bg-white/15 flex items-center justify-center transition-all">
+                    <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
+                </button>
+            </nav>
 
-                <div class="hidden sm:flex items-center gap-2 pl-1">
-                    <div class="text-right leading-tight">
-                        <div class="text-xs font-semibold text-slate-800">Cicalengka </div>
-                        <div id="todayDateDisplay" class="text-[10px] text-slate-400">-</div>
-                    </div>
-                    
-                </div>
-            </div>
-        </header>
+            <div class="w-6 h-px bg-white/20 mt-auto"></div>
 
-        <!-- BODY SPLIT: SIDEBAR MELENGKUNG + KONTEN UTAMA -->
-        <div class="flex-1 flex relative">
+            <!-- Refresh Trigger -->
+            <button onclick="fetchAppSheetData(true)" id="btnRefresh" title="Sinkronisasi Ulang" class="w-11 h-11 rounded-full text-brand-100 hover:text-white hover:bg-white/15 flex items-center justify-center transition-all">
+                <i data-lucide="refresh-cw" id="refreshIcon" class="w-5 h-5"></i>
+            </button>
+        </aside>
 
-            <!-- Mobile Sidebar Backdrop -->
-            <div id="mobileSidebarBackdrop" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-slate-900/40 z-30 hidden lg:hidden"></div>
+        <!-- MAIN FLOATING WHITE CONTAINER -->
+        <div class="flex-1 min-w-0 bg-white/95 backdrop-blur-sm rounded-[28px] sm:rounded-[32px] shadow-[0_28px_70px_-15px_rgba(30,27,75,0.35)] border border-white/80 overflow-hidden flex flex-col xl:flex-row">
 
-            <!-- SIDEBAR -->
-            <aside id="mainSidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 shrink-0 bg-gradient-to-b from-emerald-500 via-emerald-600 to-teal-700 text-white lg:rounded-tr-[36px] flex flex-col justify-between p-5 transition-transform duration-200 -translate-x-full lg:translate-x-0">
-                <div class="space-y-6">
-                    <!-- Primary Action Pill -->
-                    <div class="space-y-2.5">
-                        <button onclick="openMutationModal()" class="w-full py-2.5 px-4 rounded-full bg-amber-300 text-emerald-950 hover:bg-amber-200 font-bold text-xs sm:text-sm shadow-lg shadow-emerald-950/20 flex items-center justify-center gap-2 transition-all active:scale-[0.98]">
-                            <i data-lucide="arrow-left-right" class="w-4 h-4 text-rose-600"></i>
-                            <span>Mutasi Barang</span>
+            <!-- KOLOM TENGAH (KONTEN UTAMA) -->
+            <div class="flex-1 min-w-0 lg:pl-10 p-5 sm:p-7 lg:p-8 flex flex-col gap-6">
+
+                <!-- TOP BAR -->
+                <header class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div class="flex items-center gap-3">
+                        <button onclick="toggleMobileSidebar()" class="lg:hidden p-2 rounded-xl bg-brand-50 text-brand-600 hover:bg-brand-100">
+                            <i data-lucide="menu" class="w-5 h-5"></i>
                         </button>
-                        <button onclick="openPrintModal()" class="w-full py-2 px-4 rounded-full bg-white/15 hover:bg-rose-500/80 border border-white/25 text-white font-medium text-xs flex items-center justify-center gap-2 transition-colors">
-                            <i data-lucide="printer" class="w-3.5 h-3.5 text-amber-200"></i>
-                            <span>Cetak Format KIR</span>
-                        </button>
-                    </div>
-
-                    <!-- Navigation Links -->
-                    <nav class="space-y-1 text-sm">
-                        <button onclick="switchSection('inventory')" id="navInventory" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-white/20 text-white font-semibold transition-colors">
-                            <i data-lucide="hard-drive" class="w-4 h-4 text-amber-200"></i>
-                            <span>Inventaris</span>
-                        </button>
-                        <button onclick="switchSection('mutations')" id="navMutations" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-emerald-50 hover:bg-white/15 transition-colors">
-                            <span class="flex items-center gap-3">
-                                <i data-lucide="history" class="w-4 h-4"></i>
-                                <span>Riwayat Mutasi</span>
-                            </span>
-                            <span id="sidebarMutationCount" class="text-[11px] px-2 py-0.5 rounded-full bg-amber-300 text-emerald-950 font-bold">0</span>
-                        </button>
-                        <button onclick="quickFilterExpired(); switchSection('inventory');" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-emerald-50 hover:bg-rose-500/35 transition-colors">
-                            <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-200"></i>
-                            <span>Kalibrasi Expired</span>
-                        </button>
-                        <button onclick="resetFilters(); switchSection('inventory');" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-emerald-50 hover:bg-white/15 transition-colors">
-                            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
-                            <span>Reset Filter</span>
-                        </button>
-                    </nav>
-                </div>
-
-                <!-- Storage / Asset Capacity Details (Ala Referensi) -->
-                <div class="pt-6 border-t border-white/20 space-y-4 text-xs">
-                    <div class="text-[10px] font-bold uppercase tracking-widest text-amber-200">
-                        Ringkasan Aset
-                    </div>
-                    <div class="space-y-1.5">
-                        <div class="flex items-center justify-between text-emerald-50">
-                            <span class="flex items-center gap-2"><i data-lucide="building-2" class="w-3.5 h-3.5"></i> Ruangan</span>
-                            <span id="heroRoomCount" class="font-bold text-white">0</span>
-                        </div>
-                        <div class="w-full h-1.5 rounded-full bg-white/20 overflow-hidden">
-                            <div class="h-full w-3/4 bg-amber-300 rounded-full"></div>
-                        </div>
-                    </div>
-                    <div class="space-y-1.5">
-                        <div class="flex items-center justify-between text-emerald-50">
-                            <span class="flex items-center gap-2"><i data-lucide="layers" class="w-3.5 h-3.5"></i> Baris Data</span>
-                            <span id="statTotalRows" class="font-bold text-white">0</span>
-                        </div>
-                        <div class="w-full h-1.5 rounded-full bg-white/20 overflow-hidden">
-                            <div class="h-full w-1/2 bg-rose-300 rounded-full"></div>
-                        </div>
-                    </div>
-                    <p class="text-[11px] text-emerald-100/90 pt-1">
-                        &copy; <span id="footerYear"></span> BMD RSUD Cicalengka
-                    </p>
-                </div>
-            </aside>
-
-            <!-- WORKSPACE UTAMA -->
-            <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-7 space-y-6 bg-white">
-
-                <!-- Header Workspace + Filter Bar -->
-                <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
-                    <div>
-                        <div class="flex items-center gap-2.5">
-                            <h1 id="workspaceTitle" class="font-display text-xl sm:text-2xl font-extrabold text-slate-900">
-                                DIGITALISASI KARTU INVENTARIS RUANGAN 
+                        <div>
+                            <h1 id="workspaceTitle" class="font-display font-extrabold text-slate-900 text-lg sm:text-xl tracking-tight">
+                                DIKIR BMD RSUD Cicalengka
                             </h1>
-                            <span class="px-2.5 py-0.5 rounded-md bg-emerald-500 text-white text-[11px] font-semibold">
-                                DIKIR BMD
-                            </span>
-                            <span id="activeRoomBadge" class="hidden px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-300">
-                                Ruangan: Semua
-                            </span>
+                            <p class="text-xs text-slate-400">Digitalisasi Kartu Inventaris Ruangan &bull; <span id="todayDateDisplay">-</span></p>
                         </div>
-                        <p class="text-xs text-slate-500 mt-0.5">
-                            Klik baris barang untuk melihat rincian spesifikasi dan foto aset.
-                        </p>
                     </div>
 
-                    <!-- Inline Filters -->
-                    <div class="flex flex-wrap items-center gap-2">
-                        <select id="filterRuangan" onchange="applyFilters()" class="rounded-xl border border-slate-200 bg-slate-50 hover:bg-white px-3 py-2 text-xs font-medium text-slate-700 focus:border-emerald-500 outline-none">
+                    <div class="flex items-center gap-2.5 flex-wrap">
+                        <!-- Search Pill -->
+                        <div class="relative flex items-center flex-1 sm:flex-initial">
+                            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 pointer-events-none"></i>
+                            <input
+                                type="text"
+                                id="filterNamaBarang"
+                                oninput="applyFilters()"
+                                placeholder="Cari barang, kode, merk, ruangan..."
+                                class="w-full sm:w-64 rounded-full bg-brand-50/90 hover:bg-brand-50 focus:bg-white border border-transparent focus:border-brand-500 pl-9 pr-4 py-2 text-xs text-slate-700 placeholder:text-slate-400 focus:ring-4 focus:ring-brand-500/15 outline-none transition-all"
+                            >
+                        </div>
+
+                        <!-- Room dropdown pill -->
+                        <select id="filterRuangan" onchange="applyFilters()" class="rounded-full bg-brand-50 border border-transparent hover:border-brand-200 px-3.5 py-2 text-xs font-medium text-slate-700 focus:border-brand-500 outline-none">
                             <option value="">Semua Ruangan</option>
                         </select>
-                        <select id="filterKondisi" onchange="applyFilters()" class="rounded-xl border border-slate-200 bg-slate-50 hover:bg-white px-3 py-2 text-xs font-medium text-slate-700 focus:border-emerald-500 outline-none">
-                            <option value="">Semua Kondisi</option>
-                        </select>
-                        <select id="filterKalibrasi" onchange="applyFilters()" class="rounded-xl border border-slate-200 bg-slate-50 hover:bg-white px-3 py-2 text-xs font-medium text-slate-700 focus:border-emerald-500 outline-none">
-                            <option value="">Semua Kalibrasi</option>
-                            <option value="expired">Kadaluarsa</option>
-                            <option value="valid">Berlaku / Aktif</option>
-                        </select>
+
+                        <!-- Quick Print Icon Button -->
+                        <button onclick="openPrintModal()" title="Cetak Format KIR" class="w-9 h-9 rounded-xl bg-brand-600 hover:bg-brand-700 text-white flex items-center justify-center shadow-md shadow-brand-600/25 transition-all shrink-0">
+                            <i data-lucide="printer" class="w-4 h-4"></i>
+                        </button>
                     </div>
-                </div>
+                </header>
 
-                <!-- QUICK ACCESS / KPI CARDS (ALA REFERENSI) -->
-                <section class="space-y-2.5">
-                    <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Quick Access</h2>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
-                        <!-- Card 1 (Active Highlight Hijau Muda) -->
-                        <div class="folder-card bg-gradient-to-br from-emerald-400 to-emerald-600 text-white p-4 flex flex-col justify-between min-h-[116px]">
-                            <div class="flex items-center justify-between">
-                                <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-50">Total Barang Aset</span>
-                                <i data-lucide="package" class="w-4 h-4 text-amber-200"></i>
+                <!-- TOP SPLIT: KARTU ASET (ALA KARTU KREDIT) + QUICK STATS -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+
+                    <!-- Kiri: Kartu Aset Gelap (Ala Referensi) -->
+                    <div class="lg:col-span-4 flex flex-col gap-3">
+                        <div class="hero-asset-card rounded-[20px] p-5 text-white relative overflow-hidden flex flex-col justify-between min-h-[146px]">
+                            <div class="absolute -right-6 -top-8 w-28 h-28 rounded-full bg-aqua-400/30 blur-md"></div>
+                            <div class="absolute left-12 -bottom-10 w-24 h-24 rounded-full bg-purple-400/25 blur-lg"></div>
+                            <div class="relative flex items-center justify-between">
+                                <span class="text-[11px] uppercase tracking-widest text-brand-100 font-semibold">Total Aset KIR</span>
+                                <i data-lucide="layers" class="w-4 h-4 text-aqua-400"></i>
                             </div>
-                            <div class="mt-3 flex items-baseline gap-1.5">
-                                <span id="statTotalUnit" class="font-display text-2xl sm:text-3xl font-extrabold">0</span>
-                                <span class="text-xs text-emerald-50">Unit</span>
+                            <div class="relative mt-3 flex items-baseline gap-2">
+                                <span id="statTotalUnit" class="font-display text-3xl font-extrabold tracking-tight">0</span>
+                                <span class="text-xs text-brand-100">Unit</span>
                             </div>
-                            <div class="text-[11px] text-emerald-50/90 mt-1">Tersinkronisasi KIR</div>
+                            <div class="relative mt-2 flex items-center justify-between text-[11px] text-brand-100/90">
+                                <span>RSUD Cicalengka</span>
+                                <span id="activeRoomBadge" class="hidden px-2 py-0.5 rounded-full bg-white/15 text-white font-semibold">Ruangan</span>
+                            </div>
                         </div>
 
-                        <!-- Card 2: Kalibrasi Kadaluarsa (Aksen Merah) -->
-                        <div id="calibrationKpiCard" onclick="quickFilterExpired()" class="folder-card cursor-pointer bg-rose-50/60 hover:bg-rose-50 border border-rose-200/80 p-4 flex flex-col justify-between min-h-[116px]">
-                            <div class="flex items-center justify-between">
-                                <span class="text-[10px] font-bold uppercase tracking-wider text-rose-600">Kalibrasi Kadaluarsa</span>
-                                <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-500"></i>
+                        <!-- Dashed Action Card ("+ Mutasi Barang" ala "+ Add Another Card") -->
+                        <button onclick="openMutationModal()" class="w-full py-3.5 px-4 rounded-[18px] border-2 border-dashed border-brand-200 hover:border-brand-500 bg-brand-50/40 hover:bg-brand-50 text-brand-600 text-xs font-semibold flex items-center justify-center gap-2 transition-all">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            <span>Tambah Mutasi Barang</span>
+                        </button>
+                    </div>
+
+                    <!-- Kanan: Quick Summary Cards (Ala Referensi) -->
+                    <div class="lg:col-span-8 flex flex-col justify-between gap-3">
+                        <div class="flex items-center justify-between">
+                            <h2 class="text-xs font-bold text-slate-800">Quick Summary On Assets</h2>
+                            <div class="flex items-center gap-2">
+                                <select id="filterKondisi" onchange="applyFilters()" class="rounded-full bg-brand-50/80 border border-brand-100 px-3 py-1 text-[11px] font-medium text-slate-700 outline-none focus:border-brand-500">
+                                    <option value="">Semua Kondisi</option>
+                                </select>
+                                <select id="filterKalibrasi" onchange="applyFilters()" class="rounded-full bg-brand-50/80 border border-brand-100 px-3 py-1 text-[11px] font-medium text-slate-700 outline-none focus:border-brand-500">
+                                    <option value="">Semua Kalibrasi</option>
+                                    <option value="expired">Kadaluarsa</option>
+                                    <option value="valid">Berlaku / Aktif</option>
+                                </select>
                             </div>
-                            <div class="mt-3 flex items-baseline gap-1.5">
-                                <span id="statExpiredCalibration" class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900">0</span>
-                                <span class="text-xs text-slate-500">Alat</span>
-                            </div>
-                            <div id="calibrationStatusHint" class="text-[11px] text-slate-500 mt-1">Klik untuk filter</div>
                         </div>
 
-                        <!-- Card 3: Rincian Kondisi (Dinamis - Aksen Kuning) -->
-                        <div class="xl:col-span-2 folder-card bg-amber-50/50 border border-amber-200/80 p-4 flex flex-col justify-between min-h-[116px]">
-                            <div class="flex items-center justify-between mb-2">
-                                <span class="text-[10px] font-bold uppercase tracking-wider text-amber-700">Rincian Kondisi Barang</span>
-                                <i data-lucide="pie-chart" class="w-4 h-4 text-amber-500"></i>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5 flex-1">
+                            <!-- Card 1: Baris Data -->
+                            <div class="summary-card p-4 flex flex-col justify-between overflow-hidden relative">
+                                <div>
+                                    <div class="text-[11px] font-medium text-slate-400">Baris Data</div>
+                                    <div id="statTotalRows" class="font-display text-2xl font-extrabold text-slate-900 mt-1">0</div>
+                                </div>
+                                <svg class="w-full h-10 mt-2 text-brand-600" viewBox="0 0 100 35" preserveAspectRatio="none">
+                                    <path d="M0,30 Q18,12 35,22 T70,10 T100,20 L100,35 L0,35 Z" fill="currentColor" opacity="0.88"></path>
+                                </svg>
                             </div>
-                            <div id="conditionBreakdownContainer" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                                <div class="col-span-full text-xs text-slate-400 italic py-2 text-center">
-                                    Menunggu data kondisi...
+
+                            <!-- Card 2: Total Ruangan -->
+                            <div class="summary-card p-4 flex flex-col justify-between overflow-hidden relative">
+                                <div>
+                                    <div class="text-[11px] font-medium text-slate-400">Ruangan</div>
+                                    <div id="heroRoomCount" class="font-display text-2xl font-extrabold text-slate-900 mt-1">0</div>
+                                </div>
+                                <svg class="w-full h-10 mt-2 text-aqua-400" viewBox="0 0 100 35" preserveAspectRatio="none">
+                                    <path d="M0,25 Q25,8 45,18 T100,12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"></path>
+                                </svg>
+                            </div>
+
+                            <!-- Card 3: Kalibrasi Kadaluarsa -->
+                            <div id="calibrationKpiCard" onclick="quickFilterExpired()" class="summary-card cursor-pointer p-4 flex flex-col justify-between overflow-hidden">
+                                <div>
+                                    <div class="text-[11px] font-medium text-rose-500">Kalibrasi Expired</div>
+                                    <div id="statExpiredCalibration" class="font-display text-2xl font-extrabold text-slate-900 mt-1">0</div>
+                                </div>
+                                <div class="flex items-end gap-1.5 h-8 mt-2">
+                                    <span class="w-2 h-3 bg-brand-200 rounded-full"></span>
+                                    <span class="w-2 h-6 bg-brand-600 rounded-full"></span>
+                                    <span class="w-2 h-4 bg-aqua-400 rounded-full"></span>
+                                    <span class="w-2 h-7 bg-rose-400 rounded-full"></span>
+                                    <span class="w-2 h-5 bg-brand-500 rounded-full"></span>
+                                </div>
+                            </div>
+
+                            <!-- Card 4: Rincian Kondisi (Dinamis) -->
+                            <div class="summary-card p-3.5 flex flex-col justify-between col-span-2 sm:col-span-1">
+                                <div class="text-[11px] font-medium text-slate-400 mb-1.5">Kondisi</div>
+                                <div id="conditionBreakdownContainer" class="flex flex-col gap-1.5 max-h-[84px] overflow-y-auto pr-0.5">
+                                    <div class="text-[11px] text-slate-400 italic">Menunggu data...</div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                </section>
+                </div>
 
                 <!-- SECTION 1: TABEL INVENTARIS KIR -->
-                <section id="sectionInventory" class="space-y-2.5">
+                <section id="sectionInventory" class="space-y-3">
                     <div class="flex items-center justify-between">
-                        <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-400">All Assets (KIR)</h2>
-                        <button onclick="openPrintModal()" class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-600 hover:text-rose-600 transition-colors">
+                        <div>
+                            <h2 class="text-sm font-bold text-slate-900">All Assets (KIR)</h2>
+                            <p class="text-[11px] text-slate-400">Klik baris barang untuk melihat rincian spesifikasi dan foto aset.</p>
+                        </div>
+                        <button onclick="openPrintModal()" class="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-600 hover:text-brand-800 transition-colors">
                             <i data-lucide="printer" class="w-3.5 h-3.5"></i>
                             <span>Cetak Format KIR</span>
                         </button>
                     </div>
 
-                    <div class="rounded-2xl border border-slate-200/80 overflow-hidden bg-white">
+                    <div class="rounded-2xl border border-brand-100 overflow-hidden bg-white shadow-[0_8px_24px_-14px_rgba(74,65,158,0.16)]">
                         <div class="overflow-x-auto">
                             <table class="w-full text-left border-collapse">
                                 <thead>
-                                    <tr class="border-b border-slate-200/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500 bg-emerald-50/60">
+                                    <tr class="border-b border-brand-100 text-[10px] font-bold uppercase tracking-wider text-slate-400 bg-brand-50/70">
                                         <th class="py-3 px-3.5 text-center w-12">No</th>
                                         <th class="py-3 px-3.5 whitespace-nowrap">Kode Barang</th>
                                         <th class="py-3 px-3.5 min-w-[200px]">Nama Barang</th>
@@ -427,7 +432,7 @@
                         </div>
 
                         <!-- Pagination -->
-                        <div id="paginationBar" class="px-4 py-3 bg-slate-50/60 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+                        <div id="paginationBar" class="px-4 py-3 bg-brand-50/40 border-t border-brand-100/70 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
                             <div id="paginationInfo">Menampilkan 0 dari 0 data</div>
                             <div class="flex items-center gap-1.5" id="paginationControls"></div>
                         </div>
@@ -435,45 +440,45 @@
                 </section>
 
                 <!-- SECTION 2: RIWAYAT MUTASI ANTAR RUANGAN -->
-                <section id="sectionMutations" class="space-y-2.5">
+                <section id="sectionMutations" class="space-y-3">
                     <div class="flex items-center justify-between">
-                        <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Riwayat Mutasi Antar Ruangan</h2>
-                        <span id="mutationCountBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800 border border-amber-300">
+                        <h2 class="text-sm font-bold text-slate-900">Riwayat Mutasi Antar Ruangan</h2>
+                        <span id="mutationCountBadge" class="px-3 py-1 rounded-full text-[11px] font-semibold bg-brand-50 text-brand-700 border border-brand-200">
                             0 Mutasi
                         </span>
                     </div>
 
-    <div class="flex flex-wrap items-center gap-2 bg-amber-50/50 border border-amber-200/80 rounded-2xl p-3">
-    <div class="flex items-center gap-1.5 text-xs text-slate-600">
-        <span>Dari</span>
-        <input type="date" id="mutFilterDari" onchange="renderMutationHistory()"
-               class="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-emerald-500">
-    </div>
-    <div class="flex items-center gap-1.5 text-xs text-slate-600">
-        <span>Sampai</span>
-        <input type="date" id="mutFilterSampai" onchange="renderMutationHistory()"
-               class="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-emerald-500">
-    </div>
-    <select id="mutFilterRuangan" onchange="renderMutationHistory()"
-            class="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 outline-none focus:border-emerald-500">
-        <option value="">Semua Ruangan (Asal / Tujuan)</option>
-    </select>
-    <button type="button" onclick="resetMutationFilters()"
-            class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-xs font-medium text-slate-600">
-        Reset
-    </button>
-    <button type="button" onclick="printMutationReport()"
-            class="ml-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">
-        <i data-lucide="printer" class="w-3.5 h-3.5"></i>
-        <span>Cetak Riwayat</span>
-    </button>
-</div>
-                    
-                    <div class="rounded-2xl border border-slate-200/80 overflow-hidden bg-white">
+                    <div class="flex flex-wrap items-center gap-2 bg-brand-50/70 border border-brand-100 rounded-2xl p-3">
+                        <div class="flex items-center gap-1.5 text-xs text-slate-600">
+                            <span>Dari</span>
+                            <input type="date" id="mutFilterDari" onchange="renderMutationHistory()"
+                                   class="rounded-xl border border-brand-200 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-brand-500">
+                        </div>
+                        <div class="flex items-center gap-1.5 text-xs text-slate-600">
+                            <span>Sampai</span>
+                            <input type="date" id="mutFilterSampai" onchange="renderMutationHistory()"
+                                   class="rounded-xl border border-brand-200 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-brand-500">
+                        </div>
+                        <select id="mutFilterRuangan" onchange="renderMutationHistory()"
+                                class="rounded-xl border border-brand-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 outline-none focus:border-brand-500">
+                            <option value="">Semua Ruangan (Asal / Tujuan)</option>
+                        </select>
+                        <button type="button" onclick="resetMutationFilters()"
+                                class="px-3 py-1.5 rounded-xl border border-brand-200 bg-white hover:bg-brand-50 text-xs font-medium text-slate-600">
+                            Reset
+                        </button>
+                        <button type="button" onclick="printMutationReport()"
+                                class="ml-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-sm">
+                            <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                            <span>Cetak Riwayat</span>
+                        </button>
+                    </div>
+
+                    <div class="rounded-2xl border border-brand-100 overflow-hidden bg-white shadow-[0_8px_24px_-14px_rgba(74,65,158,0.16)]">
                         <div class="overflow-x-auto">
                             <table class="w-full text-left border-collapse">
                                 <thead>
-                                    <tr class="border-b border-slate-200/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500 bg-amber-50/60">
+                                    <tr class="border-b border-brand-100 text-[10px] font-bold uppercase tracking-wider text-slate-400 bg-brand-50/70">
                                         <th class="py-3 px-4">Waktu / Tanggal</th>
                                         <th class="py-3 px-4">Barang</th>
                                         <th class="py-3 px-4">Ruangan Asal</th>
@@ -495,7 +500,53 @@
                     </div>
                 </section>
 
-            </main>
+            </div>
+
+            <!-- PANEL KANAN LAVENDER (ALA "CONTACTS" & PENGINGAT DI REFERENSI) -->
+            <aside class="w-full xl:w-[270px] shrink-0 bg-[#f3f1fb] border-t xl:border-t-0 xl:border-l border-brand-100 p-6 flex flex-col justify-between gap-6">
+                <div class="space-y-5">
+                    <!-- Top Status Row -->
+                    <div class="flex items-center justify-between gap-2">
+                        <div id="syncStatusBadge" class="flex items-center gap-2 px-3 py-1.5 rounded-full text-[11px] font-semibold bg-white text-slate-700 shadow-xs">
+                            <span class="relative flex h-2 w-2">
+                                <span id="syncDotPing" class="live-dot absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+                                <span id="syncDotSolid" class="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
+                            </span>
+                            <span id="syncStatusText">Menghubungkan...</span>
+                        </div>
+                        <span id="lastUpdatedTime" class="text-[10px] font-mono text-slate-400">--:--:--</span>
+                    </div>
+
+                    <!-- Daftar Ruangan (Ala "Contacts" di referensi) -->
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="font-display font-bold text-slate-900 text-base">Ruangan</h3>
+                            <span class="w-7 h-7 rounded-full bg-white flex items-center justify-center text-brand-600 shadow-xs">
+                                <i data-lucide="building-2" class="w-3.5 h-3.5"></i>
+                            </span>
+                        </div>
+                        <div id="rightPanelRoomList" class="space-y-2.5 max-h-[300px] overflow-y-auto pr-1">
+                            <div class="text-xs text-slate-400 italic">Memuat daftar ruangan...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bottom Alert Card (Ala "It's Your Wife's Birthday" di referensi) -->
+                <div class="rounded-[22px] bg-white/80 border border-brand-200/70 p-4 space-y-2.5 relative overflow-hidden">
+                    <div class="w-9 h-9 rounded-full bg-rose-50 text-rose-500 flex items-center justify-center">
+                        <i data-lucide="bell-ring" class="w-4 h-4"></i>
+                    </div>
+                    <p id="calibrationStatusHint" class="text-xs font-bold text-slate-800 leading-snug">
+                        Memeriksa status kalibrasi alat...
+                    </p>
+                    <div class="flex items-center justify-between pt-1">
+                        <span class="text-[11px] text-slate-400">&copy; <span id="footerYear"></span> BMD</span>
+                        <button onclick="quickFilterExpired(); switchSection('inventory');" title="Filter Kalibrasi Expired" class="w-8 h-8 rounded-full bg-brand-600 hover:bg-brand-700 text-white flex items-center justify-center shadow-md shadow-brand-600/25 transition-all">
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            </aside>
         </div>
     </div>
 
@@ -503,13 +554,13 @@
          MODAL MUTASI BARANG ANTAR RUANGAN
          ========================================================================= -->
     <div id="mutationModal" onclick="if(event.target === this) closeMutationModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 overflow-y-auto">
-        <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden my-8">
-            <div class="px-6 py-4 bg-gradient-to-r from-emerald-500 via-emerald-600 to-teal-700 text-white flex items-center justify-between">
+        <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-brand-100 overflow-hidden my-8">
+            <div class="px-6 py-4 bg-gradient-to-r from-[#3a3280] via-[#4a419e] to-[#6c63c4] text-white flex items-center justify-between">
                 <div class="flex items-center gap-2.5">
-                    <i data-lucide="arrow-left-right" class="w-5 h-5 text-amber-200"></i>
+                    <i data-lucide="arrow-left-right" class="w-5 h-5 text-aqua-400"></i>
                     <div>
                         <h3 class="font-display font-bold text-base">Mutasi Barang Antar Ruangan</h3>
-                        <p class="text-xs text-emerald-100">Pindahkan aset ke ruangan lain &amp; catat riwayatnya</p>
+                        <p class="text-xs text-brand-100">Pindahkan aset ke ruangan lain &amp; catat riwayatnya</p>
                     </div>
                 </div>
                 <button onclick="closeMutationModal()" class="p-1.5 rounded-lg hover:bg-white/15 text-white transition-colors">
@@ -520,7 +571,7 @@
             <form id="mutationForm" onsubmit="executeMutation(event)" class="p-6 space-y-4">
                 <div>
                     <label for="mutasiPilihBarang" class="block text-xs font-semibold text-slate-700 mb-1">Pilih Barang Aset</label>
-                    <select id="mutasiPilihBarang" onchange="handleMutationItemChange()" required class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-emerald-500 outline-none">
+                    <select id="mutasiPilihBarang" onchange="handleMutationItemChange()" required class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-brand-500 outline-none">
                         <option value="">-- Pilih Barang --</option>
                     </select>
                     <p id="mutasiInfoAsal" class="text-[11px] text-slate-500 mt-1">Ruangan asal: - | Tersedia: 0 unit</p>
@@ -529,36 +580,36 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label for="mutasiRuanganTujuan" class="block text-xs font-semibold text-slate-700 mb-1">Ruangan Tujuan</label>
-                        <input type="text" id="mutasiRuanganTujuan" list="daftarRuanganMutasi" required placeholder="Pilih atau ketik ruangan tujuan..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-emerald-500 outline-none">
+                        <input type="text" id="mutasiRuanganTujuan" list="daftarRuanganMutasi" required placeholder="Pilih atau ketik ruangan tujuan..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-brand-500 outline-none">
                         <datalist id="daftarRuanganMutasi"></datalist>
                     </div>
                     <div>
                         <label for="mutasiJumlah" class="block text-xs font-semibold text-slate-700 mb-1">Jumlah Unit Dimutasi</label>
-                        <input type="number" id="mutasiJumlah" min="1" value="1" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-emerald-500 outline-none">
+                        <input type="number" id="mutasiJumlah" min="1" value="1" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-brand-500 outline-none">
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label for="mutasiTanggal" class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Mutasi</label>
-                        <input type="date" id="mutasiTanggal" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-emerald-500 outline-none">
+                        <input type="date" id="mutasiTanggal" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-brand-500 outline-none">
                     </div>
                     <div>
                         <label for="mutasiPetugas" class="block text-xs font-semibold text-slate-700 mb-1">Penanggung Jawab / Petugas</label>
-                        <input type="text" id="mutasiPetugas" placeholder="Nama petugas / kepala ruangan" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-emerald-500 outline-none">
+                        <input type="text" id="mutasiPetugas" placeholder="Nama petugas / kepala ruangan" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-brand-500 outline-none">
                     </div>
                 </div>
 
                 <div>
                     <label for="mutasiCatatan" class="block text-xs font-semibold text-slate-700 mb-1">Catatan / Berita Acara</label>
-                    <input type="text" id="mutasiCatatan" placeholder="Contoh: Penambahan alat / pemindahan unit" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-emerald-500 outline-none">
+                    <input type="text" id="mutasiCatatan" placeholder="Contoh: Penambahan alat / pemindahan unit" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-brand-500 outline-none">
                 </div>
 
                 <div class="pt-2 flex items-center justify-end gap-2.5 border-t border-slate-100">
                     <button type="button" onclick="closeMutationModal()" class="px-4 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-sm font-medium">
                         Batal
                     </button>
-                    <button type="submit" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-semibold">
+                    <button type="submit" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold">
                         <i data-lucide="check" class="w-4 h-4"></i>
                         <span>Simpan Mutasi</span>
                     </button>
@@ -571,15 +622,15 @@
          MODAL RINCIAN PER BARANG & FOTO ASET
          ========================================================================= -->
     <div id="detailModal" onclick="if(event.target === this) closeDetailModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/65 backdrop-blur-sm p-4 overflow-y-auto">
-        <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden my-8">
-            <div class="px-6 py-4 bg-gradient-to-r from-emerald-500 via-emerald-600 to-teal-700 text-white flex items-center justify-between gap-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl border border-brand-100 overflow-hidden my-8">
+            <div class="px-6 py-4 bg-gradient-to-r from-[#3a3280] via-[#4a419e] to-[#6c63c4] text-white flex items-center justify-between gap-4">
                 <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-9 h-9 rounded-xl bg-amber-300/25 flex items-center justify-center shrink-0">
-                        <i data-lucide="package-search" class="w-5 h-5 text-amber-200"></i>
+                    <div class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
+                        <i data-lucide="package-search" class="w-5 h-5 text-aqua-400"></i>
                     </div>
                     <div class="min-w-0">
                         <h3 id="detailModalTitle" class="font-display font-bold text-base truncate">Rincian Barang Aset</h3>
-                        <p id="detailModalKode" class="text-xs text-emerald-100 font-mono truncate">Kode: -</p>
+                        <p id="detailModalKode" class="text-xs text-brand-100 font-mono truncate">Kode: -</p>
                     </div>
                 </div>
                 <button onclick="closeDetailModal()" class="p-1.5 rounded-lg hover:bg-white/15 text-white transition-colors shrink-0" title="Tutup">
@@ -588,55 +639,55 @@
             </div>
 
             <div class="p-6 space-y-5 max-h-[80vh] overflow-y-auto">
-                <div class="rounded-2xl border border-slate-200 bg-slate-100/80 overflow-hidden relative flex items-center justify-center min-h-[230px] max-h-[340px]">
+                <div class="rounded-2xl border border-brand-100 bg-brand-50/60 overflow-hidden relative flex items-center justify-center min-h-[230px] max-h-[340px]">
                     <img id="detailItemPhoto" src="" alt="Foto Barang" class="hidden w-full max-h-[340px] object-contain bg-slate-900/5" />
                     <div id="detailPhotoPlaceholder" class="flex flex-col items-center justify-center text-center p-8 text-slate-400">
-                        <div class="w-14 h-14 rounded-2xl bg-white border border-slate-200 flex items-center justify-center mb-3 shadow-xs">
+                        <div class="w-14 h-14 rounded-2xl bg-white border border-brand-100 flex items-center justify-center mb-3 shadow-xs">
                             <i data-lucide="image-off" class="w-7 h-7 text-slate-400"></i>
                         </div>
                         <p id="detailPhotoPlaceholderTitle" class="text-sm font-semibold text-slate-600">Foto barang belum tersedia</p>
                         <p id="detailPhotoPlaceholderDesc" class="text-xs text-slate-400 mt-1 max-w-xs">Belum ada tautan atau file foto yang terunggah pada database untuk aset ini.</p>
                     </div>
-                    <a id="detailOpenFullPhoto" href="#" target="_blank" rel="noopener noreferrer" class="hidden absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900/80 hover:bg-slate-900 text-white text-xs font-medium backdrop-blur-xs transition-all">
+                    <a id="detailOpenFullPhoto" href="#" target="_blank" rel="noopener noreferrer" class="hidden absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-brand-700/90 hover:bg-brand-800 text-white text-xs font-medium backdrop-blur-xs transition-all">
                         <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
                         <span>Buka Ukuran Penuh</span>
                     </a>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                    <div class="p-3 rounded-xl bg-brand-50/50 border border-brand-100">
                         <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Ruangan / Lokasi</span>
                         <span id="detailRuangan" class="font-semibold text-slate-800 mt-0.5 block">-</span>
                     </div>
-                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                    <div class="p-3 rounded-xl bg-brand-50/50 border border-brand-100">
                         <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Merk / Type</span>
                         <span id="detailMerk" class="font-semibold text-slate-800 mt-0.5 block">-</span>
                     </div>
-                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                    <div class="p-3 rounded-xl bg-brand-50/50 border border-brand-100">
                         <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Nomor Seri</span>
                         <span id="detailNoSeri" class="font-mono font-semibold text-slate-800 mt-0.5 block">-</span>
                     </div>
-                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                    <div class="p-3 rounded-xl bg-brand-50/50 border border-brand-100">
                         <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Tahun Perolehan &amp; Jumlah</span>
                         <span id="detailTahunJumlah" class="font-semibold text-slate-800 mt-0.5 block">-</span>
                     </div>
-                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                    <div class="p-3 rounded-xl bg-brand-50/50 border border-brand-100">
                         <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Kondisi Fisik</span>
                         <div id="detailKondisi" class="mt-1">-</div>
                     </div>
-                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                    <div class="p-3 rounded-xl bg-brand-50/50 border border-brand-100">
                         <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Status Kalibrasi</span>
                         <div id="detailKalibrasi" class="mt-1">-</div>
                     </div>
-                    <div class="sm:col-span-2 p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                    <div class="sm:col-span-2 p-3 rounded-xl bg-brand-50/50 border border-brand-100">
                         <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Keterangan</span>
                         <p id="detailKeterangan" class="text-slate-700 mt-0.5 text-xs leading-relaxed">-</p>
                     </div>
                 </div>
             </div>
 
-            <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-end">
-                <button onclick="closeDetailModal()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold transition-colors">
+            <div class="px-6 py-3.5 bg-brand-50/60 border-t border-brand-100 flex items-center justify-end">
+                <button onclick="closeDetailModal()" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-semibold transition-colors">
                     Tutup Rincian
                 </button>
             </div>
@@ -647,13 +698,13 @@
          MODAL KUSTOMISASI CETAK KIR & TANDA TANGAN KEPALA RUANGAN
          ========================================================================= -->
     <div id="printModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 overflow-y-auto">
-        <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden my-8">
-            <div class="px-6 py-4 bg-gradient-to-r from-emerald-500 via-emerald-600 to-teal-700 text-white flex items-center justify-between">
+        <div class="bg-white rounded-3xl max-w-xl w-full shadow-2xl border border-brand-100 overflow-hidden my-8">
+            <div class="px-6 py-4 bg-gradient-to-r from-[#3a3280] via-[#4a419e] to-[#6c63c4] text-white flex items-center justify-between">
                 <div class="flex items-center gap-2.5">
-                    <i data-lucide="printer" class="w-5 h-5 text-amber-200"></i>
+                    <i data-lucide="printer" class="w-5 h-5 text-aqua-400"></i>
                     <div>
                         <h3 class="font-display font-bold text-base">Cetak Kartu Inventaris Ruangan (KIR)</h3>
-                        <p class="text-xs text-emerald-100">Sesuaikan identitas ruangan dan tanda tangan pejabat sebelum mencetak</p>
+                        <p class="text-xs text-brand-100">Sesuaikan identitas ruangan dan tanda tangan pejabat sebelum mencetak</p>
                     </div>
                 </div>
                 <button onclick="closePrintModal()" class="p-1.5 rounded-lg hover:bg-white/15 text-white transition-colors">
@@ -662,8 +713,8 @@
             </div>
 
             <div class="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
-                <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-start gap-2.5">
-                    <i data-lucide="info" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
+                <div class="p-3 rounded-xl bg-brand-50 border border-brand-200 text-xs text-brand-800 flex items-start gap-2.5">
+                    <i data-lucide="info" class="w-4 h-4 text-brand-600 shrink-0 mt-0.5"></i>
                     <div>
                         Dokumen KIR akan mencetak <strong id="printItemCountPreview">0 item</strong> sesuai filter yang sedang aktif pada tabel saat ini.
                     </div>
@@ -671,61 +722,61 @@
 
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Ruangan / Unit Kerja (Judul KIR)</label>
-                    <input type="text" id="printInputRuangan" placeholder="Contoh: IGD / Ruang Rawat Inap Melati / Semua Ruangan" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none">
+                    <input type="text" id="printInputRuangan" placeholder="Contoh: IGD / Ruang Rawat Inap Melati / Semua Ruangan" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none">
                 </div>
 
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Tempat &amp; Tanggal Pengesahan</label>
-                    <input type="text" id="printInputTanggal" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none">
+                    <input type="text" id="printInputTanggal" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none">
                 </div>
 
-                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
-                    <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-700">
+                <div class="p-4 rounded-xl bg-brand-50/50 border border-brand-100 space-y-3">
+                    <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-brand-700">
                         <i data-lucide="user-check" class="w-4 h-4"></i>
                         <span>Penandatangan 1: Kepala Ruangan (Custom)</span>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                             <label class="block text-xs font-medium text-slate-600 mb-1">Jabatan Kepala Ruangan</label>
-                            <input type="text" id="printInputJabatanKaru" value="Kepala Ruangan" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-emerald-500 outline-none">
+                            <input type="text" id="printInputJabatanKaru" value="Kepala Ruangan" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-500 outline-none">
                         </div>
                         <div>
                             <label class="block text-xs font-medium text-slate-600 mb-1">Nama Lengkap &amp; Gelar</label>
-                            <input type="text" id="printInputNamaKaru" placeholder="Masukkan Nama Kepala Ruangan..." class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-emerald-500 outline-none">
+                            <input type="text" id="printInputNamaKaru" placeholder="Masukkan Nama Kepala Ruangan..." class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-500 outline-none">
                         </div>
                     </div>
                     <div>
                         <label class="block text-xs font-medium text-slate-600 mb-1">NIP / NRP</label>
-                        <input type="text" id="printInputNipKaru" placeholder="Contoh: 19850412 201001 2 014" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-emerald-500 outline-none">
+                        <input type="text" id="printInputNipKaru" placeholder="Contoh: 19850412 201001 2 014" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-500 outline-none">
                     </div>
                 </div>
 
-                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                <div class="p-4 rounded-xl bg-brand-50/50 border border-brand-100 space-y-3">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-bold uppercase tracking-wider text-slate-600">Penandatangan 2: Pengurus Barang / Mengetahui</span>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                             <label class="block text-xs font-medium text-slate-600 mb-1">Jabatan</label>
-                            <input type="text" id="printInputJabatanPengurus" value="Pengurus Barang Pembantu" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-emerald-500 outline-none">
+                            <input type="text" id="printInputJabatanPengurus" value="Pengurus Barang Pembantu" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-500 outline-none">
                         </div>
                         <div>
                             <label class="block text-xs font-medium text-slate-600 mb-1">Nama Lengkap &amp; Gelar</label>
-                            <input type="text" id="printInputNamaPengurus" placeholder="Nama Pengurus Barang (Opsional)" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-emerald-500 outline-none">
+                            <input type="text" id="printInputNamaPengurus" placeholder="Nama Pengurus Barang (Opsional)" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-500 outline-none">
                         </div>
                     </div>
                     <div>
                         <label class="block text-xs font-medium text-slate-600 mb-1">NIP</label>
-                        <input type="text" id="printInputNipPengurus" placeholder="NIP Pengurus Barang (Opsional)" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-emerald-500 outline-none">
+                        <input type="text" id="printInputNipPengurus" placeholder="NIP Pengurus Barang (Opsional)" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-500 outline-none">
                     </div>
                 </div>
             </div>
 
-            <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-3">
+            <div class="px-6 py-4 bg-brand-50/60 border-t border-brand-100 flex items-center justify-end gap-3">
                 <button onclick="closePrintModal()" class="px-4 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-sm font-medium transition-colors">
                     Batal
                 </button>
-                <button onclick="executePrintKIR()" class="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-semibold shadow-sm transition-all">
+                <button onclick="executePrintKIR()" class="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm transition-all">
                     <i data-lucide="printer" class="w-4 h-4"></i>
                     <span>Cetak Dokumen KIR Sekarang</span>
                 </button>
@@ -750,17 +801,17 @@
 
         <table class="print-table">
             <colgroup>
-                <col style="width: 3.5%;">   <!-- No -->
-                <col style="width: 10.5%;">  <!-- Kode Barang -->
-                <col style="width: 16%;">    <!-- Nama Barang -->
-                <col style="width: 13.5%;">  <!-- Merk / Type -->
-                <col style="width: 11%;">    <!-- No. Seri -->
-                <col style="width: 5.5%;">   <!-- Tahun -->
-                <col style="width: 8.5%;">   <!-- Ruangan -->
-                <col style="width: 4.5%;">   <!-- Jml -->
-                <col style="width: 7%;">     <!-- Kondisi -->
-                <col style="width: 8%;">     <!-- Kalibrasi -->
-                <col style="width: 12%;">    <!-- Keterangan -->
+                <col style="width: 3.5%;">
+                <col style="width: 10.5%;">
+                <col style="width: 16%;">
+                <col style="width: 13.5%;">
+                <col style="width: 11%;">
+                <col style="width: 5.5%;">
+                <col style="width: 8.5%;">
+                <col style="width: 4.5%;">
+                <col style="width: 7%;">
+                <col style="width: 8%;">
+                <col style="width: 12%;">
             </colgroup>
             <thead>
                 <tr>
@@ -804,123 +855,120 @@
     </div>
 
     <div id="baPrintArea" style="display: none;">
-    <div style="border-bottom: 3px double #000; padding-bottom: 8px; margin-bottom: 14px; text-align: center;">
-        <div style="font-size: 11pt; font-weight: bold; text-transform: uppercase;">Pemerintah Kabupaten Bandung</div>
-        <div style="font-size: 14pt; font-weight: bold; text-transform: uppercase;">Rumah Sakit Umum Daerah Cicalengka</div>
-        <div style="font-size: 9pt;">Jl. Haji Darham No. 35, Cikopo, Kec. Cicalengka, Kabupaten Bandung, Jawa Barat 40395</div>
-    </div>
+        <div style="border-bottom: 3px double #000; padding-bottom: 8px; margin-bottom: 14px; text-align: center;">
+            <div style="font-size: 11pt; font-weight: bold; text-transform: uppercase;">Pemerintah Kabupaten Bandung</div>
+            <div style="font-size: 14pt; font-weight: bold; text-transform: uppercase;">Rumah Sakit Umum Daerah Cicalengka</div>
+            <div style="font-size: 9pt;">Jl. Haji Darham No. 35, Cikopo, Kec. Cicalengka, Kabupaten Bandung, Jawa Barat 40395</div>
+        </div>
 
-    <div style="text-align: center; margin-bottom: 14px;">
-        <div style="font-size: 12pt; font-weight: bold; text-decoration: underline;">BERITA ACARA MUTASI BARANG INVENTARIS</div>
-        <div style="font-size: 10pt; margin-top: 3px;">Nomor: <span id="baNoSurat">-</span></div>
-    </div>
+        <div style="text-align: center; margin-bottom: 14px;">
+            <div style="font-size: 12pt; font-weight: bold; text-decoration: underline;">BERITA ACARA MUTASI BARANG INVENTARIS</div>
+            <div style="font-size: 10pt; margin-top: 3px;">Nomor: <span id="baNoSurat">-</span></div>
+        </div>
 
-    <p style="font-size: 10pt; line-height: 1.6; text-align: justify;">
-        Pada hari ini, tanggal <strong id="baTanggal">-</strong>, telah dilaksanakan mutasi barang inventaris ruangan
-        dari <strong id="baAsal">-</strong> ke <strong id="baTujuan">-</strong> dengan rincian sebagai berikut:
-    </p>
+        <p style="font-size: 10pt; line-height: 1.6; text-align: justify;">
+            Pada hari ini, tanggal <strong id="baTanggal">-</strong>, telah dilaksanakan mutasi barang inventaris ruangan
+            dari <strong id="baAsal">-</strong> ke <strong id="baTujuan">-</strong> dengan rincian sebagai berikut:
+        </p>
 
-    <table class="print-table">
-        <thead>
+        <table class="print-table">
+            <thead>
+                <tr>
+                    <th style="width: 35px;">No</th>
+                    <th style="width: 130px;">Kode Barang</th>
+                    <th>Nama Barang</th>
+                    <th style="width: 70px;">Jumlah</th>
+                    <th>Catatan / Berita Acara</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td style="text-align: center;">1</td>
+                    <td id="baKode">-</td>
+                    <td><strong id="baNama">-</strong></td>
+                    <td style="text-align: center; font-weight: bold;" id="baJumlah">0</td>
+                    <td id="baCatatan">-</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <table class="signature-grid" style="width: 100%; border: none; font-size: 10pt; text-align: center; margin-top: 28px;">
             <tr>
-                <th style="width: 35px;">No</th>
-                <th style="width: 130px;">Kode Barang</th>
-                <th>Nama Barang</th>
-                <th style="width: 70px;">Jumlah</th>
-                <th>Catatan / Berita Acara</th>
+                <td style="width: 33%; border: none;">
+                    <div>Penyerah (Ruangan Asal)</div>
+                    <div style="height: 65px;"></div>
+                    <div id="baPenyerah" style="font-weight: bold; text-decoration: underline;">........................................</div>
+                    <div id="baNipPenyerah">NIP. ..............................</div>
+                </td>
+                <td style="width: 33%; border: none;">
+                    <div>Penerima (Ruangan Tujuan)</div>
+                    <div style="height: 65px;"></div>
+                    <div id="baPetugas" style="font-weight: bold; text-decoration: underline;">........................................</div>
+                    <div id="baNipPenerima">NIP. ..............................</div>
+                </td>
+                <td style="width: 34%; border: none;">
+                    <div>Mengetahui, Pengurus Barang</div>
+                    <div style="height: 65px;"></div>
+                    <div id="baPengurus" style="font-weight: bold; text-decoration: underline;">........................................</div>
+                    <div id="baNipPengurus">NIP. ..............................</div>
+                </td>
             </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <td style="text-align: center;">1</td>
-                <td id="baKode">-</td>
-                <td><strong id="baNama">-</strong></td>
-                <td style="text-align: center; font-weight: bold;" id="baJumlah">0</td>
-                <td id="baCatatan">-</td>
-            </tr>
-        </tbody>
-    </table>
-
-    <table class="signature-grid" style="width: 100%; border: none; font-size: 10pt; text-align: center; margin-top: 28px;">
-        <tr>
-           <td style="width: 33%; border: none;">
-    <div>Penyerah (Ruangan Asal)</div>
-    <div style="height: 65px;"></div>
-    <div id="baPenyerah" style="font-weight: bold; text-decoration: underline;">........................................</div>
-    <div id="baNipPenyerah">NIP. ..............................</div>
-</td>
-<td style="width: 33%; border: none;">
-    <div>Penerima (Ruangan Tujuan)</div>
-    <div style="height: 65px;"></div>
-    <div id="baPetugas" style="font-weight: bold; text-decoration: underline;">........................................</div>
-    <div id="baNipPenerima">NIP. ..............................</div>
-</td>
-<td style="width: 34%; border: none;">
-    <div>Mengetahui, Pengurus Barang</div>
-    <div style="height: 65px;"></div>
-    <div id="baPengurus" style="font-weight: bold; text-decoration: underline;">........................................</div>
-    <div id="baNipPengurus">NIP. ..............................</div>
-</td>
-        </tr>
-    </table>
-</div>
+        </table>
+    </div>
 
     <div id="mutPrintArea" style="display: none;">
-    <div style="border-bottom: 3px double #000; padding-bottom: 8px; margin-bottom: 12px; text-align: center;">
-        <div style="font-size: 11pt; font-weight: bold; text-transform: uppercase;">Pemerintah Kabupaten Bandung</div>
-        <div style="font-size: 14pt; font-weight: bold; text-transform: uppercase;">Rumah Sakit Umum Daerah Cicalengka</div>
-        <div style="font-size: 9pt;">Jl. Haji Darham No. 35, Cikopo, Kec. Cicalengka, Kabupaten Bandung, Jawa Barat 40395</div>
-    </div>
+        <div style="border-bottom: 3px double #000; padding-bottom: 8px; margin-bottom: 12px; text-align: center;">
+            <div style="font-size: 11pt; font-weight: bold; text-transform: uppercase;">Pemerintah Kabupaten Bandung</div>
+            <div style="font-size: 14pt; font-weight: bold; text-transform: uppercase;">Rumah Sakit Umum Daerah Cicalengka</div>
+            <div style="font-size: 9pt;">Jl. Haji Darham No. 35, Cikopo, Kec. Cicalengka, Kabupaten Bandung, Jawa Barat 40395</div>
+        </div>
 
-    <div style="text-align: center; margin-bottom: 10px;">
-        <div style="font-size: 12pt; font-weight: bold; text-decoration: underline;">REKAPITULASI RIWAYAT MUTASI BARANG</div>
-        <div id="mutPrintMeta" style="font-size: 9.5pt; margin-top: 3px;">Filter: Semua Tanggal | Semua Ruangan</div>
-    </div>
+        <div style="text-align: center; margin-bottom: 10px;">
+            <div style="font-size: 12pt; font-weight: bold; text-decoration: underline;">REKAPITULASI RIWAYAT MUTASI BARANG</div>
+            <div id="mutPrintMeta" style="font-size: 9.5pt; margin-top: 3px;">Filter: Semua Tanggal | Semua Ruangan</div>
+        </div>
 
-    <table class="print-table">
-        <thead>
+        <table class="print-table">
+            <thead>
+                <tr>
+                    <th style="width: 32px;">No</th>
+                    <th style="width: 90px;">Tanggal</th>
+                    <th>Nama Barang</th>
+                    <th style="width: 110px;">Kode</th>
+                    <th style="width: 115px;">Ruangan Asal</th>
+                    <th style="width: 115px;">Ruangan Tujuan</th>
+                    <th style="width: 48px;">Jml</th>
+                    <th>Petugas &amp; Catatan</th>
+                </tr>
+            </thead>
+            <tbody id="mutPrintTableBody"></tbody>
+        </table>
+
+        <div id="mutPrintSummary" style="margin-top: 8px; font-size: 9.5pt; font-weight: bold;"></div>
+
+        <table class="signature-grid" style="width: 100%; border: none; font-size: 10pt; text-align: center; margin-top: 28px;">
             <tr>
-                <th style="width: 32px;">No</th>
-                <th style="width: 90px;">Tanggal</th>
-                <th>Nama Barang</th>
-                <th style="width: 110px;">Kode</th>
-                <th style="width: 115px;">Ruangan Asal</th>
-                <th style="width: 115px;">Ruangan Tujuan</th>
-                <th style="width: 48px;">Jml</th>
-                <th>Petugas &amp; Catatan</th>
+                <td style="width: 33%; border: none;">
+                    <div>Penyerah (Ruangan Asal)</div>
+                    <div style="height: 65px;"></div>
+                    <div id="mutPenyerah" style="font-weight: bold; text-decoration: underline;">........................................</div>
+                    <div id="mutNipPenyerah">NIP. ..............................</div>
+                </td>
+                <td style="width: 33%; border: none;">
+                    <div>Penerima (Ruangan Tujuan)</div>
+                    <div style="height: 65px;"></div>
+                    <div id="mutPetugas" style="font-weight: bold; text-decoration: underline;">........................................</div>
+                    <div id="mutNipPenerima">NIP. ..............................</div>
+                </td>
+                <td style="width: 34%; border: none;">
+                    <div>Mengetahui, Pengurus Barang</div>
+                    <div style="height: 65px;"></div>
+                    <div id="mutPengurus" style="font-weight: bold; text-decoration: underline;">........................................</div>
+                    <div id="mutNipPengurus">NIP. ..............................</div>
+                </td>
             </tr>
-        </thead>
-        <tbody id="mutPrintTableBody"></tbody>
-    </table>
-        
-    <div id="mutPrintSummary" style="margin-top: 8px; font-size: 9.5pt; font-weight: bold;"></div>
-
-    <table class="signature-grid" style="width: 100%; border: none; font-size: 10pt; text-align: center; margin-top: 28px;">
-        <tr>
-            <td style="width: 33%; border: none;">
-                <div>Penyerah (Ruangan Asal)</div>
-                <div style="height: 65px;"></div>
-                <div id="mutPenyerah" style="font-weight: bold; text-decoration: underline;">........................................</div>
-                <div id="mutNipPenyerah">NIP. ..............................</div>
-            </td>
-            <td style="width: 33%; border: none;">
-                <div>Penerima (Ruangan Tujuan)</div>
-                <div style="height: 65px;"></div>
-                <div id="mutPetugas" style="font-weight: bold; text-decoration: underline;">........................................</div>
-                <div id="mutNipPenerima">NIP. ..............................</div>
-            </td>
-            <td style="width: 34%; border: none;">
-                <div>Mengetahui, Pengurus Barang</div>
-                <div style="height: 65px;"></div>
-                <div id="mutPengurus" style="font-weight: bold; text-decoration: underline;">........................................</div>
-                <div id="mutNipPengurus">NIP. ..............................</div>
-            </td>
-        </tr>
-    </table>
-</div>
-
-    
-
+        </table>
+    </div>
 
     <!-- =========================================================================
          JAVASCRIPT LOGIC & KONFIGURASI DATABASE APPSHEET
@@ -969,12 +1017,12 @@
         function toggleMobileSidebar() {
             const sidebar = document.getElementById('mainSidebar');
             const backdrop = document.getElementById('mobileSidebarBackdrop');
-            const isClosed = sidebar.classList.contains('-translate-x-full');
+            const isClosed = sidebar.classList.contains('-translate-x-[150%]');
             if (isClosed) {
-                sidebar.classList.remove('-translate-x-full');
+                sidebar.classList.remove('-translate-x-[150%]');
                 backdrop.classList.remove('hidden');
             } else {
-                sidebar.classList.add('-translate-x-full');
+                sidebar.classList.add('-translate-x-[150%]');
                 backdrop.classList.add('hidden');
             }
         }
@@ -989,19 +1037,19 @@
             if (mode === 'mutations') {
                 secInv.classList.add('hidden');
                 secMut.classList.remove('hidden');
-                title.textContent = 'Riwayat Mutasi';
-                navMut.className = 'w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-white/20 text-white font-semibold transition-colors';
-                navInv.className = 'w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-emerald-50 hover:bg-white/15 transition-colors';
+                title.textContent = 'Riwayat Mutasi Aset';
+                navMut.className = 'relative w-11 h-11 rounded-full bg-white/20 text-white flex items-center justify-center transition-all hover:bg-white/30';
+                navInv.className = 'w-11 h-11 rounded-full text-brand-100 hover:text-white hover:bg-white/15 flex items-center justify-center transition-all';
             } else {
                 secInv.classList.remove('hidden');
                 secMut.classList.remove('hidden');
-                title.textContent = 'Inventaris KIR';
-                navInv.className = 'w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-white/20 text-white font-semibold transition-colors';
-                navMut.className = 'w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-emerald-50 hover:bg-white/15 transition-colors';
+                title.textContent = 'DIKIR BMD RSUD Cicalengka';
+                navInv.className = 'w-11 h-11 rounded-full bg-white/20 text-white flex items-center justify-center transition-all hover:bg-white/30';
+                navMut.className = 'relative w-11 h-11 rounded-full text-brand-100 hover:text-white hover:bg-white/15 flex items-center justify-center transition-all';
             }
 
             const sidebar = document.getElementById('mainSidebar');
-            if (window.innerWidth < 1024 && !sidebar.classList.contains('-translate-x-full')) {
+            if (window.innerWidth < 1024 && !sidebar.classList.contains('-translate-x-[150%]')) {
                 toggleMobileSidebar();
             }
         }
@@ -1205,10 +1253,42 @@
             if (uniqueRooms.includes(currentRuangan)) ruanganSelect.value = currentRuangan;
             document.getElementById('heroRoomCount').textContent = uniqueRooms.length;
 
+            // Populate Right Panel Room List (ala Contacts)
+            const roomListEl = document.getElementById('rightPanelRoomList');
+            if (roomListEl) {
+                if (uniqueRooms.length === 0) {
+                    roomListEl.innerHTML = '<div class="text-xs text-slate-400 italic">Belum ada data ruangan</div>';
+                } else {
+                    const roomCounts = {};
+                    allAssets.forEach(a => { roomCounts[a.ruangan] = (roomCounts[a.ruangan] || 0) + (a.jumlah || 0); });
+                    roomListEl.innerHTML = uniqueRooms.map(room => {
+                        const initials = room.split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase() || 'R';
+                        const isActive = currentRuangan === room;
+                        return `
+                            <button type="button" onclick="selectRoomFromPanel('${escapeHtml(room).replace(/'/g, "\\'")}')"
+                                class="w-full flex items-center gap-3 p-2 rounded-2xl transition-all text-left ${isActive ? 'bg-white shadow-sm ring-1 ring-brand-200' : 'hover:bg-white/70'}">
+                                <span class="w-9 h-9 rounded-full ${isActive ? 'bg-brand-600 text-white' : 'bg-brand-200/70 text-brand-700'} text-xs font-bold flex items-center justify-center shrink-0">${escapeHtml(initials)}</span>
+                                <span class="min-w-0 flex-1">
+                                    <span class="block text-xs font-semibold text-slate-800 truncate">${escapeHtml(room)}</span>
+                                    <span class="block text-[10px] text-slate-400">${(roomCounts[room] || 0).toLocaleString('id-ID')} unit</span>
+                                </span>
+                            </button>
+                        `;
+                    }).join('');
+                }
+            }
+
             const uniqueConditions = [...new Set(allAssets.map(item => item.kondisi).filter(Boolean))];
             kondisiSelect.innerHTML = '<option value="">Semua Kondisi</option>' +
                 uniqueConditions.map(cond => `<option value="${escapeHtml(cond)}">${escapeHtml(cond)}</option>`).join('');
             if (uniqueConditions.includes(currentKondisi)) kondisiSelect.value = currentKondisi;
+        }
+
+        function selectRoomFromPanel(roomName) {
+            const sel = document.getElementById('filterRuangan');
+            sel.value = sel.value === roomName ? '' : roomName;
+            applyFilters(true);
+            populateDynamicFilters();
         }
 
         function applyFilters(resetPage = true) {
@@ -1234,7 +1314,7 @@
 
             const activeRoomBadge = document.getElementById('activeRoomBadge');
             if (roomFilter) {
-                activeRoomBadge.textContent = `Ruangan: ${roomFilter}`;
+                activeRoomBadge.textContent = roomFilter;
                 activeRoomBadge.classList.remove('hidden');
             } else {
                 activeRoomBadge.classList.add('hidden');
@@ -1250,6 +1330,7 @@
             document.getElementById('filterKondisi').value = '';
             document.getElementById('filterKalibrasi').value = '';
             applyFilters(true);
+            populateDynamicFilters();
         }
 
         function quickFilterExpired() {
@@ -1264,7 +1345,7 @@
 
             const conditionContainer = document.getElementById('conditionBreakdownContainer');
             if (dataList.length === 0) {
-                conditionContainer.innerHTML = `<div class="col-span-full text-xs text-slate-400 italic py-2 text-center">Tidak ada data kondisi</div>`;
+                conditionContainer.innerHTML = `<div class="text-[11px] text-slate-400 italic py-1">Tidak ada data</div>`;
             } else {
                 const conditionMap = {};
                 dataList.forEach(item => {
@@ -1274,9 +1355,9 @@
                 conditionContainer.innerHTML = Object.entries(conditionMap).map(([condName, count]) => {
                     const style = getConditionStyle(condName);
                     return `
-                        <div class="px-3 py-2 rounded-xl border ${style.cardBorder} ${style.cardBg} flex items-center justify-between gap-2">
-                            <span class="text-xs font-semibold ${style.textColor} truncate">${escapeHtml(condName)}</span>
-                            <span class="font-display text-sm font-extrabold ${style.countColor} shrink-0">${count.toLocaleString('id-ID')}</span>
+                        <div class="px-2 py-1 rounded-lg border ${style.cardBorder} ${style.cardBg} flex items-center justify-between gap-1.5">
+                            <span class="text-[10px] font-semibold ${style.textColor} truncate">${escapeHtml(condName)}</span>
+                            <span class="text-[11px] font-extrabold ${style.countColor} shrink-0">${count.toLocaleString('id-ID')}</span>
                         </div>
                     `;
                 }).join('');
@@ -1289,15 +1370,15 @@
 
             expiredEl.textContent = expiredCount.toLocaleString('id-ID');
             if (expiredCount > 0) {
-                expiredEl.className = 'font-display text-2xl sm:text-3xl font-extrabold text-rose-600';
-                kpiCard.classList.add('border-rose-300', 'bg-rose-50');
-                hintEl.textContent = 'Perlu kalibrasi ulang';
-                hintEl.className = 'text-[11px] text-rose-600 font-semibold mt-1';
+                expiredEl.className = 'font-display text-2xl font-extrabold text-rose-600 mt-1';
+                kpiCard.classList.add('ring-1', 'ring-rose-200');
+                hintEl.textContent = `Ada ${expiredCount} alat dengan kalibrasi kadaluarsa!`;
+                hintEl.className = 'text-xs font-bold text-rose-600 leading-snug';
             } else {
-                expiredEl.className = 'font-display text-2xl sm:text-3xl font-extrabold text-slate-900';
-                kpiCard.classList.remove('border-rose-300', 'bg-rose-50');
-                hintEl.textContent = 'Semua aman';
-                hintEl.className = 'text-[11px] text-emerald-600 font-medium mt-1';
+                expiredEl.className = 'font-display text-2xl font-extrabold text-slate-900 mt-1';
+                kpiCard.classList.remove('ring-1', 'ring-rose-200');
+                hintEl.textContent = 'Semua status kalibrasi alat terpantau aman.';
+                hintEl.className = 'text-xs font-bold text-slate-700 leading-snug';
             }
         }
 
@@ -1342,13 +1423,13 @@
                     calibrationHtml = `<span class="text-xs text-slate-600">${escapeHtml(item.kalibrasi)}</span>`;
                 }
 
-                const hasPhotoBadge = item.fotoUrl ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-medium bg-amber-50 text-amber-700 border border-amber-200"><i data-lucide="image" class="w-3 h-3"></i></span>` : '';
+                const hasPhotoBadge = item.fotoUrl ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-medium bg-brand-50 text-brand-700 border border-brand-200"><i data-lucide="image" class="w-3 h-3"></i></span>` : '';
 
                 return `
-                    <tr onclick="openDetailModal(${filteredIdx})" class="hover:bg-emerald-50/50 transition-colors cursor-pointer group">
+                    <tr onclick="openDetailModal(${filteredIdx})" class="tx-row cursor-pointer group">
                         <td class="py-3 px-3.5 text-center text-xs text-slate-400">${filteredIdx + 1}</td>
-                        <td class="py-3 px-3.5 font-mono text-xs font-semibold text-slate-700 whitespace-nowrap">${escapeHtml(item.kodeBarang || '-')}</td>
-                        <td class="py-3 px-3.5 font-semibold text-slate-900 group-hover:text-emerald-700">
+                        <td class="py-3 px-3.5 font-mono text-xs font-semibold text-brand-700 whitespace-nowrap">${escapeHtml(item.kodeBarang || '-')}</td>
+                        <td class="py-3 px-3.5 font-semibold text-slate-900 group-hover:text-brand-700">
                             <div class="flex items-center justify-between gap-2">
                                 <span>${escapeHtml(item.namaBarang || '-')}</span>
                                 ${hasPhotoBadge}
@@ -1357,7 +1438,7 @@
                         <td class="py-3 px-3.5 text-xs text-slate-600 whitespace-nowrap">${escapeHtml(item.merkType || '-')}</td>
                         <td class="py-3 px-3.5 font-mono text-xs text-slate-600 whitespace-nowrap">${escapeHtml(item.noSeri || '-')}</td>
                         <td class="py-3 px-3.5 text-center text-xs text-slate-600">${escapeHtml(item.tahun || '-')}</td>
-                        <td class="py-3 px-3.5 whitespace-nowrap"><span class="px-2.5 py-0.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700">${escapeHtml(item.ruangan)}</span></td>
+                        <td class="py-3 px-3.5 whitespace-nowrap"><span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-brand-50 text-brand-700">${escapeHtml(item.ruangan)}</span></td>
                         <td class="py-3 px-3.5 text-center font-bold text-slate-800">${item.jumlah}</td>
                         <td class="py-3 px-3.5 whitespace-nowrap"><span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border ${condStyle.badge}"><span class="w-1.5 h-1.5 rounded-full ${condStyle.dot}"></span>${escapeHtml(item.kondisi)}</span></td>
                         <td class="py-3 px-3.5 whitespace-nowrap">${calibrationHtml}</td>
@@ -1463,9 +1544,9 @@
             const controls = document.getElementById('paginationControls');
             if (totalPages <= 1) { controls.innerHTML = ''; return; }
             controls.innerHTML = `
-                <button onclick="changePage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''} class="px-3 py-1 rounded-lg border border-slate-200 bg-white hover:bg-emerald-50 disabled:opacity-40 font-medium text-slate-700">Sebelumnya</button>
-                <span class="px-2.5 py-1 font-semibold text-slate-700">Hal ${currentPage} / ${totalPages}</span>
-                <button onclick="changePage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''} class="px-3 py-1 rounded-lg border border-slate-200 bg-white hover:bg-emerald-50 disabled:opacity-40 font-medium text-slate-700">Berikutnya</button>
+                <button onclick="changePage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''} class="px-3 py-1 rounded-full border border-brand-200 bg-white hover:bg-brand-50 disabled:opacity-40 font-medium text-slate-700">Sebelumnya</button>
+                <span class="px-2.5 py-1 font-semibold text-brand-700">Hal ${currentPage} / ${totalPages}</span>
+                <button onclick="changePage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''} class="px-3 py-1 rounded-full border border-brand-200 bg-white hover:bg-brand-50 disabled:opacity-40 font-medium text-slate-700">Berikutnya</button>
             `;
         }
 
@@ -1486,21 +1567,21 @@
             dotSolid.classList.add(`bg-${color}-500`);
         }
 
-       function openPrintModal() {
-    const selectedRoom = document.getElementById('filterRuangan').value;
-    const roomInput = document.getElementById('printInputRuangan');
-    roomInput.value = selectedRoom || 'SEMUA RUANGAN RSUD CICALENGKA';
+        function openPrintModal() {
+            const selectedRoom = document.getElementById('filterRuangan').value;
+            const roomInput = document.getElementById('printInputRuangan');
+            roomInput.value = selectedRoom || 'SEMUA RUANGAN RSUD CICALENGKA';
 
-    const itemsToPrint = selectedRoom
-        ? allAssets.filter(item => item.ruangan === selectedRoom)
-        : filteredAssets;
+            const itemsToPrint = selectedRoom
+                ? allAssets.filter(item => item.ruangan === selectedRoom)
+                : filteredAssets;
 
-    document.getElementById('printItemCountPreview').textContent = `${itemsToPrint.length} item barang`;
+            document.getElementById('printItemCountPreview').textContent = `${itemsToPrint.length} item barang`;
 
-    const modal = document.getElementById('printModal');
-    modal.classList.remove('hidden');
-    modal.classList.add('flex');
-}
+            const modal = document.getElementById('printModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
 
         function closePrintModal() {
             const modal = document.getElementById('printModal');
@@ -1508,92 +1589,91 @@
             modal.classList.remove('flex');
         }
 
-function getRoomMismatchCount(items, targetRoom) {
-    const normalizedTarget = String(targetRoom || '').trim().toLowerCase();
-    if (!normalizedTarget || normalizedTarget.startsWith('semua ruangan')) {
-        return 0;
-    }
-    return items.filter(item => String(item.ruangan || '').trim().toLowerCase() !== normalizedTarget).length;
-}
-        
-        function executePrintKIR() {
-    const selectedRoom    = document.getElementById('filterRuangan').value;
-    const namaRuangan     = document.getElementById('printInputRuangan').value.trim() || 'SEMUA RUANGAN';
-    const tanggalCetak    = document.getElementById('printInputTanggal').value.trim() || 'Cicalengka, ....................';
-    const jabatanKaru     = document.getElementById('printInputJabatanKaru').value.trim() || 'Kepala Ruangan';
-    const namaKaru        = document.getElementById('printInputNamaKaru').value.trim();
-    const nipKaru         = document.getElementById('printInputNipKaru').value.trim();
-    const jabatanPengurus = document.getElementById('printInputJabatanPengurus').value.trim() || 'Pengurus Barang Pembantu';
-    const namaPengurus    = document.getElementById('printInputNamaPengurus').value.trim();
-    const nipPengurus     = document.getElementById('printInputNipPengurus').value.trim();
-
-    // Tentukan sumber data: jika judul ruangan cocok dengan ruangan di allAssets, pakai data ruangan itu
-    const matchedRoomName = [...new Set(allAssets.map(a => a.ruangan))]
-        .find(r => r.toLowerCase() === namaRuangan.toLowerCase());
-
-    let itemsToPrint = filteredAssets;
-    if (matchedRoomName) {
-        itemsToPrint = allAssets.filter(item => item.ruangan === matchedRoomName);
-    } else if (selectedRoom && namaRuangan.toUpperCase() === selectedRoom.toUpperCase()) {
-        itemsToPrint = allAssets.filter(item => item.ruangan === selectedRoom);
-    } else {
-        const mismatchCount = getRoomMismatchCount(filteredAssets, namaRuangan);
-        if (mismatchCount > 0) {
-            const lanjut = confirm(
-                `Judul ruangan "${namaRuangan}" tidak cocok dengan ${mismatchCount} baris data yang akan dicetak. ` +
-                `Klik OK untuk tetap mencetak data yang terfilter, atau Batal untuk memilih filter ruangan dulu.`
-            );
-            if (!lanjut) return;
+        function getRoomMismatchCount(items, targetRoom) {
+            const normalizedTarget = String(targetRoom || '').trim().toLowerCase();
+            if (!normalizedTarget || normalizedTarget.startsWith('semua ruangan')) {
+                return 0;
+            }
+            return items.filter(item => String(item.ruangan || '').trim().toLowerCase() !== normalizedTarget).length;
         }
-    }
 
-    document.getElementById('docPrintRuangan').textContent = namaRuangan.toUpperCase();
-    document.getElementById('docPrintTanggal').textContent = tanggalCetak;
-    document.getElementById('docPrintJabatanKaru').textContent = jabatanKaru;
-    document.getElementById('docPrintNamaKaru').textContent = namaKaru || '......................................................';
-    document.getElementById('docPrintNipKaru').textContent = nipKaru ? `NIP. ${nipKaru}` : 'NIP. ...............................................';
-    document.getElementById('docPrintJabatanPengurus').textContent = jabatanPengurus;
-    document.getElementById('docPrintNamaPengurus').textContent = namaPengurus || '......................................................';
-    document.getElementById('docPrintNipPengurus').textContent = nipPengurus ? `NIP. ${nipPengurus}` : 'NIP. ...............................................';
+        function executePrintKIR() {
+            const selectedRoom    = document.getElementById('filterRuangan').value;
+            const namaRuangan     = document.getElementById('printInputRuangan').value.trim() || 'SEMUA RUANGAN';
+            const tanggalCetak    = document.getElementById('printInputTanggal').value.trim() || 'Cicalengka, ....................';
+            const jabatanKaru     = document.getElementById('printInputJabatanKaru').value.trim() || 'Kepala Ruangan';
+            const namaKaru        = document.getElementById('printInputNamaKaru').value.trim();
+            const nipKaru         = document.getElementById('printInputNipKaru').value.trim();
+            const jabatanPengurus = document.getElementById('printInputJabatanPengurus').value.trim() || 'Pengurus Barang Pembantu';
+            const namaPengurus    = document.getElementById('printInputNamaPengurus').value.trim();
+            const nipPengurus     = document.getElementById('printInputNipPengurus').value.trim();
 
-    const printTbody = document.getElementById('docPrintTableBody');
-    printTbody.innerHTML = itemsToPrint.length === 0
-        ? `<tr><td colspan="11" style="text-align:center;padding:16px;">Tidak ada data inventaris barang untuk dicetak.</td></tr>`
-        : itemsToPrint.map((item, idx) => `
-            <tr>
-                <td style="text-align:center;">${idx + 1}</td>
-                <td>${escapeHtml(item.kodeBarang || '-')}</td>
-                <td><strong>${escapeHtml(item.namaBarang || '-')}</strong></td>
-                <td>${escapeHtml(item.merkType || '-')}</td>
-                <td>${escapeHtml(item.noSeri || '-')}</td>
-                <td style="text-align:center;">${escapeHtml(item.tahun || '-')}</td>
-                <td>${escapeHtml(item.ruangan)}</td>
-                <td style="text-align:center;font-weight:bold;">${item.jumlah}</td>
-                <td style="text-align:center;">${escapeHtml(item.kondisi)}</td>
-                <td style="text-align:center;">${escapeHtml(item.calibrationInfo.label || '-')}</td>
-                <td>${escapeHtml(item.keterangan || '-')}</td>
-            </tr>
-        `).join('');
+            const matchedRoomName = [...new Set(allAssets.map(a => a.ruangan))]
+                .find(r => r.toLowerCase() === namaRuangan.toLowerCase());
 
-    const totalUnits = itemsToPrint.reduce((sum, i) => sum + (i.jumlah || 0), 0);
-    const condCounts = {};
-    itemsToPrint.forEach(i => { condCounts[i.kondisi] = (condCounts[i.kondisi] || 0) + (i.jumlah || 0); });
-    const condText = Object.entries(condCounts).map(([k, v]) => `${k}: ${v} unit`).join(' | ');
-    document.getElementById('docPrintSummary').textContent =
-        `Total Keseluruhan: ${totalUnits} Unit (${itemsToPrint.length} Item) ${condText ? ' — Rincian Kondisi: ' + condText : ''}`;
+            let itemsToPrint = filteredAssets;
+            if (matchedRoomName) {
+                itemsToPrint = allAssets.filter(item => item.ruangan === matchedRoomName);
+            } else if (selectedRoom && namaRuangan.toUpperCase() === selectedRoom.toUpperCase()) {
+                itemsToPrint = allAssets.filter(item => item.ruangan === selectedRoom);
+            } else {
+                const mismatchCount = getRoomMismatchCount(filteredAssets, namaRuangan);
+                if (mismatchCount > 0) {
+                    const lanjut = confirm(
+                        `Judul ruangan "${namaRuangan}" tidak cocok dengan ${mismatchCount} baris data yang akan dicetak. ` +
+                        `Klik OK untuk tetap mencetak data yang terfilter, atau Batal untuk memilih filter ruangan dulu.`
+                    );
+                    if (!lanjut) return;
+                }
+            }
 
-    closePrintModal();
-    document.body.classList.remove('print-mode-ba', 'print-mode-mut');
-    document.body.classList.add('print-mode-kir');
+            document.getElementById('docPrintRuangan').textContent = namaRuangan.toUpperCase();
+            document.getElementById('docPrintTanggal').textContent = tanggalCetak;
+            document.getElementById('docPrintJabatanKaru').textContent = jabatanKaru;
+            document.getElementById('docPrintNamaKaru').textContent = namaKaru || '......................................................';
+            document.getElementById('docPrintNipKaru').textContent = nipKaru ? `NIP. ${nipKaru}` : 'NIP. ...............................................';
+            document.getElementById('docPrintJabatanPengurus').textContent = jabatanPengurus;
+            document.getElementById('docPrintNamaPengurus').textContent = namaPengurus || '......................................................';
+            document.getElementById('docPrintNipPengurus').textContent = nipPengurus ? `NIP. ${nipPengurus}` : 'NIP. ...............................................';
 
-    const cleanupKIR = () => {
-        document.body.classList.remove('print-mode-kir');
-        window.removeEventListener('afterprint', cleanupKIR);
-    };
-    window.addEventListener('afterprint', cleanupKIR);
+            const printTbody = document.getElementById('docPrintTableBody');
+            printTbody.innerHTML = itemsToPrint.length === 0
+                ? `<tr><td colspan="11" style="text-align:center;padding:16px;">Tidak ada data inventaris barang untuk dicetak.</td></tr>`
+                : itemsToPrint.map((item, idx) => `
+                    <tr>
+                        <td style="text-align:center;">${idx + 1}</td>
+                        <td>${escapeHtml(item.kodeBarang || '-')}</td>
+                        <td><strong>${escapeHtml(item.namaBarang || '-')}</strong></td>
+                        <td>${escapeHtml(item.merkType || '-')}</td>
+                        <td>${escapeHtml(item.noSeri || '-')}</td>
+                        <td style="text-align:center;">${escapeHtml(item.tahun || '-')}</td>
+                        <td>${escapeHtml(item.ruangan)}</td>
+                        <td style="text-align:center;font-weight:bold;">${item.jumlah}</td>
+                        <td style="text-align:center;">${escapeHtml(item.kondisi)}</td>
+                        <td style="text-align:center;">${escapeHtml(item.calibrationInfo.label || '-')}</td>
+                        <td>${escapeHtml(item.keterangan || '-')}</td>
+                    </tr>
+                `).join('');
 
-    setTimeout(() => window.print(), 200);
-}
+            const totalUnits = itemsToPrint.reduce((sum, i) => sum + (i.jumlah || 0), 0);
+            const condCounts = {};
+            itemsToPrint.forEach(i => { condCounts[i.kondisi] = (condCounts[i.kondisi] || 0) + (i.jumlah || 0); });
+            const condText = Object.entries(condCounts).map(([k, v]) => `${k}: ${v} unit`).join(' | ');
+            document.getElementById('docPrintSummary').textContent =
+                `Total Keseluruhan: ${totalUnits} Unit (${itemsToPrint.length} Item) ${condText ? ' — Rincian Kondisi: ' + condText : ''}`;
+
+            closePrintModal();
+            document.body.classList.remove('print-mode-ba', 'print-mode-mut');
+            document.body.classList.add('print-mode-kir');
+
+            const cleanupKIR = () => {
+                document.body.classList.remove('print-mode-kir');
+                window.removeEventListener('afterprint', cleanupKIR);
+            };
+            window.addEventListener('afterprint', cleanupKIR);
+
+            setTimeout(() => window.print(), 200);
+        }
 
         // =========================================================================
         // LOGIKA MUTASI BARANG & RIWAYAT
@@ -1632,123 +1712,122 @@ function getRoomMismatchCount(items, targetRoom) {
             lucide.createIcons();
         }
 
-      function populateMutationRoomFilter() {
-    const select = document.getElementById('mutFilterRuangan');
-    if (!select) return;
-    const prev = select.value;
+        function populateMutationRoomFilter() {
+            const select = document.getElementById('mutFilterRuangan');
+            if (!select) return;
+            const prev = select.value;
 
-    const fromMutations = (Array.isArray(mutationHistory) ? mutationHistory : [])
-        .flatMap(r => [r.asal, r.tujuan]);
+            const fromMutations = (Array.isArray(mutationHistory) ? mutationHistory : [])
+                .flatMap(r => [r.asal, r.tujuan]);
 
-    const rooms = [...new Set(fromMutations)]
-        .map(v => String(v || '').trim())
-        .filter(v => v && v !== '-')
-        .sort((a, b) => a.localeCompare(b, 'id'));
+            const rooms = [...new Set(fromMutations)]
+                .map(v => String(v || '').trim())
+                .filter(v => v && v !== '-')
+                .sort((a, b) => a.localeCompare(b, 'id'));
 
-    const safeEscape = typeof escapeHtml === 'function'
-        ? escapeHtml
-        : (s) => String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m]));
+            const safeEscape = typeof escapeHtml === 'function'
+                ? escapeHtml
+                : (s) => String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m]));
 
-    select.innerHTML = '<option value="">Semua Ruangan (Asal / Tujuan)</option>' +
-        rooms.map(r => `<option value="${safeEscape(r)}">${safeEscape(r)}</option>`).join('');
+            select.innerHTML = '<option value="">Semua Ruangan (Asal / Tujuan)</option>' +
+                rooms.map(r => `<option value="${safeEscape(r)}">${safeEscape(r)}</option>`).join('');
 
-    if (rooms.includes(prev)) {
-        select.value = prev;
-    }
-      }    
-function normalizeMutationDate(raw) {
-    const val = String(raw || '').trim();
-    if (!val || val === '-') return '';
-
-    // Format ISO / YYYY-MM-DD (atau YYYY-MM-DDTHH:mm:ss)
-    const isoMatch = val.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
-    if (isoMatch) {
-        return `${isoMatch[1]}-${isoMatch[2].padStart(2, '0')}-${isoMatch[3].padStart(2, '0')}`;
-    }
-
-    // Format DD/MM/YYYY atau DD-MM-YYYY
-    const idMatch = val.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
-    if (idMatch) {
-        return `${idMatch[3]}-${idMatch[2].padStart(2, '0')}-${idMatch[1].padStart(2, '0')}`;
-    }
-
-    return val.slice(0, 10);
-}
-
-function getFilteredMutations() {
-    if (!Array.isArray(mutationHistory)) return [];
-
-    const dari = (document.getElementById('mutFilterDari')?.value || '').trim();
-    const sampai = (document.getElementById('mutFilterSampai')?.value || '').trim();
-    const ruang = (document.getElementById('mutFilterRuangan')?.value || '').trim();
-
-    return mutationHistory.filter((row) => {
-        if (!row) return false;
-
-        const tgl = normalizeMutationDate(row.tanggal);
-        if (dari && (!tgl || tgl < dari)) return false;
-        if (sampai && (!tgl || tgl > sampai)) return false;
-
-        if (ruang) {
-            const asal = String(row.asal || '').trim();
-            const tujuan = String(row.tujuan || '').trim();
-            if (asal !== ruang && tujuan !== ruang) return false;
+            if (rooms.includes(prev)) {
+                select.value = prev;
+            }
         }
 
-        return true;
-    });
-}
+        function normalizeMutationDate(raw) {
+            const val = String(raw || '').trim();
+            if (!val || val === '-') return '';
 
-function resetMutationFilters() {
-    const dari = document.getElementById('mutFilterDari');
-    const sampai = document.getElementById('mutFilterSampai');
-    const ruang = document.getElementById('mutFilterRuangan');
-    if (dari) dari.value = '';
-    if (sampai) sampai.value = '';
-    if (ruang) ruang.value = '';
-    renderMutationHistory();
-}
+            const isoMatch = val.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+            if (isoMatch) {
+                return `${isoMatch[1]}-${isoMatch[2].padStart(2, '0')}-${isoMatch[3].padStart(2, '0')}`;
+            }
 
-function printMutationReport() {
-    const rows = getFilteredMutations();
-    const dari = document.getElementById('mutFilterDari')?.value || 'Awal';
-    const sampai = document.getElementById('mutFilterSampai')?.value || 'Akhir';
-    const ruang = document.getElementById('mutFilterRuangan')?.value || 'Semua Ruangan';
+            const idMatch = val.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+            if (idMatch) {
+                return `${idMatch[3]}-${idMatch[2].padStart(2, '0')}-${idMatch[1].padStart(2, '0')}`;
+            }
 
-    document.getElementById('mutPrintMeta').textContent =
-        `Periode: ${dari} s/d ${sampai} | Ruangan: ${ruang}`;
+            return val.slice(0, 10);
+        }
 
-    const tbody = document.getElementById('mutPrintTableBody');
-    tbody.innerHTML = rows.length === 0
-        ? `<tr><td colspan="8" style="text-align:center;padding:14px;">Tidak ada data mutasi sesuai filter.</td></tr>`
-        : rows.map((row, i) => `
-            <tr>
-                <td style="text-align:center;">${i + 1}</td>
-                <td>${escapeHtml(row.tanggal || '-')}</td>
-                <td><strong>${escapeHtml(row.namaBarang || '-')}</strong></td>
-                <td>${escapeHtml(row.kodeBarang || '-')}</td>
-                <td>${escapeHtml(row.asal || '-')}</td>
-                <td>${escapeHtml(row.tujuan || '-')}</td>
-                <td style="text-align:center;font-weight:bold;">${row.jumlah ?? 0}</td>
-                <td>${escapeHtml(row.petugas || '-')} — ${escapeHtml(row.catatan || '-')}</td>
-            </tr>
-        `).join('');
+        function getFilteredMutations() {
+            if (!Array.isArray(mutationHistory)) return [];
 
-    const totalUnit = rows.reduce((sum, r) => sum + (Number(r.jumlah) || 0), 0);
-    document.getElementById('mutPrintSummary').textContent =
-        `Total Transaksi: ${rows.length} mutasi | Total Unit: ${totalUnit}`;
+            const dari = (document.getElementById('mutFilterDari')?.value || '').trim();
+            const sampai = (document.getElementById('mutFilterSampai')?.value || '').trim();
+            const ruang = (document.getElementById('mutFilterRuangan')?.value || '').trim();
 
-    document.body.classList.remove('print-mode-kir', 'print-mode-ba');
-    document.body.classList.add('print-mode-mut');
+            return mutationHistory.filter((row) => {
+                if (!row) return false;
 
-    const cleanupMut = () => {
-        document.body.classList.remove('print-mode-mut');
-        window.removeEventListener('afterprint', cleanupMut);
-    };
-    window.addEventListener('afterprint', cleanupMut);
+                const tgl = normalizeMutationDate(row.tanggal);
+                if (dari && (!tgl || tgl < dari)) return false;
+                if (sampai && (!tgl || tgl > sampai)) return false;
 
-    setTimeout(() => window.print(), 150);
-}
+                if (ruang) {
+                    const asal = String(row.asal || '').trim();
+                    const tujuan = String(row.tujuan || '').trim();
+                    if (asal !== ruang && tujuan !== ruang) return false;
+                }
+
+                return true;
+            });
+        }
+
+        function resetMutationFilters() {
+            const dari = document.getElementById('mutFilterDari');
+            const sampai = document.getElementById('mutFilterSampai');
+            const ruang = document.getElementById('mutFilterRuangan');
+            if (dari) dari.value = '';
+            if (sampai) sampai.value = '';
+            if (ruang) ruang.value = '';
+            renderMutationHistory();
+        }
+
+        function printMutationReport() {
+            const rows = getFilteredMutations();
+            const dari = document.getElementById('mutFilterDari')?.value || 'Awal';
+            const sampai = document.getElementById('mutFilterSampai')?.value || 'Akhir';
+            const ruang = document.getElementById('mutFilterRuangan')?.value || 'Semua Ruangan';
+
+            document.getElementById('mutPrintMeta').textContent =
+                `Periode: ${dari} s/d ${sampai} | Ruangan: ${ruang}`;
+
+            const tbody = document.getElementById('mutPrintTableBody');
+            tbody.innerHTML = rows.length === 0
+                ? `<tr><td colspan="8" style="text-align:center;padding:14px;">Tidak ada data mutasi sesuai filter.</td></tr>`
+                : rows.map((row, i) => `
+                    <tr>
+                        <td style="text-align:center;">${i + 1}</td>
+                        <td>${escapeHtml(row.tanggal || '-')}</td>
+                        <td><strong>${escapeHtml(row.namaBarang || '-')}</strong></td>
+                        <td>${escapeHtml(row.kodeBarang || '-')}</td>
+                        <td>${escapeHtml(row.asal || '-')}</td>
+                        <td>${escapeHtml(row.tujuan || '-')}</td>
+                        <td style="text-align:center;font-weight:bold;">${row.jumlah ?? 0}</td>
+                        <td>${escapeHtml(row.petugas || '-')} — ${escapeHtml(row.catatan || '-')}</td>
+                    </tr>
+                `).join('');
+
+            const totalUnit = rows.reduce((sum, r) => sum + (Number(r.jumlah) || 0), 0);
+            document.getElementById('mutPrintSummary').textContent =
+                `Total Transaksi: ${rows.length} mutasi | Total Unit: ${totalUnit}`;
+
+            document.body.classList.remove('print-mode-kir', 'print-mode-ba');
+            document.body.classList.add('print-mode-mut');
+
+            const cleanupMut = () => {
+                document.body.classList.remove('print-mode-mut');
+                window.removeEventListener('afterprint', cleanupMut);
+            };
+            window.addEventListener('afterprint', cleanupMut);
+
+            setTimeout(() => window.print(), 150);
+        }
 
         function closeMutationModal() {
             const modal = document.getElementById('mutationModal');
@@ -1853,94 +1932,93 @@ function printMutationReport() {
             } catch (e) {}
             renderMutationHistory();
         }
-function printBeritaAcara(index) {
-    const row = Array.isArray(mutationHistory) ? mutationHistory[index] : null;
-    if (!row) return;
 
-    const setText = (id, value) => {
-        const el = document.getElementById(id);
-        if (el) el.textContent = value;
-    };
+        function printBeritaAcara(index) {
+            const row = Array.isArray(mutationHistory) ? mutationHistory[index] : null;
+            if (!row) return;
 
-    const cleanDate = String(row.tanggal || '').replace(/[^0-9]/g, '') || 'MUT';
-    const nipPengurus = document.getElementById('printInputNipPengurus')?.value.trim();
-    const namaPengurus = document.getElementById('printInputNamaPengurus')?.value.trim();
+            const setText = (id, value) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = value;
+            };
 
-    setText('baNoSurat', `BA-MUT/${cleanDate}/${String(index + 1).padStart(3, '0')}`);
-    setText('baTanggal', row.tanggal || '-');
-    setText('baAsal', row.asal || '-');
-    setText('baTujuan', row.tujuan || '-');
-    setText('baKode', row.kodeBarang || '-');
-    setText('baNama', row.namaBarang || '-');
-    setText('baJumlah', row.jumlah ?? 0);
-    setText('baCatatan', row.catatan || '-');
+            const cleanDate = String(row.tanggal || '').replace(/[^0-9]/g, '') || 'MUT';
+            const nipPengurus = document.getElementById('printInputNipPengurus')?.value.trim();
+            const namaPengurus = document.getElementById('printInputNamaPengurus')?.value.trim();
 
-    setText('baPenyerah', '........................................');
-    setText('baPetugas', row.petugas && row.petugas !== '-' ? row.petugas : '........................................');
-    setText('baPengurus', namaPengurus || '........................................');
-    setText('baNipPengurus', nipPengurus ? `NIP. ${nipPengurus}` : 'NIP. ..............................');
+            setText('baNoSurat', `BA-MUT/${cleanDate}/${String(index + 1).padStart(3, '0')}`);
+            setText('baTanggal', row.tanggal || '-');
+            setText('baAsal', row.asal || '-');
+            setText('baTujuan', row.tujuan || '-');
+            setText('baKode', row.kodeBarang || '-');
+            setText('baNama', row.namaBarang || '-');
+            setText('baJumlah', row.jumlah ?? 0);
+            setText('baCatatan', row.catatan || '-');
 
-    document.body.classList.remove('print-mode-kir', 'print-mode-mut');
-    document.body.classList.add('print-mode-ba');
+            setText('baPenyerah', '........................................');
+            setText('baPetugas', row.petugas && row.petugas !== '-' ? row.petugas : '........................................');
+            setText('baPengurus', namaPengurus || '........................................');
+            setText('baNipPengurus', nipPengurus ? `NIP. ${nipPengurus}` : 'NIP. ..............................');
 
-    const cleanup = () => {
-        document.body.classList.remove('print-mode-ba');
-        window.removeEventListener('afterprint', cleanup);
-    };
-    window.addEventListener('afterprint', cleanup);
+            document.body.classList.remove('print-mode-kir', 'print-mode-mut');
+            document.body.classList.add('print-mode-ba');
 
-    setTimeout(() => window.print(), 150);
-}
+            const cleanup = () => {
+                document.body.classList.remove('print-mode-ba');
+                window.removeEventListener('afterprint', cleanup);
+            };
+            window.addEventListener('afterprint', cleanup);
 
-       function renderMutationHistory() {
-    populateMutationRoomFilter(); 
-       
-    const tbody = document.getElementById('mutationHistoryBody');
-    const badge = document.getElementById('mutationCountBadge');
-    const sideBadge = document.getElementById('sidebarMutationCount');
-    const allRows = Array.isArray(mutationHistory) ? mutationHistory : [];
-    const rows = getFilteredMutations();
+            setTimeout(() => window.print(), 150);
+        }
 
-    if (badge) badge.textContent = `${rows.length} Mutasi`;
-    if (sideBadge) sideBadge.textContent = allRows.length;
-    if (!tbody) return; 
-        
+        function renderMutationHistory() {
+            populateMutationRoomFilter();
 
-    if (rows.length === 0) {
-        const pesan = allRows.length === 0
-            ? 'Belum ada data mutasi barang yang tercatat.'
-            : 'Tidak ada data mutasi yang sesuai dengan filter.';
-        tbody.innerHTML = `<tr><td colspan="7" class="py-8 px-4 text-center text-slate-400 italic">${pesan}</td></tr>`;
-        return;
-    }
+            const tbody = document.getElementById('mutationHistoryBody');
+            const badge = document.getElementById('mutationCountBadge');
+            const sideBadge = document.getElementById('sidebarMutationCount');
+            const allRows = Array.isArray(mutationHistory) ? mutationHistory : [];
+            const rows = getFilteredMutations();
 
-    tbody.innerHTML = rows.map((row) => {
-        const realIdx = mutationHistory.indexOf(row);
-        return `
-            <tr class="hover:bg-emerald-50/40 transition-colors">
-                <td class="px-4 py-2.5 whitespace-nowrap font-mono text-slate-600">${escapeHtml(row.tanggal || '-')}</td>
-                <td class="px-4 py-2.5 font-semibold text-slate-900">${escapeHtml(row.namaBarang || '-')} <span class="text-[11px] font-normal text-slate-400">(${escapeHtml(row.kodeBarang || '-')})</span></td>
-                <td class="px-4 py-2.5">${escapeHtml(row.asal || '-')}</td>
-                <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 font-semibold">${escapeHtml(row.tujuan || '-')}</span></td>
-                <td class="px-4 py-2.5 text-center font-bold">${row.jumlah ?? 0}</td>
-                <td class="px-4 py-2.5 text-slate-600">${escapeHtml(row.petugas || '-')} — ${escapeHtml(row.catatan || '-')}</td>
-                <td class="px-4 py-2.5 text-center whitespace-nowrap">
-                    <button type="button" onclick="printBeritaAcara(${realIdx})"
-                        class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold">
-                        <i data-lucide="printer" class="w-3.5 h-3.5"></i>
-                        <span>BA</span>
-                    </button>
-                </td>
-            </tr>
-        `;
-    }).join('');
+            if (badge) badge.textContent = `${rows.length} Mutasi`;
+            if (sideBadge) sideBadge.textContent = allRows.length;
+            if (!tbody) return;
 
-    if (window.lucide && typeof window.lucide.createIcons === 'function') {
-        lucide.createIcons();
-    }
-}
+            if (rows.length === 0) {
+                const pesan = allRows.length === 0
+                    ? 'Belum ada data mutasi barang yang tercatat.'
+                    : 'Tidak ada data mutasi yang sesuai dengan filter.';
+                tbody.innerHTML = `<tr><td colspan="7" class="py-8 px-4 text-center text-slate-400 italic">${pesan}</td></tr>`;
+                return;
+            }
 
-        
+            tbody.innerHTML = rows.map((row) => {
+                const realIdx = mutationHistory.indexOf(row);
+                return `
+                    <tr class="hover:bg-brand-50/40 transition-colors">
+                        <td class="px-4 py-2.5 whitespace-nowrap font-mono text-slate-600">${escapeHtml(row.tanggal || '-')}</td>
+                        <td class="px-4 py-2.5 font-semibold text-slate-900">${escapeHtml(row.namaBarang || '-')} <span class="text-[11px] font-normal text-slate-400">(${escapeHtml(row.kodeBarang || '-')})</span></td>
+                        <td class="px-4 py-2.5">${escapeHtml(row.asal || '-')}</td>
+                        <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-full bg-brand-50 text-brand-700 font-semibold">${escapeHtml(row.tujuan || '-')}</span></td>
+                        <td class="px-4 py-2.5 text-center font-bold">${row.jumlah ?? 0}</td>
+                        <td class="px-4 py-2.5 text-slate-600">${escapeHtml(row.petugas || '-')} — ${escapeHtml(row.catatan || '-')}</td>
+                        <td class="px-4 py-2.5 text-center whitespace-nowrap">
+                            <button type="button" onclick="printBeritaAcara(${realIdx})"
+                                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-brand-50 hover:bg-brand-100 text-brand-700 border border-brand-200 text-xs font-semibold">
+                                <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                                <span>BA</span>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                lucide.createIcons();
+            }
+        }
+
         async function fetchMutationHistoryFromAppSheet() {
             if (APPSHEET_CONFIG.mode !== 'APPSHEET_API' || !APPSHEET_CONFIG.appId || !APPSHEET_CONFIG.accessKey || !APPSHEET_CONFIG.historyTableName) {
                 loadMutationHistoryLocal();
