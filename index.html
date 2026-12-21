@@ -24,22 +24,22 @@
                         sans: ['Inter', 'sans-serif'],
                         display: ['Plus Jakarta Sans', 'sans-serif'],
                     },
-                    colors: {
-                        brand: {
-                            50: '#f3f1fb',
-                            100: '#e9e5f7',
-                            200: '#d5cdef',
-                            500: '#6c63c4',
-                            600: '#4a419e',
-                            700: '#3a3280',
-                            800: '#2d2666',
-                        },
-                        aqua: {
-                            100: '#dcf4f9',
-                            400: '#60c3d9',
-                            500: '#3fb0cb',
-                        }
-                    }
+                   colors: {
+    brand: {
+        50: '#f0fdfa',
+        100: '#ccfbf1',
+        200: '#99f6e4',
+        500: '#14b8a6',
+        600: '#0d9488',
+        700: '#0f766e',
+        800: '#115e59',
+    },
+    aqua: {
+        100: '#e0f2fe',
+        400: '#2dd4bf',
+        500: '#14b8a6',
+    }
+}
                 }
             }
         }
@@ -47,30 +47,26 @@
 
     <style>
         /* Background gradient ala referensi Clean SaaS Fintech */
-        body {
-            background:
-                radial-gradient(circle at 12% 18%, rgba(45, 212, 191, 0.55) 0%, transparent 42%),
-                radial-gradient(circle at 0% 85%, rgba(251, 191, 36, 0.35) 0%, transparent 38%),
-                radial-gradient(circle at 85% 20%, rgba(74, 65, 158, 0.45) 0%, transparent 45%),
-                radial-gradient(circle at 75% 95%, rgba(192, 132, 252, 0.45) 0%, transparent 45%),
-                linear-gradient(135deg, #0d9488 0%, #3b82f6 48%, #7e22ce 100%);
-            background-attachment: fixed;
-        }
+      body {
+    background:
+        radial-gradient(circle at 12% 18%, rgba(45, 212, 191, 0.55) 0%, transparent 45%),
+        radial-gradient(circle at 0% 85%, rgba(16, 185, 129, 0.35) 0%, transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(13, 148, 136, 0.45) 0%, transparent 45%),
+        radial-gradient(circle at 75% 95%, rgba(6, 182, 212, 0.4) 0%, transparent 45%),
+        linear-gradient(135deg, #0f766e 0%, #0d9488 48%, #0e7490 100%);
+    background-attachment: fixed;
+}
 
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #f3f1fb;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #c7bfe6;
-            border-radius: 9999px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #9f93d6;
-        }
+::-webkit-scrollbar-track {
+    background: #f0fdfa;
+}
+::-webkit-scrollbar-thumb {
+    background: #99f6e4;
+    border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: #5eead4;
+}
 
         @keyframes livePulse {
             0%, 100% { transform: scale(1); opacity: 1; }
@@ -81,33 +77,32 @@
         }
 
         /* Kartu ringkasan ala referensi */
-        .summary-card {
-            background: #ffffff;
-            border-radius: 1.25rem;
-            box-shadow: 0 10px 28px -10px rgba(74, 65, 158, 0.14);
-            border: 1px solid rgba(213, 205, 239, 0.55);
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
-        }
-        .summary-card:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 18px 34px -12px rgba(74, 65, 158, 0.24);
-        }
+       .summary-card {
+    background: #ffffff;
+    border-radius: 1.25rem;
+    box-shadow: 0 10px 28px -10px rgba(13, 148, 136, 0.14);
+    border: 1px solid rgba(153, 246, 228, 0.65);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.summary-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 18px 34px -12px rgba(13, 148, 136, 0.24);
+}
 
         /* Kartu aset gelap ungu seperti kartu kredit di referensi */
         .hero-asset-card {
-            background: linear-gradient(135deg, #252048 0%, #3b3375 60%, #4a419e 100%);
-            box-shadow: 0 14px 28px -10px rgba(37, 32, 72, 0.45);
-        }
+    background: linear-gradient(135deg, #134e4a 0%, #0f766e 60%, #0d9488 100%);
+    box-shadow: 0 14px 28px -10px rgba(19, 78, 74, 0.45);
+}
 
         /* Floating row hover */
         .tx-row {
             transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
         }
-        .tx-row:hover {
-            background-color: #ffffff;
-            box-shadow: 0 10px 24px -12px rgba(74, 65, 158, 0.22);
-        }
-
+       .tx-row:hover {
+    background-color: #ffffff;
+    box-shadow: 0 10px 24px -12px rgba(13, 148, 136, 0.22);
+}
         /* =====================================================================
            PRINT STYLESHEET (KHUSUS DOKUMEN KARTU INVENTARIS RUANGAN RESMI)
            ===================================================================== */
