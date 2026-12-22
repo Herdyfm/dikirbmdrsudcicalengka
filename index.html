@@ -1418,7 +1418,7 @@
             const namaBarang = getFieldByAliases(row, ['Nama Barang', 'Nama_Barang', 'Nama', 'nama_barang']);
             const merkType   = getFieldByAliases(row, ['Merk/Type', 'Merk / Type', 'Merk', 'Type', 'Merk_Type']);
             const noSeri     = getFieldByAliases(row, ['No Seri', 'No_Seri', 'Nomor Seri', 'Serial Number', 'No. Seri']);
-            const tahun      = getFieldByAliases(row, ['Tahun', 'Tahun Perolehan', 'Year']);
+            const tahun      = getFieldByAliases(row, ['Tahun', 'Tahun Perolehan', 'Tahun_Perolehan' , 'Tahun Pengadaan' , 'Tahun_Pengadaan', 'thn' , 'Year']);
             const ruangan    = getFieldByAliases(row, ['Ruangan', 'Nama Ruangan', 'Lokasi', 'Unit']) || 'Tidak Ditentukan';
             const jumlahRaw  = getFieldByAliases(row, ['Jumlah', 'Qty', 'Kuantitas', 'Volume']);
             const kondisi    = getFieldByAliases(row, ['Kondisi', 'Kondisi Barang', 'Status Kondisi']) || 'Baik';
@@ -1881,47 +1881,72 @@
             document.getElementById('calLegNone').textContent = `${noneUnits.toLocaleString('id-ID')} (${pct(noneUnits)}%)`;
 
             // 2. Acquisition Year Distribution Chart
-            const chartEl = document.getElementById('yearDistributionChart');
+           const chartEl = document.getElementById('yearDistributionChart');
             const rangeEl = document.getElementById('yearRangeBadge');
             if (!chartEl) return;
 
+            const extractYearLabel = (raw) => {
+                const str = String(raw || '').trim();
+                if (!str || str === '-' || str === '0' || str.toLowerCase() === 'null' || str.toLowerCase() === 'undefined') {
+                    return 'Tdk Diketahui';
+                }
+                const match = str.match(/(?:^|\D)((?:19|20)\d{2})(?:\D|$)/);
+                return match ? match[1] : str;
+            };
+
             const yearMap = {};
             dataList.forEach(item => {
-                const rawYear = String(item.tahun || '').trim();
-                const yearMatch = rawYear.match(/\b(19|20)\d{2}\b/);
-                const label = yearMatch ? yearMatch[0] : (rawYear && rawYear !== '-' ? rawYear : 'Lainnya');
-                yearMap[label] = (yearMap[label] || 0) + (item.jumlah || 0);
+                const label = extractYearLabel(item.tahun);
+                const qty = Number(item.jumlah) || 0;
+                if (!yearMap[label]) {
+                    yearMap[label] = { units: 0, rows: 0 };
+                }
+                yearMap[label].units += qty;
+                yearMap[label].rows += 1;
             });
 
-            const numericYears = Object.keys(yearMap).filter(y => /^\d{4}$/.test(y)).sort();
-            if (rangeEl) {
-                rangeEl.textContent = numericYears.length >= 2
-                    ? `${numericYears[0]} — ${numericYears[numericYears.length - 1]}`
-                    : (numericYears[0] || '-');
-            }
+            const allEntries = Object.entries(yearMap);
+            const numericEntries = allEntries
+                .filter(([yr]) => /^\d{4}$/.test(yr))
+                .sort((a, b) => parseInt(a[0], 10) - parseInt(b[0], 10));
 
-            const entries = Object.entries(yearMap)
-                .sort((a, b) => {
-                    const aNum = /^\d{4}$/.test(a[0]) ? parseInt(a[0], 10) : -1;
-                    const bNum = /^\d{4}$/.test(b[0]) ? parseInt(b[0], 10) : -1;
-                    if (aNum !== -1 && bNum !== -1) return aNum - bNum;
-                    return b[1] - a[1];
-                })
-                .slice(-7);
+            const otherEntries = allEntries
+                .filter(([yr]) => !/^\d{4}$/.test(yr))
+                .sort((a, b) => b[1].units - a[1].units);
+
+            const entries = [...numericEntries, ...otherEntries];
 
             if (entries.length === 0) {
+                if (rangeEl) rangeEl.textContent = '-';
                 chartEl.innerHTML = `<div class="w-full text-center text-[11px] text-slate-400 italic self-center">Belum ada data tahun perolehan</div>`;
                 return;
             }
 
-            const maxYearUnits = Math.max(1, ...entries.map(([, val]) => val));
-            chartEl.innerHTML = entries.map(([yr, count]) => {
-                const heightPct = Math.max(14, Math.round((count / maxYearUnits) * 100));
+            const totalChartUnits = entries.reduce((sum, [, stat]) => sum + stat.units, 0);
+            if (rangeEl) {
+                const rangeText = numericEntries.length >= 2
+                    ? `${numericEntries[0][0]}–${numericEntries[numericEntries.length - 1][0]}`
+                    : (numericEntries[0] ? numericEntries[0][0] : 'Lainnya');
+                rangeEl.textContent = `${rangeText} • ${totalChartUnits.toLocaleString('id-ID')} unit`;
+            }
+
+            const maxYearUnits = Math.max(1, ...entries.map(([, stat]) => stat.units));
+            chartEl.innerHTML = entries.map(([yr, stat]) => {
+                const isUnknown = !/^\d{4}$/.test(yr);
+                const heightPct = stat.units === 0 ? 0 : Math.max(8, Math.round((stat.units / maxYearUnits) * 100));
+                const sharePct = totalChartUnits > 0 ? ((stat.units / totalChartUnits) * 100).toFixed(1) : '0';
+                const barColor = isUnknown
+                    ? 'bg-slate-400 group-hover:bg-slate-500'
+                    : 'bg-gradient-to-t from-brand-700 via-brand-500 to-brand-300 group-hover:from-brand-800 group-hover:to-brand-400';
+
                 return `
-                    <div class="flex-1 h-full flex flex-col items-center justify-end gap-1 group min-w-0" title="Tahun ${escapeHtml(yr)}: ${count.toLocaleString('id-ID')} unit">
-                        <span class="font-mono text-[9px] font-bold text-brand-800 opacity-80 group-hover:opacity-100">${count}</span>
-                        <div class="w-full max-w-[28px] rounded-t-lg bg-gradient-to-t from-brand-700 via-brand-500 to-brand-300 group-hover:from-brand-800 group-hover:to-brand-400 transition-all duration-300" style="height: ${heightPct}%"></div>
-                        <span class="font-mono text-[9px] text-slate-500 truncate max-w-full">${escapeHtml(yr)}</span>
+                    <div class="flex-1 min-w-[36px] h-full flex flex-col items-center justify-end gap-1 group"
+                         title="Tahun ${escapeHtml(yr)}: ${stat.units.toLocaleString('id-ID')} unit (${stat.rows} baris • ${sharePct}%)">
+                        <span class="font-mono text-[9px] font-bold text-brand-800 tabular-nums">${stat.units.toLocaleString('id-ID')}</span>
+                        <div class="w-full flex-1 flex items-end justify-center min-h-0">
+                            <div class="w-full max-w-[26px] rounded-t-md ${barColor} transition-all duration-300" style="height: ${heightPct}%"></div>
+                        </div>
+                        <span class="font-mono text-[9px] text-slate-600 truncate max-w-full" title="${escapeHtml(yr)}">${isUnknown ? 'N/A' : escapeHtml(yr)}</span>
                     </div>
                 `;
             }).join('');
