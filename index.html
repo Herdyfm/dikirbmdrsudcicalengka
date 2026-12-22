@@ -3,16 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DIKIR RS Cicalengka</title>
+    <title>DIKIR RS Cicalengka — Command Center</title>
     <link rel="icon" type="image/png" sizes="32x28" href="https://herdyfm.github.io/dikirbmdrsudcicalengka/assets/favicon.png?v=2">
     <link rel="shortcut icon" type="image/png" href="https://herdyfm.github.io/dikirbmdrsudcicalengka/assets/favicon.png?v=2">
     <link rel="apple-touch-icon" href="https://herdyfm.github.io/dikirbmdrsudcicalengka/assets/favicon.png?v=2">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <!-- Google Fonts: Inter, Plus Jakarta Sans & JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
 
@@ -23,17 +23,21 @@
                     fontFamily: {
                         sans: ['Inter', 'sans-serif'],
                         display: ['Plus Jakarta Sans', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
                     },
                     colors: {
                         brand: {
                             50: '#ecfdf5',
                             100: '#d1fae5',
                             200: '#a7f3d0',
+                            300: '#6ee7b7',
+                            400: '#34d399',
                             500: '#10b981',
                             600: '#059669',
                             700: '#047857',
                             800: '#065f46',
                             900: '#064e3b',
+                            950: '#022c22',
                         },
                         aqua: {
                             100: '#d1fae5',
@@ -47,19 +51,28 @@
     </script>
 
     <style>
-        /* Background gradient Emerald Full Screen */
+        /* Futuristic Emerald Canvas */
         body {
             background:
-                radial-gradient(circle at 12% 18%, rgba(52, 211, 153, 0.45) 0%, transparent 45%),
-                radial-gradient(circle at 0% 85%, rgba(16, 185, 129, 0.35) 0%, transparent 40%),
-                radial-gradient(circle at 85% 20%, rgba(5, 150, 105, 0.45) 0%, transparent 45%),
-                linear-gradient(135deg, #064e3b 0%, #047857 50%, #059669 100%);
+                radial-gradient(circle at 12% 18%, rgba(52, 211, 153, 0.35) 0%, transparent 45%),
+                radial-gradient(circle at 85% 20%, rgba(5, 150, 105, 0.35) 0%, transparent 45%),
+                linear-gradient(135deg, #022c22 0%, #064e3b 50%, #047857 100%);
             background-attachment: fixed;
         }
 
+        /* Subtle HUD Grid Workspace */
+        .hud-workspace {
+            background-color: #f3fcf8;
+            background-image:
+                radial-gradient(circle at 80% 0%, rgba(16, 185, 129, 0.08) 0%, transparent 45%),
+                linear-gradient(to right, rgba(5, 150, 105, 0.045) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(5, 150, 105, 0.045) 1px, transparent 1px);
+            background-size: auto, 28px 28px, 28px 28px;
+        }
+
         ::-webkit-scrollbar {
-            width: 7px;
-            height: 7px;
+            width: 6px;
+            height: 6px;
         }
         ::-webkit-scrollbar-track {
             background: #ecfdf5;
@@ -69,43 +82,62 @@
             border-radius: 9999px;
         }
         ::-webkit-scrollbar-thumb:hover {
-            background: #6ee7b7;
+            background: #34d399;
         }
 
         @keyframes livePulse {
             0%, 100% { transform: scale(1); opacity: 1; }
-            50% { transform: scale(1.6); opacity: 0.4; }
+            50% { transform: scale(1.7); opacity: 0.35; }
         }
         .live-dot {
             animation: livePulse 2s infinite ease-in-out;
         }
 
-        /* Kartu ringkasan */
+        /* Futuristic Glass HUD Card */
         .summary-card {
-            background: #ffffff;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(10px);
             border-radius: 1.25rem;
-            box-shadow: 0 10px 28px -10px rgba(5, 150, 105, 0.14);
-            border: 1px solid rgba(167, 243, 208, 0.75);
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            box-shadow:
+                0 10px 30px -12px rgba(6, 78, 59, 0.14),
+                inset 0 1px 0 rgba(255, 255, 255, 0.9);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
         }
         .summary-card:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 18px 34px -12px rgba(5, 150, 105, 0.24);
+            transform: translateY(-2px);
+            border-color: rgba(16, 185, 129, 0.45);
+            box-shadow:
+                0 18px 36px -14px rgba(5, 150, 105, 0.24),
+                0 0 0 1px rgba(16, 185, 129, 0.08);
         }
 
-        /* Kartu aset utama emerald */
+        /* Hero Command Asset Card */
         .hero-asset-card {
-            background: linear-gradient(135deg, #064e3b 0%, #047857 58%, #059669 100%);
-            box-shadow: 0 14px 28px -10px rgba(6, 78, 59, 0.45);
+            background:
+                radial-gradient(circle at 90% 15%, rgba(52, 211, 153, 0.28) 0%, transparent 45%),
+                radial-gradient(circle at 10% 90%, rgba(16, 185, 129, 0.22) 0%, transparent 45%),
+                linear-gradient(135deg, #022c22 0%, #064e3b 52%, #047857 100%);
+            box-shadow:
+                0 20px 40px -14px rgba(2, 44, 34, 0.6),
+                inset 0 1px 0 rgba(110, 231, 183, 0.25);
+            border: 1px solid rgba(52, 211, 153, 0.25);
         }
 
-        /* Row hover */
+        .hero-grid-overlay {
+            background-image:
+                linear-gradient(to right, rgba(167, 243, 208, 0.06) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(167, 243, 208, 0.06) 1px, transparent 1px);
+            background-size: 18px 18px;
+        }
+
+        /* Table row interaction */
         .tx-row {
-            transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+            transition: background-color 0.15s ease, box-shadow 0.15s ease;
         }
         .tx-row:hover {
             background-color: #ecfdf5;
-            box-shadow: 0 10px 24px -12px rgba(5, 150, 105, 0.22);
+            box-shadow: inset 3px 0 0 #059669;
         }
 
         /* =====================================================================
@@ -204,138 +236,170 @@
 <body class="text-slate-800 antialiased selection:bg-brand-200 selection:text-brand-900 m-0 p-0 min-h-screen w-full overflow-x-hidden">
 
     <!-- =========================================================================
-         FRAME UTAMA FULL SCREEN (SIDEBAR EMERALD + KONTEN FULL LAYAR + PANEL KANAN)
+         FRAME UTAMA FULL SCREEN COMMAND CENTER
          ========================================================================= -->
     <div id="webInterface" class="w-full min-h-screen relative flex items-stretch">
 
         <!-- Mobile Sidebar Backdrop -->
-        <div id="mobileSidebarBackdrop" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-emerald-950/50 backdrop-blur-xs z-40 hidden lg:hidden"></div>
+        <div id="mobileSidebarBackdrop" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-brand-950/60 backdrop-blur-xs z-40 hidden lg:hidden"></div>
 
         <!-- FULL HEIGHT EMERALD SIDEBAR RAIL -->
-        <aside id="mainSidebar" class="fixed lg:sticky top-0 left-0 z-50 w-[72px] h-screen shrink-0 bg-gradient-to-b from-[#064e3b] via-[#065f46] to-[#047857] text-white border-r border-emerald-700/60 shadow-[8px_0_30px_-10px_rgba(6,78,59,0.45)] flex flex-col items-center py-6 gap-5 transition-transform duration-200 -translate-x-full lg:translate-x-0">
-            <!-- Logo RSUD inside Rail -->
-            <div class="w-11 h-11 rounded-2xl bg-white p-1.5 shadow-md flex items-center justify-center shrink-0" title="DIKIR BMD RSUD Cicalengka">
+        <aside id="mainSidebar" class="fixed lg:sticky top-0 left-0 z-50 w-[74px] h-screen shrink-0 bg-gradient-to-b from-[#022c22] via-[#064e3b] to-[#065f46] text-white border-r border-emerald-500/25 shadow-[8px_0_32px_-8px_rgba(2,44,34,0.6)] flex flex-col items-center py-5 gap-5 transition-transform duration-200 -translate-x-full lg:translate-x-0">
+            <!-- Logo RSUD -->
+            <div class="relative w-11 h-11 rounded-2xl bg-white p-1.5 shadow-lg shadow-emerald-950/40 ring-2 ring-emerald-400/30 flex items-center justify-center shrink-0" title="DIKIR BMD RSUD Cicalengka">
                 <img src="https://herdyfm.github.io/dikirbmdrsudcicalengka/assets/logorsudcclk.png" alt="Logo RSUD Cicalengka" class="w-full h-full object-contain">
             </div>
 
-            <div class="w-7 h-px bg-emerald-300/25"></div>
+            <div class="w-7 h-px bg-emerald-400/25"></div>
 
             <!-- Icon Nav -->
-            <nav class="flex flex-col items-center gap-3 w-full">
-                <button onclick="switchSection('inventory')" id="navInventory" title="Inventaris KIR" class="w-11 h-11 rounded-2xl bg-white/20 text-white flex items-center justify-center transition-all hover:bg-white/30">
+            <nav class="flex flex-col items-center gap-2.5 w-full">
+                <button onclick="switchSection('inventory')" id="navInventory" title="Inventaris KIR" class="w-11 h-11 rounded-2xl bg-emerald-400/20 text-emerald-200 ring-1 ring-emerald-400/40 flex items-center justify-center transition-all hover:bg-emerald-400/30">
                     <i data-lucide="layout-grid" class="w-5 h-5"></i>
                 </button>
-                <button onclick="switchSection('mutations')" id="navMutations" title="Riwayat Mutasi" class="relative w-11 h-11 rounded-2xl text-emerald-100 hover:text-white hover:bg-white/15 flex items-center justify-center transition-all">
+                <button onclick="switchSection('mutations')" id="navMutations" title="Riwayat Mutasi" class="relative w-11 h-11 rounded-2xl text-emerald-100/80 hover:text-white hover:bg-white/10 flex items-center justify-center transition-all">
                     <i data-lucide="history" class="w-5 h-5"></i>
-                    <span id="sidebarMutationCount" class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-amber-300 text-emerald-950 text-[10px] font-bold flex items-center justify-center shadow">0</span>
+                    <span id="sidebarMutationCount" class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-amber-300 text-brand-950 text-[10px] font-bold flex items-center justify-center shadow">0</span>
                 </button>
-                <button onclick="openMutationModal()" title="Tambah Mutasi Barang" class="w-11 h-11 rounded-2xl text-emerald-100 hover:text-white hover:bg-white/15 flex items-center justify-center transition-all">
+                <button onclick="openMutationModal()" title="Tambah Mutasi Barang" class="w-11 h-11 rounded-2xl text-emerald-100/80 hover:text-white hover:bg-white/10 flex items-center justify-center transition-all">
                     <i data-lucide="arrow-left-right" class="w-5 h-5"></i>
                 </button>
-                <button onclick="openPrintModal()" title="Cetak Format KIR" class="w-11 h-11 rounded-2xl text-emerald-100 hover:text-white hover:bg-white/15 flex items-center justify-center transition-all">
+                <button onclick="openPrintModal()" title="Cetak Format KIR" class="w-11 h-11 rounded-2xl text-emerald-100/80 hover:text-white hover:bg-white/10 flex items-center justify-center transition-all">
                     <i data-lucide="printer" class="w-5 h-5"></i>
                 </button>
-                <button onclick="quickFilterExpired(); switchSection('inventory');" title="Kalibrasi Kadaluarsa" class="w-11 h-11 rounded-2xl text-rose-200 hover:text-white hover:bg-rose-500/40 flex items-center justify-center transition-all">
+                <button onclick="quickFilterExpired(); switchSection('inventory');" title="Kalibrasi Kadaluarsa" class="w-11 h-11 rounded-2xl text-rose-300 hover:text-white hover:bg-rose-500/30 flex items-center justify-center transition-all">
                     <i data-lucide="alert-triangle" class="w-5 h-5"></i>
                 </button>
-                <button onclick="resetFilters(); switchSection('inventory');" title="Reset Semua Filter" class="w-11 h-11 rounded-2xl text-emerald-100 hover:text-white hover:bg-white/15 flex items-center justify-center transition-all">
+                <button onclick="resetFilters(); switchSection('inventory');" title="Reset Semua Filter" class="w-11 h-11 rounded-2xl text-emerald-100/80 hover:text-white hover:bg-white/10 flex items-center justify-center transition-all">
                     <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
                 </button>
             </nav>
 
-            <div class="w-7 h-px bg-emerald-300/25 mt-auto"></div>
+            <div class="w-7 h-px bg-emerald-400/25 mt-auto"></div>
 
             <!-- Refresh Trigger -->
-            <button onclick="fetchAppSheetData(true)" id="btnRefresh" title="Sinkronisasi Ulang" class="w-11 h-11 rounded-2xl text-emerald-100 hover:text-white hover:bg-white/15 flex items-center justify-center transition-all">
+            <button onclick="fetchAppSheetData(true)" id="btnRefresh" title="Sinkronisasi Ulang" class="w-11 h-11 rounded-2xl bg-emerald-400/15 hover:bg-emerald-400/25 text-emerald-200 ring-1 ring-emerald-400/25 flex items-center justify-center transition-all">
                 <i data-lucide="refresh-cw" id="refreshIcon" class="w-5 h-5"></i>
             </button>
         </aside>
 
-        <!-- MAIN FULL-SCREEN CONTAINER -->
-        <div class="flex-1 min-w-0 min-h-screen bg-[#f6fefb] flex flex-col xl:flex-row">
+        <!-- MAIN FULL-SCREEN HUD WORKSPACE -->
+        <div class="flex-1 min-w-0 min-h-screen hud-workspace flex flex-col xl:flex-row">
 
             <!-- KOLOM TENGAH (KONTEN UTAMA) -->
-            <div class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 flex flex-col gap-6">
+            <div class="flex-1 min-w-0 p-4 sm:p-5 lg:p-7 flex flex-col gap-5">
 
-                <!-- TOP BAR -->
-                <header class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white rounded-2xl p-4 border border-brand-100 shadow-[0_8px_24px_-14px_rgba(5,150,105,0.16)]">
-                    <div class="flex items-center gap-3">
-                        <button onclick="toggleMobileSidebar()" class="lg:hidden p-2 rounded-xl bg-brand-50 text-brand-700 hover:bg-brand-100">
+                <!-- TOP COMMAND HEADER -->
+                <header class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-white/90 backdrop-blur-md rounded-2xl p-4 border border-brand-200/70 shadow-[0_10px_28px_-14px_rgba(5,150,105,0.18)]">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <button onclick="toggleMobileSidebar()" class="lg:hidden p-2 rounded-xl bg-brand-50 text-brand-700 hover:bg-brand-100 shrink-0">
                             <i data-lucide="menu" class="w-5 h-5"></i>
                         </button>
-                        <div>
-                            <h1 id="workspaceTitle" class="font-display font-extrabold text-emerald-950 text-lg sm:text-xl tracking-tight">
-                                DIKIR BMD RSUD Cicalengka
-                            </h1>
-                            <p class="text-xs text-emerald-700/70">Digitalisasi Kartu Inventaris Ruangan &bull; <span id="todayDateDisplay">-</span></p>
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-brand-950 text-brand-300 font-mono text-[10px] font-bold tracking-wider uppercase">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-brand-400 animate-pulse"></span>
+                                    DIKIR-OS
+                                </span>
+                                <h1 id="workspaceTitle" class="font-display font-extrabold text-brand-950 text-base sm:text-xl tracking-tight truncate">
+                                    DIKIR BMD RSUD Cicalengka
+                                </h1>
+                            </div>
+                            <div class="flex items-center gap-2.5 mt-1 text-[11px] text-brand-800/70 flex-wrap">
+                                <span>Digitalisasi Kartu Inventaris Ruangan</span>
+                                <span class="text-brand-300">&bull;</span>
+                                <span id="todayDateDisplay" class="font-medium">-</span>
+                                <span class="text-brand-300">&bull;</span>
+                                <span id="liveClockWib" class="font-mono font-semibold text-brand-700 tabular-nums">--:--:-- WIB</span>
+                            </div>
                         </div>
                     </div>
 
-                    <div class="flex items-center gap-2.5 flex-wrap">
+                    <div class="flex items-center gap-2 flex-wrap">
                         <!-- Search Pill -->
                         <div class="relative flex items-center flex-1 sm:flex-initial">
-                            <i data-lucide="search" class="w-4 h-4 text-emerald-500 absolute left-3.5 pointer-events-none"></i>
+                            <i data-lucide="search" class="w-4 h-4 text-brand-600 absolute left-3.5 pointer-events-none"></i>
                             <input
                                 type="text"
                                 id="filterNamaBarang"
                                 oninput="applyFilters()"
-                                placeholder="Cari barang, kode, merk, ruangan..."
-                                class="w-full sm:w-64 rounded-full bg-brand-50/90 hover:bg-brand-50 focus:bg-white border border-brand-100 focus:border-brand-500 pl-9 pr-4 py-2 text-xs text-slate-700 placeholder:text-emerald-600/50 focus:ring-4 focus:ring-brand-500/15 outline-none transition-all"
+                                placeholder="Cari barang, kode, merk, seri..."
+                                class="w-full sm:w-64 rounded-full bg-brand-50/90 hover:bg-brand-50 focus:bg-white border border-brand-200/80 focus:border-brand-500 pl-9 pr-4 py-2 text-xs text-slate-700 placeholder:text-brand-700/45 focus:ring-4 focus:ring-brand-500/15 outline-none transition-all"
                             >
                         </div>
 
                         <!-- Room dropdown pill -->
-                        <select id="filterRuangan" onchange="applyFilters()" class="rounded-full bg-brand-50 border border-brand-100 hover:border-brand-300 px-3.5 py-2 text-xs font-medium text-emerald-900 focus:border-brand-500 outline-none">
+                        <select id="filterRuangan" onchange="applyFilters(); populateDynamicFilters();" class="rounded-full bg-brand-50 border border-brand-200/80 hover:border-brand-400 px-3.5 py-2 text-xs font-semibold text-brand-900 focus:border-brand-500 outline-none">
                             <option value="">Semua Ruangan</option>
                         </select>
 
                         <!-- Quick Print Icon Button -->
-                        <button onclick="openPrintModal()" title="Cetak Format KIR" class="w-9 h-9 rounded-xl bg-brand-600 hover:bg-brand-700 text-white flex items-center justify-center shadow-md shadow-brand-600/25 transition-all shrink-0">
-                            <i data-lucide="printer" class="w-4 h-4"></i>
+                        <button onclick="openPrintModal()" title="Cetak Format KIR" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-gradient-to-r from-brand-700 to-brand-600 hover:from-brand-800 hover:to-brand-700 text-white text-xs font-semibold shadow-md shadow-brand-600/25 transition-all shrink-0">
+                            <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                            <span class="hidden sm:inline">Cetak KIR</span>
                         </button>
                     </div>
                 </header>
 
-                <!-- TOP SPLIT: KARTU ASET + QUICK STATS -->
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+                <!-- TOP SPLIT: HERO COMMAND CARD + QUICK KPI TELEMETRY -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
 
-                    <!-- Kiri: Kartu Aset Emerald -->
+                    <!-- Kiri: Hero Command Asset Card + Readiness Ring -->
                     <div class="lg:col-span-4 flex flex-col gap-3">
-                        <div class="hero-asset-card rounded-[20px] p-5 text-white relative overflow-hidden flex flex-col justify-between min-h-[146px]">
-                            <div class="absolute -right-6 -top-8 w-28 h-28 rounded-full bg-emerald-300/30 blur-md"></div>
-                            <div class="absolute left-12 -bottom-10 w-24 h-24 rounded-full bg-green-300/25 blur-lg"></div>
+                        <div class="hero-asset-card rounded-[22px] p-5 text-white relative overflow-hidden flex flex-col justify-between min-h-[164px]">
+                            <div class="absolute inset-0 hero-grid-overlay pointer-events-none"></div>
+
                             <div class="relative flex items-center justify-between">
-                                <span class="text-[11px] uppercase tracking-widest text-brand-100 font-semibold">Total Aset KIR</span>
-                                <i data-lucide="layers" class="w-4 h-4 text-aqua-400"></i>
+                                <div>
+                                    <span class="text-[10px] font-mono uppercase tracking-[0.18em] text-brand-300 font-semibold">TOTAL ASET TERPANTAU</span>
+                                    <div class="mt-1.5 flex items-baseline gap-2">
+                                        <span id="statTotalUnit" class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight tabular-nums">0</span>
+                                        <span class="text-xs font-semibold text-brand-200 uppercase">Unit</span>
+                                    </div>
+                                </div>
+
+                                <!-- Readiness Radial Gauge (Real % Kondisi Baik) -->
+                                <div class="relative w-[68px] h-[68px] shrink-0 flex items-center justify-center" title="Persentase unit kondisi Baik">
+                                    <svg class="w-full h-full -rotate-90" viewBox="0 0 64 64">
+                                        <circle cx="32" cy="32" r="26" fill="none" stroke="rgba(167, 243, 208, 0.16)" stroke-width="6"></circle>
+                                        <circle id="readinessRing" cx="32" cy="32" r="26" fill="none" stroke="#34d399" stroke-width="6" stroke-linecap="round"
+                                                stroke-dasharray="163.36" stroke-dashoffset="163.36" style="transition: stroke-dashoffset 0.6s ease;"></circle>
+                                    </svg>
+                                    <div class="absolute inset-0 flex flex-col items-center justify-center">
+                                        <span id="readinessPercentText" class="font-mono text-xs font-bold text-white tabular-nums">0%</span>
+                                        <span class="text-[8px] uppercase tracking-wider text-brand-200/90">Laik</span>
+                                    </div>
+                                </div>
                             </div>
-                            <div class="relative mt-3 flex items-baseline gap-2">
-                                <span id="statTotalUnit" class="font-display text-3xl font-extrabold tracking-tight">0</span>
-                                <span class="text-xs text-brand-100">Unit</span>
-                            </div>
-                            <div class="relative mt-2 flex items-center justify-between text-[11px] text-brand-100/90">
-                                <span>RSUD Cicalengka</span>
-                                <span id="activeRoomBadge" class="hidden px-2 py-0.5 rounded-full bg-white/15 text-white font-semibold">Ruangan</span>
+
+                            <div class="relative mt-3 pt-3 border-t border-emerald-400/20 flex items-center justify-between gap-2 text-[11px]">
+                                <span id="heroScopeShare" class="text-brand-200 font-mono truncate">100% dari total aset RSUD</span>
+                                <span id="activeRoomBadge" class="hidden px-2.5 py-0.5 rounded-full bg-emerald-400/20 border border-emerald-300/35 text-emerald-100 font-semibold truncate max-w-[140px]">Ruangan</span>
                             </div>
                         </div>
 
-                        <!-- Dashed Action Card -->
-                        <button onclick="openMutationModal()" class="w-full py-3.5 px-4 rounded-[18px] border-2 border-dashed border-brand-200 hover:border-brand-500 bg-white hover:bg-brand-50 text-brand-700 text-xs font-semibold flex items-center justify-center gap-2 transition-all">
-                            <i data-lucide="plus" class="w-4 h-4"></i>
-                            <span>Tambah Mutasi Barang</span>
+                        <!-- Action Button: Mutasi Barang -->
+                        <button onclick="openMutationModal()" class="w-full py-3 px-4 rounded-2xl border border-dashed border-brand-400/70 hover:border-brand-600 bg-white/85 hover:bg-brand-50 text-brand-800 text-xs font-semibold flex items-center justify-center gap-2 transition-all shadow-xs">
+                            <i data-lucide="arrow-left-right" class="w-4 h-4 text-brand-600"></i>
+                            <span>Input Mutasi Barang Antar Ruangan</span>
                         </button>
                     </div>
 
-                    <!-- Kanan: Quick Summary Cards -->
+                    <!-- Kanan: Telemetry KPI Cards -->
                     <div class="lg:col-span-8 flex flex-col justify-between gap-3">
                         <div class="flex items-center justify-between flex-wrap gap-2">
-                            <h2 class="text-xs font-bold text-emerald-950">Quick Summary On Assets</h2>
                             <div class="flex items-center gap-2">
-                                <select id="filterKondisi" onchange="applyFilters()" class="rounded-full bg-white border border-brand-200 px-3 py-1 text-[11px] font-medium text-emerald-900 outline-none focus:border-brand-500">
+                                <span class="w-2 h-2 rounded-full bg-brand-500"></span>
+                                <h2 class="text-xs font-bold uppercase tracking-wider text-brand-950">Asset Telemetry Overview</h2>
+                            </div>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <select id="filterKondisi" onchange="applyFilters()" class="rounded-full bg-white border border-brand-200 px-3 py-1 text-[11px] font-medium text-brand-900 outline-none focus:border-brand-500">
                                     <option value="">Semua Kondisi</option>
                                 </select>
-                                <select id="filterKalibrasi" onchange="applyFilters()" class="rounded-full bg-white border border-brand-200 px-3 py-1 text-[11px] font-medium text-emerald-900 outline-none focus:border-brand-500">
+                                <select id="filterKalibrasi" onchange="applyFilters()" class="rounded-full bg-white border border-brand-200 px-3 py-1 text-[11px] font-medium text-brand-900 outline-none focus:border-brand-500">
                                     <option value="">Semua Kalibrasi</option>
                                     <option value="expired">Kadaluarsa</option>
+                                    <option value="warning">Segera Kadaluarsa</option>
                                     <option value="valid">Berlaku / Aktif</option>
                                 </select>
                             </div>
@@ -344,45 +408,61 @@
                         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5 flex-1">
                             <!-- Card 1: Baris Data -->
                             <div class="summary-card p-4 flex flex-col justify-between overflow-hidden relative">
-                                <div>
-                                    <div class="text-[11px] font-medium text-emerald-700/70">Baris Data</div>
-                                    <div id="statTotalRows" class="font-display text-2xl font-extrabold text-emerald-950 mt-1">0</div>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-[10px] font-mono uppercase tracking-wider text-brand-700/75 font-semibold">Baris Data</span>
+                                    <i data-lucide="database" class="w-3.5 h-3.5 text-brand-500"></i>
                                 </div>
-                                <svg class="w-full h-10 mt-2 text-brand-600" viewBox="0 0 100 35" preserveAspectRatio="none">
-                                    <path d="M0,30 Q18,12 35,22 T70,10 T100,20 L100,35 L0,35 Z" fill="currentColor" opacity="0.88"></path>
+                                <div class="mt-1">
+                                    <div id="statTotalRows" class="font-display text-2xl font-extrabold text-brand-950 tabular-nums">0</div>
+                                    <div id="statAvgUnitPerRow" class="text-[10px] text-brand-700/70 mt-0.5">Rata-rata 0 unit/item</div>
+                                </div>
+                                <svg class="w-full h-9 mt-2 text-brand-500" viewBox="0 0 100 35" preserveAspectRatio="none">
+                                    <path d="M0,30 Q18,12 35,22 T70,10 T100,20 L100,35 L0,35 Z" fill="currentColor" opacity="0.2"></path>
+                                    <path d="M0,30 Q18,12 35,22 T70,10 T100,20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"></path>
                                 </svg>
                             </div>
 
                             <!-- Card 2: Total Ruangan -->
                             <div class="summary-card p-4 flex flex-col justify-between overflow-hidden relative">
-                                <div>
-                                    <div class="text-[11px] font-medium text-emerald-700/70">Ruangan</div>
-                                    <div id="heroRoomCount" class="font-display text-2xl font-extrabold text-emerald-950 mt-1">0</div>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-[10px] font-mono uppercase tracking-wider text-brand-700/75 font-semibold">Ruangan</span>
+                                    <i data-lucide="building-2" class="w-3.5 h-3.5 text-brand-500"></i>
                                 </div>
-                                <svg class="w-full h-10 mt-2 text-aqua-400" viewBox="0 0 100 35" preserveAspectRatio="none">
-                                    <path d="M0,25 Q25,8 45,18 T100,12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"></path>
+                                <div class="mt-1">
+                                    <div id="heroRoomCount" class="font-display text-2xl font-extrabold text-brand-950 tabular-nums">0</div>
+                                    <div id="statPhotoCoverage" class="text-[10px] text-brand-700/70 mt-0.5">0 item berfoto</div>
+                                </div>
+                                <svg class="w-full h-9 mt-2 text-brand-400" viewBox="0 0 100 35" preserveAspectRatio="none">
+                                    <path d="M0,25 Q25,8 45,18 T100,12" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"></path>
                                 </svg>
                             </div>
 
                             <!-- Card 3: Kalibrasi Kadaluarsa -->
                             <div id="calibrationKpiCard" onclick="quickFilterExpired()" class="summary-card cursor-pointer p-4 flex flex-col justify-between overflow-hidden">
-                                <div>
-                                    <div class="text-[11px] font-medium text-rose-500">Kalibrasi Expired</div>
-                                    <div id="statExpiredCalibration" class="font-display text-2xl font-extrabold text-emerald-950 mt-1">0</div>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-[10px] font-mono uppercase tracking-wider text-rose-600 font-semibold">Expired</span>
+                                    <i data-lucide="shield-alert" class="w-3.5 h-3.5 text-rose-500"></i>
+                                </div>
+                                <div class="mt-1">
+                                    <div id="statExpiredCalibration" class="font-display text-2xl font-extrabold text-brand-950 tabular-nums">0</div>
+                                    <div id="statWarningCalibration" class="text-[10px] text-amber-600 font-medium mt-0.5">0 segera habis</div>
                                 </div>
                                 <div class="flex items-end gap-1.5 h-8 mt-2">
-                                    <span class="w-2 h-3 bg-brand-200 rounded-full"></span>
-                                    <span class="w-2 h-6 bg-brand-600 rounded-full"></span>
-                                    <span class="w-2 h-4 bg-aqua-400 rounded-full"></span>
-                                    <span class="w-2 h-7 bg-rose-400 rounded-full"></span>
-                                    <span class="w-2 h-5 bg-brand-500 rounded-full"></span>
+                                    <span class="flex-1 h-3 bg-brand-200 rounded-full"></span>
+                                    <span class="flex-1 h-6 bg-brand-600 rounded-full"></span>
+                                    <span class="flex-1 h-4 bg-brand-400 rounded-full"></span>
+                                    <span class="flex-1 h-7 bg-rose-400 rounded-full"></span>
+                                    <span class="flex-1 h-5 bg-brand-500 rounded-full"></span>
                                 </div>
                             </div>
 
                             <!-- Card 4: Rincian Kondisi (Dinamis) -->
                             <div class="summary-card p-3.5 flex flex-col justify-between col-span-2 sm:col-span-1">
-                                <div class="text-[11px] font-medium text-emerald-700/70 mb-1.5">Kondisi</div>
-                                <div id="conditionBreakdownContainer" class="flex flex-col gap-1.5 max-h-[84px] overflow-y-auto pr-0.5">
+                                <div class="flex items-center justify-between mb-1.5">
+                                    <span class="text-[10px] font-mono uppercase tracking-wider text-brand-700/75 font-semibold">Kondisi Fisik</span>
+                                    <i data-lucide="activity" class="w-3.5 h-3.5 text-brand-500"></i>
+                                </div>
+                                <div id="conditionBreakdownContainer" class="flex flex-col gap-1.5 max-h-[92px] overflow-y-auto pr-0.5">
                                     <div class="text-[11px] text-slate-400 italic">Menunggu data...</div>
                                 </div>
                             </div>
@@ -390,27 +470,114 @@
                     </div>
                 </div>
 
-                <!-- SECTION 1: TABEL INVENTARIS KIR -->
-                <section id="sectionInventory" class="space-y-3">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <h2 class="text-sm font-bold text-emerald-950">All Assets (KIR)</h2>
-                            <p class="text-[11px] text-emerald-700/70">Klik baris barang untuk melihat rincian spesifikasi dan foto aset.</p>
+                <!-- ANALYTICS TELEMETRY STRIP (KALIBRASI RADAR & DISTRIBUSI TAHUN) -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                    <!-- Calibration Radar Breakdown -->
+                    <div class="lg:col-span-7 summary-card p-4 flex flex-col justify-between gap-3">
+                        <div class="flex items-center justify-between gap-2 flex-wrap">
+                            <div class="flex items-center gap-2">
+                                <span class="w-7 h-7 rounded-xl bg-brand-50 text-brand-600 border border-brand-200 flex items-center justify-center">
+                                    <i data-lucide="radar" class="w-4 h-4"></i>
+                                </span>
+                                <div>
+                                    <h3 class="text-xs font-bold text-brand-950">Radar Status Kalibrasi Alat</h3>
+                                    <p class="text-[10px] text-brand-700/70">Distribusi real-time unit berdasarkan status masa berlaku kalibrasi</p>
+                                </div>
+                            </div>
+                            <span id="calibrationPolicyBadge" class="px-2.5 py-1 rounded-full bg-brand-950 text-brand-300 font-mono text-[10px] font-semibold">
+                                Mode: Batas H-0
+                            </span>
                         </div>
-                        <button onclick="openPrintModal()" class="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-700 hover:text-brand-900 transition-colors">
-                            <i data-lucide="printer" class="w-3.5 h-3.5"></i>
-                            <span>Cetak Format KIR</span>
-                        </button>
+
+                        <!-- Segmented Multi-Color Bar -->
+                        <div class="w-full h-3 rounded-full bg-slate-100 overflow-hidden flex gap-0.5 p-0.5 border border-brand-100">
+                            <div id="calBarValid" class="h-full bg-emerald-500 rounded-l-full transition-all duration-500" style="width: 0%" title="Berlaku"></div>
+                            <div id="calBarWarning" class="h-full bg-amber-400 transition-all duration-500" style="width: 0%" title="Segera Habis"></div>
+                            <div id="calBarExpired" class="h-full bg-rose-500 transition-all duration-500" style="width: 0%" title="Kadaluarsa"></div>
+                            <div id="calBarNone" class="h-full bg-slate-300 rounded-r-full transition-all duration-500" style="width: 0%" title="Non-Kalibrasi"></div>
+                        </div>
+
+                        <div id="calibrationLegendGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
+                            <div class="p-2 rounded-xl bg-emerald-50/70 border border-emerald-200/70">
+                                <div class="flex items-center gap-1.5 text-emerald-800 font-medium">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>Berlaku
+                                </div>
+                                <div id="calLegValid" class="font-mono font-bold text-emerald-950 mt-0.5">0 unit</div>
+                            </div>
+                            <div class="p-2 rounded-xl bg-amber-50/70 border border-amber-200/70">
+                                <div class="flex items-center gap-1.5 text-amber-800 font-medium">
+                                    <span class="w-2 h-2 rounded-full bg-amber-400"></span>Segera Habis
+                                </div>
+                                <div id="calLegWarning" class="font-mono font-bold text-amber-950 mt-0.5">0 unit</div>
+                            </div>
+                            <div class="p-2 rounded-xl bg-rose-50/70 border border-rose-200/70">
+                                <div class="flex items-center gap-1.5 text-rose-800 font-medium">
+                                    <span class="w-2 h-2 rounded-full bg-rose-500"></span>Kadaluarsa
+                                </div>
+                                <div id="calLegExpired" class="font-mono font-bold text-rose-950 mt-0.5">0 unit</div>
+                            </div>
+                            <div class="p-2 rounded-xl bg-slate-50 border border-slate-200/80">
+                                <div class="flex items-center gap-1.5 text-slate-600 font-medium">
+                                    <span class="w-2 h-2 rounded-full bg-slate-400"></span>Non-Alkes
+                                </div>
+                                <div id="calLegNone" class="font-mono font-bold text-slate-800 mt-0.5">0 unit</div>
+                            </div>
+                        </div>
                     </div>
 
-                    <div class="rounded-2xl border border-brand-100 overflow-hidden bg-white shadow-[0_8px_24px_-14px_rgba(5,150,105,0.18)]">
-                        <div class="overflow-x-auto">
+                    <!-- Acquisition Year Distribution -->
+                    <div class="lg:col-span-5 summary-card p-4 flex flex-col justify-between gap-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="w-7 h-7 rounded-xl bg-brand-50 text-brand-600 border border-brand-200 flex items-center justify-center">
+                                    <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+                                </span>
+                                <div>
+                                    <h3 class="text-xs font-bold text-brand-950">Sebaran Tahun Perolehan</h3>
+                                    <p class="text-[10px] text-brand-700/70">Unit aset berdasarkan tahun pengadaan terbanyak</p>
+                                </div>
+                            </div>
+                            <span id="yearRangeBadge" class="text-[10px] font-mono text-brand-700 font-semibold">-</span>
+                        </div>
+
+                        <div id="yearDistributionChart" class="flex items-end gap-2 h-[88px] pt-2">
+                            <div class="w-full text-center text-[11px] text-slate-400 italic self-center">Menunggu data tahun perolehan...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECTION 1: TABEL INVENTARIS KIR -->
+                <section id="sectionInventory" class="space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                        <div>
+                            <h2 class="text-sm font-bold text-brand-950 flex items-center gap-2">
+                                <span>All Assets (KIR)</span>
+                                <span id="tableActiveCountPill" class="px-2 py-0.5 rounded-full bg-brand-100 text-brand-800 font-mono text-[10px] font-bold">0 item</span>
+                            </h2>
+                            <p class="text-[11px] text-brand-700/70">Klik baris barang untuk membuka spesifikasi teknis dan pratinjau foto aset.</p>
+                        </div>
+
+                        <!-- Quick Telemetry Filter Chips -->
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <button type="button" onclick="setQuickTableChip('all')" id="chipAll" class="px-3 py-1 rounded-full text-[11px] font-semibold bg-brand-600 text-white shadow-xs transition-all">Semua</button>
+                            <button type="button" onclick="setQuickTableChip('expired')" id="chipExpired" class="px-3 py-1 rounded-full text-[11px] font-semibold bg-white text-rose-700 border border-rose-200 hover:bg-rose-50 transition-all">Kadaluarsa</button>
+                            <button type="button" onclick="setQuickTableChip('warning')" id="chipWarning" class="px-3 py-1 rounded-full text-[11px] font-semibold bg-white text-amber-700 border border-amber-200 hover:bg-amber-50 transition-all">Segera Habis</button>
+                            <button type="button" onclick="setQuickTableChip('valid')" id="chipValid" class="px-3 py-1 rounded-full text-[11px] font-semibold bg-white text-emerald-700 border border-emerald-200 hover:bg-emerald-50 transition-all">Kalibrasi Aktif</button>
+                            <button type="button" onclick="togglePhotoFilter()" id="chipPhoto" class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-semibold bg-white text-brand-700 border border-brand-200 hover:bg-brand-50 transition-all">
+                                <i data-lucide="image" class="w-3 h-3"></i>
+                                <span>Berfoto</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="rounded-2xl border border-brand-200/80 overflow-hidden bg-white shadow-[0_12px_30px_-14px_rgba(5,150,105,0.2)]">
+                        <div class="overflow-x-auto max-h-[600px] overflow-y-auto">
                             <table class="w-full text-left border-collapse">
-                                <thead>
-                                    <tr class="border-b border-brand-100 text-[10px] font-bold uppercase tracking-wider text-emerald-800/70 bg-brand-50/90">
+                                <thead class="sticky top-0 z-10">
+                                    <tr class="border-b border-brand-200/80 text-[10px] font-bold uppercase tracking-wider text-brand-900 bg-brand-50/95 backdrop-blur-xs">
                                         <th class="py-3 px-3.5 text-center w-12">No</th>
                                         <th class="py-3 px-3.5 whitespace-nowrap">Kode Barang</th>
-                                        <th class="py-3 px-3.5 min-w-[200px]">Nama Barang</th>
+                                        <th class="py-3 px-3.5 min-w-[210px]">Nama Barang</th>
                                         <th class="py-3 px-3.5 whitespace-nowrap">Merk / Type</th>
                                         <th class="py-3 px-3.5 whitespace-nowrap">No Seri</th>
                                         <th class="py-3 px-3.5 text-center whitespace-nowrap">Tahun</th>
@@ -432,8 +599,19 @@
                         </div>
 
                         <!-- Pagination -->
-                        <div id="paginationBar" class="px-4 py-3 bg-brand-50/50 border-t border-brand-100 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-emerald-800/70">
-                            <div id="paginationInfo">Menampilkan 0 dari 0 data</div>
+                        <div id="paginationBar" class="px-4 py-3 bg-brand-50/60 border-t border-brand-100 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-brand-900/75">
+                            <div class="flex items-center gap-3 flex-wrap">
+                                <div id="paginationInfo">Menampilkan 0 dari 0 data</div>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-[11px] text-brand-700/70">Baris:</span>
+                                    <select id="rowsPerPageSelect" onchange="changeRowsPerPage(this.value)" class="rounded-lg border border-brand-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-brand-900 outline-none focus:border-brand-500">
+                                        <option value="10">10</option>
+                                        <option value="25" selected>25</option>
+                                        <option value="50">50</option>
+                                        <option value="100">100</option>
+                                    </select>
+                                </div>
+                            </div>
                             <div class="flex items-center gap-1.5" id="paginationControls"></div>
                         </div>
                     </div>
@@ -442,29 +620,29 @@
                 <!-- SECTION 2: RIWAYAT MUTASI ANTAR RUANGAN -->
                 <section id="sectionMutations" class="space-y-3">
                     <div class="flex items-center justify-between">
-                        <h2 class="text-sm font-bold text-emerald-950">Riwayat Mutasi Antar Ruangan</h2>
+                        <h2 class="text-sm font-bold text-brand-950">Riwayat Mutasi Antar Ruangan</h2>
                         <span id="mutationCountBadge" class="px-3 py-1 rounded-full text-[11px] font-semibold bg-brand-50 text-brand-700 border border-brand-200">
                             0 Mutasi
                         </span>
                     </div>
 
-                    <div class="flex flex-wrap items-center gap-2 bg-white border border-brand-100 rounded-2xl p-3 shadow-xs">
-                        <div class="flex items-center gap-1.5 text-xs text-emerald-900">
+                    <div class="flex flex-wrap items-center gap-2 bg-white border border-brand-200/70 rounded-2xl p-3 shadow-xs">
+                        <div class="flex items-center gap-1.5 text-xs text-brand-900">
                             <span>Dari</span>
                             <input type="date" id="mutFilterDari" onchange="renderMutationHistory()"
                                    class="rounded-xl border border-brand-200 bg-brand-50/40 px-2.5 py-1.5 text-xs outline-none focus:border-brand-500">
                         </div>
-                        <div class="flex items-center gap-1.5 text-xs text-emerald-900">
+                        <div class="flex items-center gap-1.5 text-xs text-brand-900">
                             <span>Sampai</span>
                             <input type="date" id="mutFilterSampai" onchange="renderMutationHistory()"
                                    class="rounded-xl border border-brand-200 bg-brand-50/40 px-2.5 py-1.5 text-xs outline-none focus:border-brand-500">
                         </div>
                         <select id="mutFilterRuangan" onchange="renderMutationHistory()"
-                                class="rounded-xl border border-brand-200 bg-brand-50/40 px-3 py-1.5 text-xs font-medium text-emerald-900 outline-none focus:border-brand-500">
+                                class="rounded-xl border border-brand-200 bg-brand-50/40 px-3 py-1.5 text-xs font-medium text-brand-900 outline-none focus:border-brand-500">
                             <option value="">Semua Ruangan (Asal / Tujuan)</option>
                         </select>
                         <button type="button" onclick="resetMutationFilters()"
-                                class="px-3 py-1.5 rounded-xl border border-brand-200 bg-white hover:bg-brand-50 text-xs font-medium text-emerald-800">
+                                class="px-3 py-1.5 rounded-xl border border-brand-200 bg-white hover:bg-brand-50 text-xs font-medium text-brand-800">
                             Reset
                         </button>
                         <button type="button" onclick="printMutationReport()"
@@ -474,11 +652,11 @@
                         </button>
                     </div>
 
-                    <div class="rounded-2xl border border-brand-100 overflow-hidden bg-white shadow-[0_8px_24px_-14px_rgba(5,150,105,0.18)]">
+                    <div class="rounded-2xl border border-brand-200/80 overflow-hidden bg-white shadow-[0_12px_30px_-14px_rgba(5,150,105,0.2)]">
                         <div class="overflow-x-auto">
                             <table class="w-full text-left border-collapse">
                                 <thead>
-                                    <tr class="border-b border-brand-100 text-[10px] font-bold uppercase tracking-wider text-emerald-800/70 bg-brand-50/90">
+                                    <tr class="border-b border-brand-200/80 text-[10px] font-bold uppercase tracking-wider text-brand-900 bg-brand-50/95">
                                         <th class="py-3 px-4">Waktu / Tanggal</th>
                                         <th class="py-3 px-4">Barang</th>
                                         <th class="py-3 px-4">Ruangan Asal</th>
@@ -502,46 +680,74 @@
 
             </div>
 
-            <!-- PANEL KANAN EMERALD MUDA -->
-            <aside class="w-full xl:w-[290px] shrink-0 bg-[#ecfdf5] border-t xl:border-t-0 xl:border-l border-brand-200/70 p-6 flex flex-col justify-between gap-6">
+            <!-- PANEL KANAN: COMMAND TELEMETRY & ROOM DIRECTORY -->
+            <aside class="w-full xl:w-[315px] shrink-0 bg-gradient-to-b from-[#ecfdf5] to-[#e4faef] border-t xl:border-t-0 xl:border-l border-brand-200/80 p-5 flex flex-col justify-between gap-5">
                 <div class="space-y-5">
-                    <!-- Top Status Row -->
-                    <div class="flex items-center justify-between gap-2">
-                        <div id="syncStatusBadge" class="flex items-center gap-2 px-3 py-1.5 rounded-full text-[11px] font-semibold bg-white text-emerald-900 shadow-xs border border-brand-100">
-                            <span class="relative flex h-2 w-2">
-                                <span id="syncDotPing" class="live-dot absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
-                                <span id="syncDotSolid" class="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
-                            </span>
-                            <span id="syncStatusText">Menghubungkan...</span>
+                    <!-- Top Telemetry Sync Status -->
+                    <div class="rounded-2xl bg-white/90 border border-brand-200/80 p-3 shadow-xs">
+                        <div class="flex items-center justify-between gap-2">
+                            <div id="syncStatusBadge" class="flex items-center gap-2 text-[11px] font-semibold text-brand-950">
+                                <span class="relative flex h-2.5 w-2.5">
+                                    <span id="syncDotPing" class="live-dot absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+                                    <span id="syncDotSolid" class="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-500"></span>
+                                </span>
+                                <span id="syncStatusText">Menghubungkan...</span>
+                            </div>
+                            <span id="lastUpdatedTime" class="text-[10px] font-mono font-semibold text-brand-700">--:--:--</span>
                         </div>
-                        <span id="lastUpdatedTime" class="text-[10px] font-mono text-emerald-700/70">--:--:--</span>
+                        <div class="mt-2 pt-2 border-t border-brand-100 flex items-center justify-between text-[10px] text-brand-700/75 font-mono">
+                            <span>SRC: APPSHEET SIRET</span>
+                            <span>AUTO: 30S</span>
+                        </div>
                     </div>
 
-                    <!-- Daftar Ruangan -->
+                    <!-- Watchlist Prioritas Kalibrasi (Real Data) -->
+                    <div class="rounded-2xl bg-white/90 border border-brand-200/80 p-3.5 shadow-xs space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-display font-bold text-brand-950 text-xs flex items-center gap-1.5">
+                                <i data-lucide="siren" class="w-3.5 h-3.5 text-rose-500"></i>
+                                <span>Prioritas Kalibrasi</span>
+                            </h3>
+                            <span id="watchlistCountBadge" class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 font-mono text-[10px] font-bold">0</span>
+                        </div>
+                        <div id="calibrationWatchlist" class="space-y-1.5 max-h-[190px] overflow-y-auto pr-0.5">
+                            <div class="text-[11px] text-slate-400 italic py-2">Memindai status alat...</div>
+                        </div>
+                    </div>
+
+                    <!-- Daftar Ruangan + Pencarian Ruangan -->
                     <div>
-                        <div class="flex items-center justify-between mb-3">
-                            <h3 class="font-display font-bold text-emerald-950 text-base">Ruangan</h3>
+                        <div class="flex items-center justify-between mb-2.5">
+                            <h3 class="font-display font-bold text-brand-950 text-sm">Direktori Ruangan</h3>
                             <span class="w-7 h-7 rounded-full bg-white flex items-center justify-center text-brand-600 shadow-xs border border-brand-100">
                                 <i data-lucide="building-2" class="w-3.5 h-3.5"></i>
                             </span>
                         </div>
-                        <div id="rightPanelRoomList" class="space-y-2 max-h-[calc(100vh-290px)] overflow-y-auto pr-1">
-                            <div class="text-xs text-emerald-700/60 italic">Memuat daftar ruangan...</div>
+                        <div class="relative mb-2.5">
+                            <i data-lucide="search" class="w-3.5 h-3.5 text-brand-600/70 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                            <input type="text" id="rightPanelRoomSearch" oninput="renderRoomDirectory()" placeholder="Filter ruangan..." class="w-full rounded-xl bg-white/90 border border-brand-200/80 pl-8 pr-3 py-1.5 text-xs text-slate-700 placeholder:text-brand-700/45 outline-none focus:border-brand-500">
+                        </div>
+                        <div id="rightPanelRoomList" class="space-y-2 max-h-[300px] overflow-y-auto pr-1">
+                            <div class="text-xs text-brand-700/60 italic">Memuat daftar ruangan...</div>
                         </div>
                     </div>
                 </div>
 
                 <!-- Bottom Alert Card -->
-                <div class="rounded-[22px] bg-white/90 border border-brand-200/80 p-4 space-y-2.5 relative overflow-hidden shadow-xs">
-                    <div class="w-9 h-9 rounded-full bg-rose-50 text-rose-500 flex items-center justify-center">
-                        <i data-lucide="bell-ring" class="w-4 h-4"></i>
+                <div class="rounded-[20px] bg-brand-950 text-white border border-emerald-500/30 p-4 space-y-2.5 relative overflow-hidden shadow-lg shadow-brand-950/25">
+                    <div class="absolute -right-4 -top-4 w-20 h-20 rounded-full bg-emerald-400/20 blur-md"></div>
+                    <div class="relative flex items-center gap-2">
+                        <div class="w-8 h-8 rounded-full bg-emerald-400/15 border border-emerald-400/30 text-emerald-300 flex items-center justify-center shrink-0">
+                            <i data-lucide="bell-ring" class="w-4 h-4"></i>
+                        </div>
+                        <span class="text-[10px] font-mono uppercase tracking-wider text-emerald-300">System Alert</span>
                     </div>
-                    <p id="calibrationStatusHint" class="text-xs font-bold text-emerald-950 leading-snug">
+                    <p id="calibrationStatusHint" class="relative text-xs font-semibold text-emerald-50 leading-snug">
                         Memeriksa status kalibrasi alat...
                     </p>
-                    <div class="flex items-center justify-between pt-1">
-                        <span class="text-[11px] text-emerald-700/65">&copy; <span id="footerYear"></span> #BMDRSUDCicalengka</span>
-                        <button onclick="quickFilterExpired(); switchSection('inventory');" title="Filter Kalibrasi Expired" class="w-8 h-8 rounded-full bg-brand-600 hover:bg-brand-700 text-white flex items-center justify-center shadow-md shadow-brand-600/25 transition-all">
+                    <div class="relative flex items-center justify-between pt-1 border-t border-emerald-400/20">
+                        <span class="text-[10px] text-emerald-200/75">&copy; <span id="footerYear"></span> #BMDRSUDCicalengka</span>
+                        <button onclick="quickFilterExpired(); switchSection('inventory');" title="Filter Kalibrasi Expired" class="w-8 h-8 rounded-full bg-emerald-500 hover:bg-emerald-400 text-brand-950 flex items-center justify-center shadow-md transition-all">
                             <i data-lucide="arrow-right" class="w-4 h-4"></i>
                         </button>
                     </div>
@@ -553,9 +759,9 @@
     <!-- =========================================================================
          MODAL MUTASI BARANG ANTAR RUANGAN
          ========================================================================= -->
-    <div id="mutationModal" onclick="if(event.target === this) closeMutationModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-emerald-950/60 backdrop-blur-sm p-4 overflow-y-auto">
-        <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-brand-100 overflow-hidden my-8">
-            <div class="px-6 py-4 bg-gradient-to-r from-[#064e3b] via-[#047857] to-[#10b981] text-white flex items-center justify-between">
+    <div id="mutationModal" onclick="if(event.target === this) closeMutationModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-brand-950/65 backdrop-blur-sm p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-brand-200 overflow-hidden my-8">
+            <div class="px-6 py-4 bg-gradient-to-r from-[#022c22] via-[#064e3b] to-[#059669] text-white flex items-center justify-between">
                 <div class="flex items-center gap-2.5">
                     <i data-lucide="arrow-left-right" class="w-5 h-5 text-aqua-400"></i>
                     <div>
@@ -574,7 +780,7 @@
                     <select id="mutasiPilihBarang" onchange="handleMutationItemChange()" required class="w-full rounded-xl border border-brand-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-brand-500 outline-none">
                         <option value="">-- Pilih Barang --</option>
                     </select>
-                    <p id="mutasiInfoAsal" class="text-[11px] text-emerald-700 mt-1">Ruangan asal: - | Tersedia: 0 unit</p>
+                    <p id="mutasiInfoAsal" class="text-[11px] text-brand-700 mt-1">Ruangan asal: - | Tersedia: 0 unit</p>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -621,11 +827,11 @@
     <!-- =========================================================================
          MODAL RINCIAN PER BARANG & FOTO ASET
          ========================================================================= -->
-    <div id="detailModal" onclick="if(event.target === this) closeDetailModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-emerald-950/65 backdrop-blur-sm p-4 overflow-y-auto">
-        <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl border border-brand-100 overflow-hidden my-8">
-            <div class="px-6 py-4 bg-gradient-to-r from-[#064e3b] via-[#047857] to-[#10b981] text-white flex items-center justify-between gap-4">
+    <div id="detailModal" onclick="if(event.target === this) closeDetailModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-brand-950/65 backdrop-blur-sm p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl border border-brand-200 overflow-hidden my-8">
+            <div class="px-6 py-4 bg-gradient-to-r from-[#022c22] via-[#064e3b] to-[#059669] text-white flex items-center justify-between gap-4">
                 <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
+                    <div class="w-9 h-9 rounded-xl bg-white/15 border border-emerald-300/25 flex items-center justify-center shrink-0">
                         <i data-lucide="package-search" class="w-5 h-5 text-aqua-400"></i>
                     </div>
                     <div class="min-w-0">
@@ -640,15 +846,15 @@
 
             <div class="p-6 space-y-5 max-h-[80vh] overflow-y-auto">
                 <div class="rounded-2xl border border-brand-100 bg-brand-50/60 overflow-hidden relative flex items-center justify-center min-h-[230px] max-h-[340px]">
-                    <img id="detailItemPhoto" src="" alt="Foto Barang" class="hidden w-full max-h-[340px] object-contain bg-emerald-950/5" />
+                    <img id="detailItemPhoto" src="" alt="Foto Barang" class="hidden w-full max-h-[340px] object-contain bg-brand-950/5" />
                     <div id="detailPhotoPlaceholder" class="flex flex-col items-center justify-center text-center p-8 text-slate-400">
                         <div class="w-14 h-14 rounded-2xl bg-white border border-brand-100 flex items-center justify-center mb-3 shadow-xs">
-                            <i data-lucide="image-off" class="w-7 h-7 text-emerald-500/60"></i>
+                            <i data-lucide="image-off" class="w-7 h-7 text-brand-500/60"></i>
                         </div>
                         <p id="detailPhotoPlaceholderTitle" class="text-sm font-semibold text-slate-600">Foto barang belum tersedia</p>
                         <p id="detailPhotoPlaceholderDesc" class="text-xs text-slate-400 mt-1 max-w-xs">Belum ada tautan atau file foto yang terunggah pada database untuk aset ini.</p>
                     </div>
-                    <a id="detailOpenFullPhoto" href="#" target="_blank" rel="noopener noreferrer" class="hidden absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-brand-700/90 hover:bg-brand-800 text-white text-xs font-medium backdrop-blur-xs transition-all">
+                    <a id="detailOpenFullPhoto" href="#" target="_blank" rel="noopener noreferrer" class="hidden absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-brand-800/90 hover:bg-brand-900 text-white text-xs font-medium backdrop-blur-xs transition-all">
                         <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
                         <span>Buka Ukuran Penuh</span>
                     </a>
@@ -656,31 +862,31 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
                     <div class="p-3 rounded-xl bg-brand-50/50 border border-brand-100">
-                        <span class="block text-[11px] font-semibold uppercase tracking-wider text-emerald-700/70">Ruangan / Lokasi</span>
+                        <span class="block text-[11px] font-semibold uppercase tracking-wider text-brand-700/70">Ruangan / Lokasi</span>
                         <span id="detailRuangan" class="font-semibold text-slate-800 mt-0.5 block">-</span>
                     </div>
                     <div class="p-3 rounded-xl bg-brand-50/50 border border-brand-100">
-                        <span class="block text-[11px] font-semibold uppercase tracking-wider text-emerald-700/70">Merk / Type</span>
+                        <span class="block text-[11px] font-semibold uppercase tracking-wider text-brand-700/70">Merk / Type</span>
                         <span id="detailMerk" class="font-semibold text-slate-800 mt-0.5 block">-</span>
                     </div>
                     <div class="p-3 rounded-xl bg-brand-50/50 border border-brand-100">
-                        <span class="block text-[11px] font-semibold uppercase tracking-wider text-emerald-700/70">Nomor Seri</span>
+                        <span class="block text-[11px] font-semibold uppercase tracking-wider text-brand-700/70">Nomor Seri</span>
                         <span id="detailNoSeri" class="font-mono font-semibold text-slate-800 mt-0.5 block">-</span>
                     </div>
                     <div class="p-3 rounded-xl bg-brand-50/50 border border-brand-100">
-                        <span class="block text-[11px] font-semibold uppercase tracking-wider text-emerald-700/70">Tahun Perolehan &amp; Jumlah</span>
+                        <span class="block text-[11px] font-semibold uppercase tracking-wider text-brand-700/70">Tahun Perolehan &amp; Jumlah</span>
                         <span id="detailTahunJumlah" class="font-semibold text-slate-800 mt-0.5 block">-</span>
                     </div>
                     <div class="p-3 rounded-xl bg-brand-50/50 border border-brand-100">
-                        <span class="block text-[11px] font-semibold uppercase tracking-wider text-emerald-700/70">Kondisi Fisik</span>
+                        <span class="block text-[11px] font-semibold uppercase tracking-wider text-brand-700/70">Kondisi Fisik</span>
                         <div id="detailKondisi" class="mt-1">-</div>
                     </div>
                     <div class="p-3 rounded-xl bg-brand-50/50 border border-brand-100">
-                        <span class="block text-[11px] font-semibold uppercase tracking-wider text-emerald-700/70">Status Kalibrasi</span>
+                        <span class="block text-[11px] font-semibold uppercase tracking-wider text-brand-700/70">Status Kalibrasi</span>
                         <div id="detailKalibrasi" class="mt-1">-</div>
                     </div>
                     <div class="sm:col-span-2 p-3 rounded-xl bg-brand-50/50 border border-brand-100">
-                        <span class="block text-[11px] font-semibold uppercase tracking-wider text-emerald-700/70">Keterangan</span>
+                        <span class="block text-[11px] font-semibold uppercase tracking-wider text-brand-700/70">Keterangan</span>
                         <p id="detailKeterangan" class="text-slate-700 mt-0.5 text-xs leading-relaxed">-</p>
                     </div>
                 </div>
@@ -697,9 +903,9 @@
     <!-- =========================================================================
          MODAL KUSTOMISASI CETAK KIR & TANDA TANGAN KEPALA RUANGAN
          ========================================================================= -->
-    <div id="printModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-emerald-950/60 backdrop-blur-sm p-4 overflow-y-auto">
-        <div class="bg-white rounded-3xl max-w-xl w-full shadow-2xl border border-brand-100 overflow-hidden my-8">
-            <div class="px-6 py-4 bg-gradient-to-r from-[#064e3b] via-[#047857] to-[#10b981] text-white flex items-center justify-between">
+    <div id="printModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-brand-950/65 backdrop-blur-sm p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-xl w-full shadow-2xl border border-brand-200 overflow-hidden my-8">
+            <div class="px-6 py-4 bg-gradient-to-r from-[#022c22] via-[#064e3b] to-[#059669] text-white flex items-center justify-between">
                 <div class="flex items-center gap-2.5">
                     <i data-lucide="printer" class="w-5 h-5 text-aqua-400"></i>
                     <div>
@@ -753,7 +959,7 @@
 
                 <div class="p-4 rounded-xl bg-brand-50/50 border border-brand-100 space-y-3">
                     <div class="flex items-center justify-between">
-                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-800">Penandatangan 2: Pengurus Barang / Mengetahui</span>
+                        <span class="text-xs font-bold uppercase tracking-wider text-brand-800">Penandatangan 2: Pengurus Barang / Mengetahui</span>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
@@ -987,15 +1193,44 @@
             rowsPerPage: 25
         };
 
+        // =========================================================================
+        // PENGATURAN WAKTU KADALUARSA KALIBRASI (DISIMPAN DI KODE)
+        // Ubah nilai di bawah ini untuk mengatur perhitungan kadaluarsa kalibrasi
+        // =========================================================================
+        const CALIBRATION_CONFIG = {
+            // Pilihan mode pembacaan tanggal dari kolom Kalibrasi:
+            // - 'EXPIRY_DATE'      : Tanggal di database adalah tanggal KADALUARSA (berlaku s/d tanggal tersebut)
+            // - 'CALIBRATION_DATE' : Tanggal di database adalah tanggal PELAKSANAAN kalibrasi (otomatis ditambah masa berlaku)
+            dateMode: 'EXPIRY_DATE',
+
+            // Masa berlaku jika dateMode = 'CALIBRATION_DATE' (contoh: 12 bulan atau 365 hari)
+            validityMonths: 12,
+            validityDays: 0,
+
+            // Pengubah batas waktu kadaluarsa (dalam HARI):
+            // - Angka positif (misal 30)  => dianggap kadaluarsa 30 hari LEBIH CEPAT sebelum tanggal batas
+            // - Angka negatif (misal -7) => memberi toleransi 7 hari SETELAH tanggal batas
+            // - 0                        => tepat pada tanggal batas
+            expireBeforeDays: 0,
+
+            // Ambang batas peringatan kuning "Segera Kadaluarsa" (dalam HARI sebelum kadaluarsa, 0 = nonaktif)
+            warningBeforeDays: 30
+        };
+
         let allAssets = [];
         let filteredAssets = [];
         let currentPage = 1;
         let syncTimer = null;
         let isFetching = false;
+        let onlyWithPhotoFilter = false;
+        let uniqueRoomsCache = [];
+        let roomCountsCache = {};
 
         document.addEventListener('DOMContentLoaded', () => {
             lucide.createIcons();
             initDates();
+            startLiveClock();
+            updatePolicyBadge();
             fetchAppSheetData(false);
             fetchMutationHistoryFromAppSheet();
 
@@ -1013,6 +1248,36 @@
                 }
             });
         });
+
+        function startLiveClock() {
+            const clockEl = document.getElementById('liveClockWib');
+            if (!clockEl) return;
+            const updateClock = () => {
+                const now = new Date();
+                const t = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                clockEl.textContent = `${t} WIB`;
+            };
+            updateClock();
+            setInterval(updateClock, 1000);
+        }
+
+        function updatePolicyBadge() {
+            const badge = document.getElementById('calibrationPolicyBadge');
+            if (!badge) return;
+            const parts = [];
+            if (CALIBRATION_CONFIG.dateMode === 'CALIBRATION_DATE') {
+                parts.push(`Siklus ${CALIBRATION_CONFIG.validityMonths || 0}bln`);
+            } else {
+                parts.push('Tgl Exp');
+            }
+            if (CALIBRATION_CONFIG.expireBeforeDays) {
+                parts.push(`Offset ${CALIBRATION_CONFIG.expireBeforeDays > 0 ? '-' : '+'}${Math.abs(CALIBRATION_CONFIG.expireBeforeDays)}hr`);
+            }
+            if (CALIBRATION_CONFIG.warningBeforeDays > 0) {
+                parts.push(`Warn H-${CALIBRATION_CONFIG.warningBeforeDays}`);
+            }
+            badge.textContent = parts.join(' • ');
+        }
 
         function toggleMobileSidebar() {
             const sidebar = document.getElementById('mainSidebar');
@@ -1038,14 +1303,14 @@
                 secInv.classList.add('hidden');
                 secMut.classList.remove('hidden');
                 title.textContent = 'Riwayat Mutasi Aset';
-                navMut.className = 'relative w-11 h-11 rounded-2xl bg-white/20 text-white flex items-center justify-center transition-all hover:bg-white/30';
-                navInv.className = 'w-11 h-11 rounded-2xl text-emerald-100 hover:text-white hover:bg-white/15 flex items-center justify-center transition-all';
+                navMut.className = 'relative w-11 h-11 rounded-2xl bg-emerald-400/20 text-emerald-200 ring-1 ring-emerald-400/40 flex items-center justify-center transition-all hover:bg-emerald-400/30';
+                navInv.className = 'w-11 h-11 rounded-2xl text-emerald-100/80 hover:text-white hover:bg-white/10 flex items-center justify-center transition-all';
             } else {
                 secInv.classList.remove('hidden');
                 secMut.classList.remove('hidden');
                 title.textContent = 'DIKIR BMD RSUD Cicalengka';
-                navInv.className = 'w-11 h-11 rounded-2xl bg-white/20 text-white flex items-center justify-center transition-all hover:bg-white/30';
-                navMut.className = 'relative w-11 h-11 rounded-2xl text-emerald-100 hover:text-white hover:bg-white/15 flex items-center justify-center transition-all';
+                navInv.className = 'w-11 h-11 rounded-2xl bg-emerald-400/20 text-emerald-200 ring-1 ring-emerald-400/40 flex items-center justify-center transition-all hover:bg-emerald-400/30';
+                navMut.className = 'relative w-11 h-11 rounded-2xl text-emerald-100/80 hover:text-white hover:bg-white/10 flex items-center justify-center transition-all';
             }
 
             const sidebar = document.getElementById('mainSidebar');
@@ -1056,7 +1321,7 @@
 
         function initDates() {
             const now = new Date();
-            const options = { day: '2-digit', month: 'short', year: 'numeric' };
+            const options = { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' };
             document.getElementById('todayDateDisplay').textContent = now.toLocaleDateString('id-ID', options);
             document.getElementById('footerYear').textContent = now.getFullYear();
 
@@ -1114,9 +1379,10 @@
                 allAssets = rawRecords.map(normalizeAssetRow);
                 populateDynamicFilters();
                 applyFilters(false);
+                renderCalibrationWatchlist();
 
                 const timeStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-                updateSyncBadge('live', 'Live Sync', timeStr);
+                updateSyncBadge('live', 'Live Sync Active', timeStr);
             } catch (error) {
                 console.error('Error sinkronisasi AppSheet:', error);
                 updateSyncBadge('error', 'Koneksi terganggu');
@@ -1188,17 +1454,34 @@
             return '';
         }
 
+        function addMonthsAndDays(date, months, days) {
+            const result = new Date(date.getTime());
+            if (months) {
+                const targetMonth = result.getMonth() + months;
+                const dayOfMonth = result.getDate();
+                result.setDate(1);
+                result.setMonth(targetMonth);
+                const daysInTargetMonth = new Date(result.getFullYear(), result.getMonth() + 1, 0).getDate();
+                result.setDate(Math.min(dayOfMonth, daysInTargetMonth));
+            }
+            if (days) {
+                result.setDate(result.getDate() + days);
+            }
+            return result;
+        }
+
         function evaluateCalibrationStatus(rawVal) {
             if (!rawVal || rawVal === '-' || rawVal.toLowerCase() === 'tidak perlu' || rawVal.toLowerCase() === 'non-alkes') {
-                return { status: 'none', label: rawVal || '-', isExpired: false };
+                return { status: 'none', label: rawVal || '-', isExpired: false, daysRemaining: null };
             }
             const lower = rawVal.toLowerCase();
             if (lower.includes('kadaluarsa') || lower.includes('expired') || lower.includes('habis') || lower.includes('lewat')) {
-                return { status: 'expired', label: rawVal, isExpired: true };
+                return { status: 'expired', label: rawVal, isExpired: true, daysRemaining: -1 };
             }
             let parsedDate = null;
             if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(rawVal)) {
-                parsedDate = new Date(rawVal + 'T23:59:59');
+                const parts = rawVal.split('-');
+                parsedDate = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10), 23, 59, 59);
             } else if (/^\d{1,2}[\/\-]\d{1,2}[\/\-]\d{4}$/.test(rawVal)) {
                 const parts = rawVal.split(/[\/\-]/);
                 parsedDate = new Date(parseInt(parts[2], 10), parseInt(parts[1], 10) - 1, parseInt(parts[0], 10), 23, 59, 59);
@@ -1209,10 +1492,39 @@
             if (parsedDate && !isNaN(parsedDate.getTime())) {
                 const today = new Date();
                 today.setHours(0, 0, 0, 0);
-                const formattedDate = parsedDate.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
-                return { status: parsedDate < today ? 'expired' : 'valid', label: formattedDate, isExpired: parsedDate < today };
+
+                let expiryDate = new Date(parsedDate.getTime());
+                if (CALIBRATION_CONFIG.dateMode === 'CALIBRATION_DATE') {
+                    expiryDate = addMonthsAndDays(
+                        expiryDate,
+                        CALIBRATION_CONFIG.validityMonths || 0,
+                        CALIBRATION_CONFIG.validityDays || 0
+                    );
+                }
+
+                const effectiveExpiryDate = addMonthsAndDays(
+                    expiryDate,
+                    0,
+                    -(CALIBRATION_CONFIG.expireBeforeDays || 0)
+                );
+
+                const expiryDayStart = new Date(
+                    effectiveExpiryDate.getFullYear(),
+                    effectiveExpiryDate.getMonth(),
+                    effectiveExpiryDate.getDate()
+                );
+                const daysRemaining = Math.round((expiryDayStart.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+                const formattedDate = effectiveExpiryDate.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+
+                if (daysRemaining < 0) {
+                    return { status: 'expired', label: formattedDate, isExpired: true, daysRemaining };
+                }
+                if ((CALIBRATION_CONFIG.warningBeforeDays || 0) > 0 && daysRemaining <= CALIBRATION_CONFIG.warningBeforeDays) {
+                    return { status: 'warning', label: formattedDate, isExpired: false, daysRemaining };
+                }
+                return { status: 'valid', label: formattedDate, isExpired: false, daysRemaining };
             }
-            return { status: 'valid', label: rawVal, isExpired: false };
+            return { status: 'valid', label: rawVal, isExpired: false, daysRemaining: null };
         }
 
         function parseCsvToObjects(csvText) {
@@ -1247,36 +1559,15 @@
             const currentRuangan = ruanganSelect.value;
             const currentKondisi = kondisiSelect.value;
 
-            const uniqueRooms = [...new Set(allAssets.map(item => item.ruangan).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'id'));
+            uniqueRoomsCache = [...new Set(allAssets.map(item => item.ruangan).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'id'));
             ruanganSelect.innerHTML = '<option value="">Semua Ruangan</option>' +
-                uniqueRooms.map(room => `<option value="${escapeHtml(room)}">${escapeHtml(room)}</option>`).join('');
-            if (uniqueRooms.includes(currentRuangan)) ruanganSelect.value = currentRuangan;
-            document.getElementById('heroRoomCount').textContent = uniqueRooms.length;
+                uniqueRoomsCache.map(room => `<option value="${escapeHtml(room)}">${escapeHtml(room)}</option>`).join('');
+            if (uniqueRoomsCache.includes(currentRuangan)) ruanganSelect.value = currentRuangan;
+            document.getElementById('heroRoomCount').textContent = uniqueRoomsCache.length;
 
-            // Populate Right Panel Room List
-            const roomListEl = document.getElementById('rightPanelRoomList');
-            if (roomListEl) {
-                if (uniqueRooms.length === 0) {
-                    roomListEl.innerHTML = '<div class="text-xs text-emerald-700/60 italic">Belum ada data ruangan</div>';
-                } else {
-                    const roomCounts = {};
-                    allAssets.forEach(a => { roomCounts[a.ruangan] = (roomCounts[a.ruangan] || 0) + (a.jumlah || 0); });
-                    roomListEl.innerHTML = uniqueRooms.map(room => {
-                        const initials = room.split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase() || 'R';
-                        const isActive = currentRuangan === room;
-                        return `
-                            <button type="button" onclick="selectRoomFromPanel('${escapeHtml(room).replace(/'/g, "\\'")}')"
-                                class="w-full flex items-center gap-3 p-2 rounded-2xl transition-all text-left ${isActive ? 'bg-white shadow-sm ring-1 ring-brand-200' : 'hover:bg-white/75'}">
-                                <span class="w-9 h-9 rounded-full ${isActive ? 'bg-brand-600 text-white' : 'bg-brand-200/70 text-brand-800'} text-xs font-bold flex items-center justify-center shrink-0">${escapeHtml(initials)}</span>
-                                <span class="min-w-0 flex-1">
-                                    <span class="block text-xs font-semibold text-emerald-950 truncate">${escapeHtml(room)}</span>
-                                    <span class="block text-[10px] text-emerald-700/65">${(roomCounts[room] || 0).toLocaleString('id-ID')} unit</span>
-                                </span>
-                            </button>
-                        `;
-                    }).join('');
-                }
-            }
+            roomCountsCache = {};
+            allAssets.forEach(a => { roomCountsCache[a.ruangan] = (roomCountsCache[a.ruangan] || 0) + (a.jumlah || 0); });
+            renderRoomDirectory();
 
             const uniqueConditions = [...new Set(allAssets.map(item => item.kondisi).filter(Boolean))];
             kondisiSelect.innerHTML = '<option value="">Semua Kondisi</option>' +
@@ -1284,11 +1575,139 @@
             if (uniqueConditions.includes(currentKondisi)) kondisiSelect.value = currentKondisi;
         }
 
+        function renderRoomDirectory() {
+            const roomListEl = document.getElementById('rightPanelRoomList');
+            if (!roomListEl) return;
+
+            const currentRuangan = document.getElementById('filterRuangan').value;
+            const searchQuery = (document.getElementById('rightPanelRoomSearch')?.value || '').trim().toLowerCase();
+            const maxUnits = Math.max(1, ...Object.values(roomCountsCache), 1);
+
+            const matchingRooms = uniqueRoomsCache.filter(r => !searchQuery || r.toLowerCase().includes(searchQuery));
+
+            if (matchingRooms.length === 0) {
+                roomListEl.innerHTML = '<div class="text-xs text-brand-700/60 italic py-2">Tidak ada ruangan yang cocok</div>';
+                return;
+            }
+
+            roomListEl.innerHTML = matchingRooms.map(room => {
+                const initials = room.split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase() || 'R';
+                const isActive = currentRuangan === room;
+                const count = roomCountsCache[room] || 0;
+                const barWidth = Math.max(8, Math.round((count / maxUnits) * 100));
+
+                return `
+                    <button type="button" onclick="selectRoomFromPanel('${escapeHtml(room).replace(/'/g, "\\'")}')"
+                        class="w-full flex items-center gap-3 p-2.5 rounded-2xl transition-all text-left ${isActive ? 'bg-white shadow-sm ring-1 ring-brand-400' : 'bg-white/55 hover:bg-white/90'}">
+                        <span class="w-9 h-9 rounded-xl ${isActive ? 'bg-brand-600 text-white' : 'bg-brand-100 text-brand-800'} font-mono text-xs font-bold flex items-center justify-center shrink-0">${escapeHtml(initials)}</span>
+                        <span class="min-w-0 flex-1">
+                            <span class="flex items-center justify-between gap-2">
+                                <span class="text-xs font-semibold text-brand-950 truncate">${escapeHtml(room)}</span>
+                                <span class="font-mono text-[10px] font-bold text-brand-700 shrink-0">${count.toLocaleString('id-ID')}</span>
+                            </span>
+                            <span class="mt-1.5 block w-full h-1.5 rounded-full bg-brand-100 overflow-hidden">
+                                <span class="block h-full rounded-full ${isActive ? 'bg-brand-600' : 'bg-brand-400'}" style="width: ${barWidth}%"></span>
+                            </span>
+                        </span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderCalibrationWatchlist() {
+            const container = document.getElementById('calibrationWatchlist');
+            const badge = document.getElementById('watchlistCountBadge');
+            if (!container) return;
+
+            const priorityItems = allAssets
+                .map((item, idx) => ({ item, idx }))
+                .filter(({ item }) => item.calibrationInfo.isExpired || item.calibrationInfo.status === 'warning')
+                .sort((a, b) => {
+                    const da = a.item.calibrationInfo.daysRemaining ?? -9999;
+                    const db = b.item.calibrationInfo.daysRemaining ?? -9999;
+                    return da - db;
+                });
+
+            if (badge) badge.textContent = priorityItems.length;
+
+            if (priorityItems.length === 0) {
+                container.innerHTML = `<div class="text-[11px] text-emerald-700 font-medium py-2 flex items-center gap-1.5"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i><span>Tidak ada alat kadaluarsa / mendesak.</span></div>`;
+                lucide.createIcons();
+                return;
+            }
+
+            container.innerHTML = priorityItems.slice(0, 6).map(({ item, idx }) => {
+                const isExp = item.calibrationInfo.isExpired;
+                const badgeClass = isExp ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-800';
+                const statusLabel = isExp
+                    ? (item.calibrationInfo.daysRemaining !== null && item.calibrationInfo.daysRemaining < 0 ? `Lewat ${Math.abs(item.calibrationInfo.daysRemaining)}h` : 'Expired')
+                    : `${item.calibrationInfo.daysRemaining}h lagi`;
+
+                return `
+                    <button type="button" onclick="openDetailModalFromAll(${idx})"
+                        class="w-full text-left p-2 rounded-xl bg-brand-50/50 hover:bg-brand-50 border border-brand-100/80 transition-all flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="text-[11px] font-semibold text-slate-800 truncate">${escapeHtml(item.namaBarang || '-')}</div>
+                            <div class="text-[10px] text-slate-500 truncate">${escapeHtml(item.ruangan)}</div>
+                        </div>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold shrink-0 ${badgeClass}">${escapeHtml(statusLabel)}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
         function selectRoomFromPanel(roomName) {
             const sel = document.getElementById('filterRuangan');
             sel.value = sel.value === roomName ? '' : roomName;
             applyFilters(true);
-            populateDynamicFilters();
+            renderRoomDirectory();
+        }
+
+        function setQuickTableChip(calVal) {
+            const calSel = document.getElementById('filterKalibrasi');
+            calSel.value = calVal === 'all' ? '' : calVal;
+            applyFilters(true);
+        }
+
+        function togglePhotoFilter() {
+            onlyWithPhotoFilter = !onlyWithPhotoFilter;
+            applyFilters(true);
+        }
+
+        function syncQuickChipsUI() {
+            const val = document.getElementById('filterKalibrasi').value;
+            const chips = {
+                all: document.getElementById('chipAll'),
+                expired: document.getElementById('chipExpired'),
+                warning: document.getElementById('chipWarning'),
+                valid: document.getElementById('chipValid'),
+            };
+
+            const inactiveMap = {
+                all: 'px-3 py-1 rounded-full text-[11px] font-semibold bg-white text-brand-800 border border-brand-200 hover:bg-brand-50 transition-all',
+                expired: 'px-3 py-1 rounded-full text-[11px] font-semibold bg-white text-rose-700 border border-rose-200 hover:bg-rose-50 transition-all',
+                warning: 'px-3 py-1 rounded-full text-[11px] font-semibold bg-white text-amber-700 border border-amber-200 hover:bg-amber-50 transition-all',
+                valid: 'px-3 py-1 rounded-full text-[11px] font-semibold bg-white text-emerald-700 border border-emerald-200 hover:bg-emerald-50 transition-all',
+            };
+            const activeMap = {
+                all: 'px-3 py-1 rounded-full text-[11px] font-semibold bg-brand-600 text-white shadow-xs transition-all',
+                expired: 'px-3 py-1 rounded-full text-[11px] font-semibold bg-rose-600 text-white shadow-xs transition-all',
+                warning: 'px-3 py-1 rounded-full text-[11px] font-semibold bg-amber-500 text-white shadow-xs transition-all',
+                valid: 'px-3 py-1 rounded-full text-[11px] font-semibold bg-emerald-600 text-white shadow-xs transition-all',
+            };
+
+            const activeKey = val || 'all';
+            Object.entries(chips).forEach(([key, el]) => {
+                if (!el) return;
+                el.className = key === activeKey ? activeMap[key] : inactiveMap[key];
+            });
+
+            const chipPhoto = document.getElementById('chipPhoto');
+            if (chipPhoto) {
+                chipPhoto.className = onlyWithPhotoFilter
+                    ? 'inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-semibold bg-brand-900 text-white shadow-xs transition-all'
+                    : 'inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-semibold bg-white text-brand-700 border border-brand-200 hover:bg-brand-50 transition-all';
+            }
         }
 
         function applyFilters(resetPage = true) {
@@ -1302,14 +1721,16 @@
             filteredAssets = allAssets.filter(item => {
                 const matchRoom = !roomFilter || item.ruangan === roomFilter;
                 const matchCondition = !conditionFilter || item.kondisi === conditionFilter;
+                const matchPhoto = !onlyWithPhotoFilter || Boolean(item.fotoUrl);
                 const matchSearch = !searchFilter || [item.namaBarang, item.kodeBarang, item.merkType, item.noSeri, item.ruangan]
                     .some(field => field.toLowerCase().includes(searchFilter));
 
                 let matchCalibration = true;
                 if (calibrationFilter === 'expired') matchCalibration = item.calibrationInfo.isExpired === true;
-                else if (calibrationFilter === 'valid') matchCalibration = item.calibrationInfo.status === 'valid';
+                else if (calibrationFilter === 'warning') matchCalibration = item.calibrationInfo.status === 'warning';
+                else if (calibrationFilter === 'valid') matchCalibration = item.calibrationInfo.status === 'valid' || item.calibrationInfo.status === 'warning';
 
-                return matchRoom && matchCondition && matchSearch && matchCalibration;
+                return matchRoom && matchCondition && matchPhoto && matchSearch && matchCalibration;
             });
 
             const activeRoomBadge = document.getElementById('activeRoomBadge');
@@ -1320,7 +1741,9 @@
                 activeRoomBadge.classList.add('hidden');
             }
 
+            syncQuickChipsUI();
             updateStatisticsCards(filteredAssets);
+            renderTelemetryAnalytics(filteredAssets);
             renderTable();
         }
 
@@ -1329,8 +1752,11 @@
             document.getElementById('filterNamaBarang').value = '';
             document.getElementById('filterKondisi').value = '';
             document.getElementById('filterKalibrasi').value = '';
+            const roomSearch = document.getElementById('rightPanelRoomSearch');
+            if (roomSearch) roomSearch.value = '';
+            onlyWithPhotoFilter = false;
             applyFilters(true);
-            populateDynamicFilters();
+            renderRoomDirectory();
         }
 
         function quickFilterExpired() {
@@ -1339,9 +1765,47 @@
         }
 
         function updateStatisticsCards(dataList) {
+            const totalUnitsAll = allAssets.reduce((sum, item) => sum + (item.jumlah || 0), 0);
             const totalUnits = dataList.reduce((sum, item) => sum + (item.jumlah || 0), 0);
             document.getElementById('statTotalUnit').textContent = totalUnits.toLocaleString('id-ID');
             document.getElementById('statTotalRows').textContent = dataList.length.toLocaleString('id-ID');
+
+            const pillEl = document.getElementById('tableActiveCountPill');
+            if (pillEl) pillEl.textContent = `${dataList.length.toLocaleString('id-ID')} item`;
+
+            const shareEl = document.getElementById('heroScopeShare');
+            if (shareEl) {
+                const pctScope = totalUnitsAll > 0 ? Math.round((totalUnits / totalUnitsAll) * 100) : 0;
+                shareEl.textContent = `${pctScope}% dari ${totalUnitsAll.toLocaleString('id-ID')} total aset RSUD`;
+            }
+
+            const avgEl = document.getElementById('statAvgUnitPerRow');
+            if (avgEl) {
+                const avg = dataList.length > 0 ? (totalUnits / dataList.length).toFixed(1) : '0';
+                avgEl.textContent = `Rata-rata ${avg} unit/item`;
+            }
+
+            const photoCount = dataList.filter(i => Boolean(i.fotoUrl)).length;
+            const photoEl = document.getElementById('statPhotoCoverage');
+            if (photoEl) photoEl.textContent = `${photoCount.toLocaleString('id-ID')} item berfoto`;
+
+            // Readiness Ring (% Kondisi Baik)
+            let goodUnits = 0;
+            dataList.forEach(item => {
+                const lower = (item.kondisi || '').toLowerCase();
+                if (!lower.includes('rusak') && !lower.includes('kurang') && !lower.includes('tidak layak') && !lower.includes('perbaikan') && !lower.includes('rb') && !lower.includes('kb')) {
+                    goodUnits += (item.jumlah || 0);
+                }
+            });
+            const readinessPct = totalUnits > 0 ? Math.round((goodUnits / totalUnits) * 100) : 0;
+            const ringEl = document.getElementById('readinessRing');
+            const pctTextEl = document.getElementById('readinessPercentText');
+            if (ringEl && pctTextEl) {
+                const circumference = 163.36;
+                const offset = circumference - (circumference * readinessPct / 100);
+                ringEl.style.strokeDashoffset = offset.toFixed(2);
+                pctTextEl.textContent = `${readinessPct}%`;
+            }
 
             const conditionContainer = document.getElementById('conditionBreakdownContainer');
             if (dataList.length === 0) {
@@ -1357,29 +1821,110 @@
                     return `
                         <div class="px-2 py-1 rounded-lg border ${style.cardBorder} ${style.cardBg} flex items-center justify-between gap-1.5">
                             <span class="text-[10px] font-semibold ${style.textColor} truncate">${escapeHtml(condName)}</span>
-                            <span class="text-[11px] font-extrabold ${style.countColor} shrink-0">${count.toLocaleString('id-ID')}</span>
+                            <span class="text-[11px] font-mono font-extrabold ${style.countColor} shrink-0">${count.toLocaleString('id-ID')}</span>
                         </div>
                     `;
                 }).join('');
             }
 
             const expiredCount = dataList.reduce((sum, item) => item.calibrationInfo.isExpired ? sum + (item.jumlah || 1) : sum, 0);
+            const warningCount = dataList.reduce((sum, item) => item.calibrationInfo.status === 'warning' ? sum + (item.jumlah || 1) : sum, 0);
             const expiredEl = document.getElementById('statExpiredCalibration');
+            const warningEl = document.getElementById('statWarningCalibration');
             const kpiCard = document.getElementById('calibrationKpiCard');
             const hintEl = document.getElementById('calibrationStatusHint');
 
             expiredEl.textContent = expiredCount.toLocaleString('id-ID');
+            if (warningEl) warningEl.textContent = `${warningCount.toLocaleString('id-ID')} segera habis`;
+
             if (expiredCount > 0) {
-                expiredEl.className = 'font-display text-2xl font-extrabold text-rose-600 mt-1';
-                kpiCard.classList.add('ring-1', 'ring-rose-200');
-                hintEl.textContent = `Ada ${expiredCount} alat dengan kalibrasi kadaluarsa!`;
-                hintEl.className = 'text-xs font-bold text-rose-600 leading-snug';
+                expiredEl.className = 'font-display text-2xl font-extrabold text-rose-600 mt-1 tabular-nums';
+                kpiCard.classList.add('ring-1', 'ring-rose-300');
+                hintEl.textContent = `Terdeteksi ${expiredCount} unit dengan kalibrasi kadaluarsa. Klik panah untuk memfilter.`;
+                hintEl.className = 'relative text-xs font-semibold text-rose-300 leading-snug';
+            } else if (warningCount > 0) {
+                expiredEl.className = 'font-display text-2xl font-extrabold text-brand-950 mt-1 tabular-nums';
+                kpiCard.classList.remove('ring-1', 'ring-rose-300');
+                hintEl.textContent = `${warningCount} unit akan habis kalibrasi dalam ${CALIBRATION_CONFIG.warningBeforeDays} hari ke depan.`;
+                hintEl.className = 'relative text-xs font-semibold text-amber-300 leading-snug';
             } else {
-                expiredEl.className = 'font-display text-2xl font-extrabold text-emerald-950 mt-1';
-                kpiCard.classList.remove('ring-1', 'ring-rose-200');
-                hintEl.textContent = 'Semua status kalibrasi alat terpantau aman.';
-                hintEl.className = 'text-xs font-bold text-emerald-950 leading-snug';
+                expiredEl.className = 'font-display text-2xl font-extrabold text-brand-950 mt-1 tabular-nums';
+                kpiCard.classList.remove('ring-1', 'ring-rose-300');
+                hintEl.textContent = 'Seluruh status kalibrasi alat terpantau dalam kondisi aman.';
+                hintEl.className = 'relative text-xs font-semibold text-emerald-100 leading-snug';
             }
+        }
+
+        function renderTelemetryAnalytics(dataList) {
+            // 1. Calibration Segmented Bar & Legend
+            let validUnits = 0, warningUnits = 0, expiredUnits = 0, noneUnits = 0;
+            dataList.forEach(item => {
+                const qty = item.jumlah || 0;
+                const st = item.calibrationInfo.status;
+                if (st === 'expired') expiredUnits += qty;
+                else if (st === 'warning') warningUnits += qty;
+                else if (st === 'valid') validUnits += qty;
+                else noneUnits += qty;
+            });
+
+            const total = validUnits + warningUnits + expiredUnits + noneUnits;
+            const pct = (val) => total > 0 ? ((val / total) * 100).toFixed(1) : '0';
+
+            document.getElementById('calBarValid').style.width = `${pct(validUnits)}%`;
+            document.getElementById('calBarWarning').style.width = `${pct(warningUnits)}%`;
+            document.getElementById('calBarExpired').style.width = `${pct(expiredUnits)}%`;
+            document.getElementById('calBarNone').style.width = `${pct(noneUnits)}%`;
+
+            document.getElementById('calLegValid').textContent = `${validUnits.toLocaleString('id-ID')} (${pct(validUnits)}%)`;
+            document.getElementById('calLegWarning').textContent = `${warningUnits.toLocaleString('id-ID')} (${pct(warningUnits)}%)`;
+            document.getElementById('calLegExpired').textContent = `${expiredUnits.toLocaleString('id-ID')} (${pct(expiredUnits)}%)`;
+            document.getElementById('calLegNone').textContent = `${noneUnits.toLocaleString('id-ID')} (${pct(noneUnits)}%)`;
+
+            // 2. Acquisition Year Distribution Chart
+            const chartEl = document.getElementById('yearDistributionChart');
+            const rangeEl = document.getElementById('yearRangeBadge');
+            if (!chartEl) return;
+
+            const yearMap = {};
+            dataList.forEach(item => {
+                const rawYear = String(item.tahun || '').trim();
+                const yearMatch = rawYear.match(/\b(19|20)\d{2}\b/);
+                const label = yearMatch ? yearMatch[0] : (rawYear && rawYear !== '-' ? rawYear : 'Lainnya');
+                yearMap[label] = (yearMap[label] || 0) + (item.jumlah || 0);
+            });
+
+            const numericYears = Object.keys(yearMap).filter(y => /^\d{4}$/.test(y)).sort();
+            if (rangeEl) {
+                rangeEl.textContent = numericYears.length >= 2
+                    ? `${numericYears[0]} — ${numericYears[numericYears.length - 1]}`
+                    : (numericYears[0] || '-');
+            }
+
+            const entries = Object.entries(yearMap)
+                .sort((a, b) => {
+                    const aNum = /^\d{4}$/.test(a[0]) ? parseInt(a[0], 10) : -1;
+                    const bNum = /^\d{4}$/.test(b[0]) ? parseInt(b[0], 10) : -1;
+                    if (aNum !== -1 && bNum !== -1) return aNum - bNum;
+                    return b[1] - a[1];
+                })
+                .slice(-7);
+
+            if (entries.length === 0) {
+                chartEl.innerHTML = `<div class="w-full text-center text-[11px] text-slate-400 italic self-center">Belum ada data tahun perolehan</div>`;
+                return;
+            }
+
+            const maxYearUnits = Math.max(1, ...entries.map(([, val]) => val));
+            chartEl.innerHTML = entries.map(([yr, count]) => {
+                const heightPct = Math.max(14, Math.round((count / maxYearUnits) * 100));
+                return `
+                    <div class="flex-1 h-full flex flex-col items-center justify-end gap-1 group min-w-0" title="Tahun ${escapeHtml(yr)}: ${count.toLocaleString('id-ID')} unit">
+                        <span class="font-mono text-[9px] font-bold text-brand-800 opacity-80 group-hover:opacity-100">${count}</span>
+                        <div class="w-full max-w-[28px] rounded-t-lg bg-gradient-to-t from-brand-700 via-brand-500 to-brand-300 group-hover:from-brand-800 group-hover:to-brand-400 transition-all duration-300" style="height: ${heightPct}%"></div>
+                        <span class="font-mono text-[9px] text-slate-500 truncate max-w-full">${escapeHtml(yr)}</span>
+                    </div>
+                `;
+            }).join('');
         }
 
         function getConditionStyle(kondisi) {
@@ -1417,6 +1962,9 @@
                 let calibrationHtml = `<span class="text-xs text-slate-400">-</span>`;
                 if (item.calibrationInfo.status === 'expired') {
                     calibrationHtml = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-700 border border-rose-200"><i data-lucide="alert-circle" class="w-3 h-3"></i>${escapeHtml(item.calibrationInfo.label)}</span>`;
+                } else if (item.calibrationInfo.status === 'warning') {
+                    const sisaText = item.calibrationInfo.daysRemaining === 0 ? 'Hari ini' : `${item.calibrationInfo.daysRemaining} hr`;
+                    calibrationHtml = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-200"><i data-lucide="clock" class="w-3 h-3"></i>${escapeHtml(item.calibrationInfo.label)} (${sisaText})</span>`;
                 } else if (item.calibrationInfo.status === 'valid') {
                     calibrationHtml = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200"><i data-lucide="check-circle-2" class="w-3 h-3"></i>${escapeHtml(item.calibrationInfo.label)}</span>`;
                 } else if (item.kalibrasi) {
@@ -1427,7 +1975,7 @@
 
                 return `
                     <tr onclick="openDetailModal(${filteredIdx})" class="tx-row cursor-pointer group">
-                        <td class="py-3 px-3.5 text-center text-xs text-slate-400">${filteredIdx + 1}</td>
+                        <td class="py-3 px-3.5 text-center font-mono text-xs text-slate-400">${filteredIdx + 1}</td>
                         <td class="py-3 px-3.5 font-mono text-xs font-semibold text-brand-700 whitespace-nowrap">${escapeHtml(item.kodeBarang || '-')}</td>
                         <td class="py-3 px-3.5 font-semibold text-slate-900 group-hover:text-brand-700">
                             <div class="flex items-center justify-between gap-2">
@@ -1437,9 +1985,9 @@
                         </td>
                         <td class="py-3 px-3.5 text-xs text-slate-600 whitespace-nowrap">${escapeHtml(item.merkType || '-')}</td>
                         <td class="py-3 px-3.5 font-mono text-xs text-slate-600 whitespace-nowrap">${escapeHtml(item.noSeri || '-')}</td>
-                        <td class="py-3 px-3.5 text-center text-xs text-slate-600">${escapeHtml(item.tahun || '-')}</td>
-                        <td class="py-3 px-3.5 whitespace-nowrap"><span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-brand-50 text-brand-700">${escapeHtml(item.ruangan)}</span></td>
-                        <td class="py-3 px-3.5 text-center font-bold text-slate-800">${item.jumlah}</td>
+                        <td class="py-3 px-3.5 text-center font-mono text-xs text-slate-600">${escapeHtml(item.tahun || '-')}</td>
+                        <td class="py-3 px-3.5 whitespace-nowrap"><span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-brand-50 text-brand-800 border border-brand-100">${escapeHtml(item.ruangan)}</span></td>
+                        <td class="py-3 px-3.5 text-center font-mono font-bold text-slate-800">${item.jumlah}</td>
                         <td class="py-3 px-3.5 whitespace-nowrap"><span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border ${condStyle.badge}"><span class="w-1.5 h-1.5 rounded-full ${condStyle.dot}"></span>${escapeHtml(item.kondisi)}</span></td>
                         <td class="py-3 px-3.5 whitespace-nowrap">${calibrationHtml}</td>
                         <td class="py-3 px-3.5 text-xs text-slate-500">${escapeHtml(item.keterangan || '-')}</td>
@@ -1452,7 +2000,14 @@
         }
 
         function openDetailModal(filteredIndex) {
-            const item = filteredAssets[filteredIndex];
+            showAssetDetail(filteredAssets[filteredIndex]);
+        }
+
+        function openDetailModalFromAll(allIndex) {
+            showAssetDetail(allAssets[allIndex]);
+        }
+
+        function showAssetDetail(item) {
             if (!item) return;
 
             document.getElementById('detailModalTitle').textContent = item.namaBarang || 'Rincian Barang Aset';
@@ -1469,6 +2024,9 @@
             const calContainer = document.getElementById('detailKalibrasi');
             if (item.calibrationInfo.status === 'expired') {
                 calContainer.innerHTML = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-100 text-rose-700 border border-rose-200">Kadaluarsa (${escapeHtml(item.calibrationInfo.label)})</span>`;
+            } else if (item.calibrationInfo.status === 'warning') {
+                const sisaLabel = item.calibrationInfo.daysRemaining === 0 ? 'hari ini' : `sisa ${item.calibrationInfo.daysRemaining} hari`;
+                calContainer.innerHTML = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-200">Segera Kadaluarsa (${escapeHtml(item.calibrationInfo.label)}, ${sisaLabel})</span>`;
             } else if (item.calibrationInfo.status === 'valid') {
                 calContainer.innerHTML = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">Berlaku s/d ${escapeHtml(item.calibrationInfo.label)}</span>`;
             } else {
@@ -1544,13 +2102,19 @@
             const controls = document.getElementById('paginationControls');
             if (totalPages <= 1) { controls.innerHTML = ''; return; }
             controls.innerHTML = `
-                <button onclick="changePage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''} class="px-3 py-1 rounded-full border border-brand-200 bg-white hover:bg-brand-50 disabled:opacity-40 font-medium text-emerald-900">Sebelumnya</button>
-                <span class="px-2.5 py-1 font-semibold text-brand-700">Hal ${currentPage} / ${totalPages}</span>
-                <button onclick="changePage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''} class="px-3 py-1 rounded-full border border-brand-200 bg-white hover:bg-brand-50 disabled:opacity-40 font-medium text-emerald-900">Berikutnya</button>
+                <button onclick="changePage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''} class="px-3 py-1 rounded-full border border-brand-200 bg-white hover:bg-brand-50 disabled:opacity-40 font-medium text-brand-900">Sebelumnya</button>
+                <span class="px-2.5 py-1 font-mono font-semibold text-brand-700">Hal ${currentPage} / ${totalPages}</span>
+                <button onclick="changePage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''} class="px-3 py-1 rounded-full border border-brand-200 bg-white hover:bg-brand-50 disabled:opacity-40 font-medium text-brand-900">Berikutnya</button>
             `;
         }
 
         function changePage(newPage) { currentPage = newPage; renderTable(); }
+
+        function changeRowsPerPage(val) {
+            APPSHEET_CONFIG.rowsPerPage = parseInt(val, 10) || 25;
+            currentPage = 1;
+            renderTable();
+        }
 
         function updateSyncBadge(state, text, timeStr = null) {
             const dotPing = document.getElementById('syncDotPing');
@@ -1560,11 +2124,16 @@
             if (statusText) statusText.textContent = text;
             if (timeStr && timeEl) timeEl.textContent = timeStr;
             if (!dotPing || !dotSolid) return;
-            dotPing.className = 'live-dot absolute inline-flex h-full w-full rounded-full opacity-75';
-            dotSolid.className = 'relative inline-flex rounded-full h-2 w-2';
-            const color = state === 'live' ? 'emerald' : state === 'syncing' ? 'amber' : state === 'error' ? 'rose' : 'amber';
-            dotPing.classList.add(`bg-${color}-400`);
-            dotSolid.classList.add(`bg-${color}-500`);
+
+            const colorMap = {
+                live: { ping: 'bg-emerald-400', solid: 'bg-emerald-500' },
+                syncing: { ping: 'bg-amber-400', solid: 'bg-amber-500' },
+                error: { ping: 'bg-rose-400', solid: 'bg-rose-500' },
+                unconfigured: { ping: 'bg-amber-400', solid: 'bg-amber-500' }
+            };
+            const palette = colorMap[state] || colorMap.syncing;
+            dotPing.className = `live-dot absolute inline-flex h-full w-full rounded-full opacity-75 ${palette.ping}`;
+            dotSolid.className = `relative inline-flex rounded-full h-2.5 w-2.5 ${palette.solid}`;
         }
 
         function openPrintModal() {
@@ -1909,9 +2478,10 @@
                 saveMutationHistoryLocal();
                 populateDynamicFilters();
                 applyFilters(false);
+                renderCalibrationWatchlist();
                 renderMutationHistory();
                 closeMutationModal();
-                updateSyncBadge('live', 'Live Sync', new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
+                updateSyncBadge('live', 'Live Sync Active', new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
             } catch (err) {
                 console.error(err);
                 updateSyncBadge('error', 'Gagal simpan mutasi');
@@ -2001,7 +2571,7 @@
                         <td class="px-4 py-2.5 font-semibold text-slate-900">${escapeHtml(row.namaBarang || '-')} <span class="text-[11px] font-normal text-slate-400">(${escapeHtml(row.kodeBarang || '-')})</span></td>
                         <td class="px-4 py-2.5">${escapeHtml(row.asal || '-')}</td>
                         <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-full bg-brand-50 text-brand-700 font-semibold">${escapeHtml(row.tujuan || '-')}</span></td>
-                        <td class="px-4 py-2.5 text-center font-bold">${row.jumlah ?? 0}</td>
+                        <td class="px-4 py-2.5 text-center font-mono font-bold">${row.jumlah ?? 0}</td>
                         <td class="px-4 py-2.5 text-slate-600">${escapeHtml(row.petugas || '-')} — ${escapeHtml(row.catatan || '-')}</td>
                         <td class="px-4 py-2.5 text-center whitespace-nowrap">
                             <button type="button" onclick="printBeritaAcara(${realIdx})"
